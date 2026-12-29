@@ -11,10 +11,10 @@ Fonts: Bricolage Grotesque + Instrument Serif Italic.
 | Time | She says | Picture | Sound |
 |---|---|---|---|
 | 0.1-1.7 | AI, AI, AI, AI | rows of "AI" slam in behind her, one per word | 4 rising hits |
-| 1.8-2.9 | everywhere (CONFIRM) | selection box snaps round the word | click |
+| 1.8-2.9 | NOT "everywhere" (he confirmed); use "every turn, it's" unless he corrects | selection box snaps round the word | click |
 | 2.9-3.7 | AI design | layout draws itself behind her | pen / UI ticks |
 | 3.7-5.0 | AI-generated flyers | flyers deal in, behind and in front | paper flicks |
-| 5.0-6.3 | AI product adverts (CONFIRM) | product ad builds | whoosh + ding |
+| 5.0-6.3 | AI product adverts | product ad builds | whoosh + ding |
 | 6.3-7.8 | AI brand visuals | logo, colours, packaging lock up | soft stamp |
 | 7.8-9.6 | Like, what is happening?! | "what is" behind head, freeze frame | shutter, music stops |
 | 9.8-12.4 | everyone is experimenting with AI | pull out: she is one post in a feed of invented posts | notification pops build |
@@ -31,6 +31,6 @@ Fonts: Bricolage Grotesque + Instrument Serif Italic.
 
 ## Status (2026-12-29, after his review of the motion test)
 He liked text behind her. Rejected: bouncy post cards, dirty cutout, phone-sounding voice, not premium enough. Wants real-looking flyers.
-Changes for v2: read /STYLE-DNA.md. Keep her real wall (extended, softly blurred) instead of a fake backdrop. Comments cut on one per beat. New voice and cutout are done and proven.
-Waiting for: flyer/ad images from him, his OK on the voice, CONFIRM words, her consent for portfolio use.
+Changes for v2: read /STYLE-DNA.md. Keep her real wall (extended, softly blurred) instead of a fake backdrop. Comments pop one per beat with a small bounce, settle, then drift. New voice and cutout are done and proven.
+Voice approved for now (wants to hear it with effects and picture). Portfolio use is between him and her; not decided. Waiting for: 8 flyer/ad images (prompts given).
 Next: build the full video in a fresh session.

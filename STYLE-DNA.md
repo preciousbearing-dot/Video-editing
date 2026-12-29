@@ -5,7 +5,7 @@ Learn the principle, never copy a layout. Pick 3-4 moves per video, not all of t
 2. **Headroom is the stage.** Speaker fills the lower 60-70%; type lives above and tucks behind the head. Tight selfie footage must be scaled down and the wall extended.
 3. **Two caption levels.** Quiet: 1-3 words, small, tight-tracked bold grotesque, plain cut or fast fade. Hero: one word per sentence goes huge, in a contrasting font (serif or script), often behind the head.
 4. **One accent colour**, used on the hero word only (pink "income", dark red "inauthentic").
-5. **Comments are cut on, not bounced.** Small white screenshot-style cards, plain corners, avatar + name + Reply. One appears per beat, in 1-2 frames, staggered left/right, and stays until the pile is full. Then all cleared by one cut.
+5. **Comments: his rule (2026-12-29) is a quick pop, a small bounce, then settle and drift gently; never static.** What the references did: cards are cut on. Small white screenshot-style cards, plain corners, avatar + name + Reply. One appears per beat, in 1-2 frames, staggered left/right, and stays until the pile is full. Then all cleared by one cut.
 6. **Graphics match the exact word** (checklist ticks, chart grows, fonts named are shown in that font).
 7. **Punch-in ladder** 1.0 / 1.4 / 1.8 on stressed words; slow drift between.
 8. **Light as an edit:** the frame dims before an important line, then returns.
