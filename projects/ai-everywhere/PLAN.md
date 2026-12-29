@@ -29,8 +29,11 @@ Fonts: Bricolage Grotesque + Instrument Serif Italic.
 - Every sound has a cause on screen. Voice always on top.
 - Deliver 1080x1920, 30 fps, -14 LUFS.
 
-## Status (2026-12-29, after his review of the motion test)
-He liked text behind her. Rejected: bouncy post cards, dirty cutout, phone-sounding voice, not premium enough. Wants real-looking flyers.
-Changes for v2: read /STYLE-DNA.md. Keep her real wall (extended, softly blurred) instead of a fake backdrop. Comments pop one per beat with a small bounce, settle, then drift. New voice and cutout are done and proven.
-Voice approved for now (wants to hear it with effects and picture). Portfolio use is between him and her; not decided. Waiting for: 8 flyer/ad images (prompts given).
-Next: build the full video in a fresh session.
+## Status: v2 full video delivered 2026-12-29 (18.8 s, 1080x1920, 60 fps), waiting for his notes and music pick
+Rebuild (folder v2, put her clip there as orig.mp4): voice (kit README) -> full.py -> prep.py 0 1 -> mix.py -> render.py 0 1. scene.html is the picture, events.py the sound cues, tl.py the cuts.
+Music, all CC0 from Freesound:
+- A: Kemet | Afro Instrumental https://freesound.org/people/kontraamusic/sounds/788623/
+- B: Rabbit Bop https://freesound.org/people/code_box/sounds/575759/
+- C: Upbeat Background Music https://freesound.org/people/Seth_Makes_Sounds/sounds/696111/
+Learned: her phone crops her head at 1.2-1.7, 10.5-12.7, 14.3-15.1 s, so the camera must be full screen or she must sit in a photo card there.
+Next: his notes, final music, then the Meta Muse shot-by-shot prompt.
