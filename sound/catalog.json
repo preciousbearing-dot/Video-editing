@@ -1372,5 +1372,1055 @@
   }
  ],
  "music_quirky": [],
- "music_house": []
+ "music_house": [],
+ "card": [
+  {
+   "file": "files/card/84322.mp3",
+   "name": "flipCard.wav",
+   "by": "Splashdust",
+   "license": "http://creativecommons.org/publicdomain/zero/1.0/",
+   "dur": 0.940408,
+   "dl": 11442,
+   "rating": 4.783464566929134,
+   "tags": [
+    "card",
+    "card-game",
+    "flip",
+    "flip-card"
+   ],
+   "url": "https://freesound.org/people/Splashdust/sounds/84322/"
+  },
+  {
+   "file": "files/card/651514.mp3",
+   "name": "paper",
+   "by": "1bob",
+   "license": "http://creativecommons.org/publicdomain/zero/1.0/",
+   "dur": 0.509342,
+   "dl": 774,
+   "rating": 4.7894736842105265,
+   "tags": [
+    "book",
+    "flip",
+    "magazine",
+    "newspaper",
+    "page",
+    "paper"
+   ],
+   "url": "https://freesound.org/people/1bob/sounds/651514/"
+  },
+  {
+   "file": "files/card/554208.mp3",
+   "name": "cardsound32562",
+   "by": "memes_hodachy",
+   "license": "http://creativecommons.org/publicdomain/zero/1.0/",
+   "dur": 0.753764,
+   "dl": 733,
+   "rating": 4.384615384615385,
+   "tags": [
+    "card",
+    "cards",
+    "deck",
+    "sfx",
+    "shuffle"
+   ],
+   "url": "https://freesound.org/people/memes_hodachy/sounds/554208/"
+  },
+  {
+   "file": "files/card/828802.mp3",
+   "name": "Paper Page Flip",
+   "by": "OnlyOz",
+   "license": "http://creativecommons.org/publicdomain/zero/1.0/",
+   "dur": 0.6,
+   "dl": 461,
+   "rating": 4.818181818181818,
+   "tags": [
+    "book",
+    "flick",
+    "flip",
+    "magazine",
+    "newspaper",
+    "page",
+    "paper",
+    "read",
+    "reading",
+    "turn"
+   ],
+   "url": "https://freesound.org/people/OnlyOz/sounds/828802/"
+  }
+ ],
+ "paper_slide": [
+  {
+   "file": "files/paper_slide/464302.mp3",
+   "name": "PaperSlide.wav",
+   "by": "eyesonlegs",
+   "license": "http://creativecommons.org/publicdomain/zero/1.0/",
+   "dur": 1.6434,
+   "dl": 4875,
+   "rating": 4.871794871794871,
+   "tags": [
+    "Slide",
+    "paper",
+    "swish",
+    "swoosh",
+    "whoosh",
+    "woosh"
+   ],
+   "url": "https://freesound.org/people/eyesonlegs/sounds/464302/"
+  },
+  {
+   "file": "files/paper_slide/444431.mp3",
+   "name": "Sliding Envelope.wav",
+   "by": "MTJohnson",
+   "license": "http://creativecommons.org/publicdomain/zero/1.0/",
+   "dur": 1.152,
+   "dl": 3070,
+   "rating": 4.878048780487805,
+   "tags": [
+    "envelope",
+    "paper",
+    "slide"
+   ],
+   "url": "https://freesound.org/people/MTJohnson/sounds/444431/"
+  },
+  {
+   "file": "files/paper_slide/154403.mp3",
+   "name": "paper slide.wav",
+   "by": "semccab",
+   "license": "http://creativecommons.org/publicdomain/zero/1.0/",
+   "dur": 1.38938,
+   "dl": 2651,
+   "rating": 4.769230769230769,
+   "tags": [
+    "desk",
+    "paper",
+    "slide"
+   ],
+   "url": "https://freesound.org/people/semccab/sounds/154403/"
+  },
+  {
+   "file": "files/paper_slide/648387.mp3",
+   "name": "SlidePaperOnPaper.mp3",
+   "by": "Korczu",
+   "license": "http://creativecommons.org/publicdomain/zero/1.0/",
+   "dur": 0.448875,
+   "dl": 1394,
+   "rating": 4.782608695652174,
+   "tags": [
+    "paper",
+    "slide",
+    "sliding"
+   ],
+   "url": "https://freesound.org/people/Korczu/sounds/648387/"
+  }
+ ],
+ "kick": [
+  {
+   "file": "files/kick/190551.mp3",
+   "name": "Kick_Drum_Hard_#3.wav",
+   "by": "Renovatio871",
+   "license": "http://creativecommons.org/publicdomain/zero/1.0/",
+   "dur": 0.456576,
+   "dl": 2887,
+   "rating": 4.757575757575758,
+   "tags": [
+    "DUBSTEP",
+    "Drum",
+    "Kick",
+    "aligned",
+    "beefy",
+    "compressed",
+    "electronic",
+    "fat",
+    "hard",
+    "highly-processed",
+    "layered",
+    "low"
+   ],
+   "url": "https://freesound.org/people/Renovatio871/sounds/190551/"
+  },
+  {
+   "file": "files/kick/132582.mp3",
+   "name": "Kick Drum C-1",
+   "by": "Rob10",
+   "license": "http://creativecommons.org/publicdomain/zero/1.0/",
+   "dur": 0.581769,
+   "dl": 1601,
+   "rating": 3.9,
+   "tags": [
+    "Basic",
+    "Drum",
+    "Kick",
+    "one",
+    "sample",
+    "shot"
+   ],
+   "url": "https://freesound.org/people/Rob10/sounds/132582/"
+  },
+  {
+   "file": "files/kick/132583.mp3",
+   "name": "Kick Drum D# -1",
+   "by": "Rob10",
+   "license": "http://creativecommons.org/publicdomain/zero/1.0/",
+   "dur": 0.914331,
+   "dl": 1356,
+   "rating": 3.9,
+   "tags": [
+    "Basic",
+    "Drum",
+    "Kick",
+    "one",
+    "sample",
+    "shot"
+   ],
+   "url": "https://freesound.org/people/Rob10/sounds/132583/"
+  }
+ ],
+ "m_afrobeat": [
+  {
+   "file": "files/m_afrobeat/586917.mp3",
+   "name": "afrobeat drumloop bassam (100 bpm).wav",
+   "by": "NeguS1993",
+   "license": "http://creativecommons.org/publicdomain/zero/1.0/",
+   "dur": 9.6,
+   "dl": 589,
+   "rating": 4.0588235294117645,
+   "tags": [
+    "african",
+    "afrobeat",
+    "music",
+    "wizkid"
+   ],
+   "url": "https://freesound.org/people/NeguS1993/sounds/586917/"
+  },
+  {
+   "file": "files/m_afrobeat/731085.mp3",
+   "name": "2024 Freebie Old School New Vibe Drum Loop BPM 99 UnMastered - Nova Sound",
+   "by": "NovaSoundTechnology",
+   "license": "http://creativecommons.org/publicdomain/zero/1.0/",
+   "dur": 38.7879,
+   "dl": 377,
+   "rating": 4.764705882352941,
+   "tags": [
+    "Beat",
+    "Drum",
+    "Free",
+    "Hip",
+    "Hop",
+    "Rap"
+   ],
+   "url": "https://freesound.org/people/NovaSoundTechnology/sounds/731085/"
+  },
+  {
+   "file": "files/m_afrobeat/652979.mp3",
+   "name": "2 GOLD AFROBEATS 125Cm [BEATLOOP] - Track 129.wav",
+   "by": "DaTenguGod",
+   "license": "http://creativecommons.org/publicdomain/zero/1.0/",
+   "dur": 15.38,
+   "dl": 230,
+   "rating": 3.5,
+   "tags": [
+    "Jungle",
+    "beat",
+    "beatloop",
+    "downtempo"
+   ],
+   "url": "https://freesound.org/people/DaTenguGod/sounds/652979/"
+  },
+  {
+   "file": "files/m_afrobeat/687142.mp3",
+   "name": "wharcha say.mp3",
+   "by": "MondyAl",
+   "license": "http://creativecommons.org/publicdomain/zero/1.0/",
+   "dur": 35.4754,
+   "dl": 70,
+   "rating": 5.0,
+   "tags": [
+    "african",
+    "instrument",
+    "kalimba",
+    "round"
+   ],
+   "url": "https://freesound.org/people/MondyAl/sounds/687142/"
+  },
+  {
+   "file": "files/m_afrobeat/788623.mp3",
+   "name": "Kemet | Afro Instrumental",
+   "by": "kontraamusic",
+   "license": "http://creativecommons.org/publicdomain/zero/1.0/",
+   "dur": 57.2745,
+   "dl": 69,
+   "rating": 3.8,
+   "tags": [
+    "afroafro",
+    "afrobeat",
+    "afromusic",
+    "backgroundmusic",
+    "beatdancehallmelodic",
+    "beatinstrumentalambientcopyright",
+    "beatwiz",
+    "burnaboy",
+    "copyrightfreemusic",
+    "free",
+    "kemet",
+    "kiddavidoafrican"
+   ],
+   "url": "https://freesound.org/people/kontraamusic/sounds/788623/"
+  },
+  {
+   "file": "files/m_afrobeat/850884.mp3",
+   "name": "Joel Thomas - clash 2026-04-17 22_25",
+   "by": "joeldeyball",
+   "license": "http://creativecommons.org/publicdomain/zero/1.0/",
+   "dur": 7.22141,
+   "dl": 84,
+   "rating": 0.0,
+   "tags": [
+    "afrobeat",
+    "beat",
+    "delay",
+    "dj",
+    "draw",
+    "drill",
+    "drop",
+    "fx",
+    "garis",
+    "hip",
+    "hop",
+    "intro"
+   ],
+   "url": "https://freesound.org/people/joeldeyball/sounds/850884/"
+  }
+ ],
+ "m_percussion": [
+  {
+   "file": "files/m_percussion/51257.mp3",
+   "name": "Drum n Bass Hi-Hat Conga Loop.wav",
+   "by": "RutgerMuller",
+   "license": "http://creativecommons.org/publicdomain/zero/1.0/",
+   "dur": 11.6831,
+   "dl": 10116,
+   "rating": 4.448818897637795,
+   "tags": [
+    "amen",
+    "bass",
+    "bongo",
+    "bongos",
+    "conga",
+    "congas",
+    "dnb",
+    "drum",
+    "drum-and-bass",
+    "drum-n-bass",
+    "groove",
+    "grooving"
+   ],
+   "url": "https://freesound.org/people/RutgerMuller/sounds/51257/"
+  },
+  {
+   "file": "files/m_percussion/456132.mp3",
+   "name": "Tambourine 2-bars loop 90BPM 48kHz",
+   "by": "funkologic",
+   "license": "http://creativecommons.org/publicdomain/zero/1.0/",
+   "dur": 5.33333,
+   "dl": 860,
+   "rating": 5.0,
+   "tags": [
+    "groove",
+    "loop",
+    "percussion",
+    "tambourine"
+   ],
+   "url": "https://freesound.org/people/funkologic/sounds/456132/"
+  },
+  {
+   "file": "files/m_percussion/456131.mp3",
+   "name": "Tambourine 2-bars loop 90BPM 44.1kHz",
+   "by": "funkologic",
+   "license": "http://creativecommons.org/publicdomain/zero/1.0/",
+   "dur": 5.33333,
+   "dl": 746,
+   "rating": 5.0,
+   "tags": [
+    "groove",
+    "loop",
+    "percussion",
+    "tambourine"
+   ],
+   "url": "https://freesound.org/people/funkologic/sounds/456131/"
+  },
+  {
+   "file": "files/m_percussion/853586.mp3",
+   "name": "Elastic Metallic Drum Groove Loop at 120bpm",
+   "by": "bassimat",
+   "license": "http://creativecommons.org/publicdomain/zero/1.0/",
+   "dur": 32.0,
+   "dl": 238,
+   "rating": 5.0,
+   "tags": [
+    "120bpm",
+    "beat",
+    "drum",
+    "drum-loop",
+    "drums",
+    "elastic",
+    "groove",
+    "industrial",
+    "loop",
+    "metallic",
+    "minimal",
+    "percussion"
+   ],
+   "url": "https://freesound.org/people/bassimat/sounds/853586/"
+  },
+  {
+   "file": "files/m_percussion/704253.mp3",
+   "name": "Drum and Bass Groove Loop",
+   "by": "digimistic",
+   "license": "http://creativecommons.org/publicdomain/zero/1.0/",
+   "dur": 5.05263,
+   "dl": 216,
+   "rating": 5.0,
+   "tags": [
+    "bass",
+    "beat",
+    "drum",
+    "groove",
+    "groovy",
+    "loop",
+    "percussion",
+    "percussion-loop",
+    "quantized",
+    "rhythm"
+   ],
+   "url": "https://freesound.org/people/digimistic/sounds/704253/"
+  }
+ ],
+ "m_funky": [
+  {
+   "file": "files/m_funky/786874.mp3",
+   "name": "Beat Loop 8.wav",
+   "by": "CVLTIV8R",
+   "license": "http://creativecommons.org/publicdomain/zero/1.0/",
+   "dur": 10.6667,
+   "dl": 21,
+   "rating": 5.0,
+   "tags": [
+    "bass",
+    "beat",
+    "bpm",
+    "dirty",
+    "drum",
+    "drumloop",
+    "funky",
+    "hiphop",
+    "house",
+    "loop",
+    "percussion"
+   ],
+   "url": "https://freesound.org/people/CVLTIV8R/sounds/786874/"
+  },
+  {
+   "file": "files/m_funky/786777.mp3",
+   "name": "Beat Loop 145.wav",
+   "by": "CVLTIV8R",
+   "license": "http://creativecommons.org/publicdomain/zero/1.0/",
+   "dur": 9.6,
+   "dl": 20,
+   "rating": 5.0,
+   "tags": [
+    "bass",
+    "beat",
+    "bpm",
+    "dirty",
+    "drum",
+    "drumloop",
+    "funky",
+    "hiphop",
+    "house",
+    "loop",
+    "percussion"
+   ],
+   "url": "https://freesound.org/people/CVLTIV8R/sounds/786777/"
+  },
+  {
+   "file": "files/m_funky/786794.mp3",
+   "name": "Beat Loop 160.wav",
+   "by": "CVLTIV8R",
+   "license": "http://creativecommons.org/publicdomain/zero/1.0/",
+   "dur": 10.7865,
+   "dl": 16,
+   "rating": 5.0,
+   "tags": [
+    "bass",
+    "beat",
+    "bpm",
+    "dirty",
+    "drum",
+    "drumloop",
+    "funky",
+    "hiphop",
+    "house",
+    "loop",
+    "percussion"
+   ],
+   "url": "https://freesound.org/people/CVLTIV8R/sounds/786794/"
+  },
+  {
+   "file": "files/m_funky/786792.mp3",
+   "name": "Beat Loop 159.wav",
+   "by": "CVLTIV8R",
+   "license": "http://creativecommons.org/publicdomain/zero/1.0/",
+   "dur": 10.7865,
+   "dl": 15,
+   "rating": 5.0,
+   "tags": [
+    "bass",
+    "beat",
+    "bpm",
+    "dirty",
+    "drum",
+    "drumloop",
+    "funky",
+    "hiphop",
+    "house",
+    "loop",
+    "percussion"
+   ],
+   "url": "https://freesound.org/people/CVLTIV8R/sounds/786792/"
+  },
+  {
+   "file": "files/m_funky/786789.mp3",
+   "name": "Beat Loop 156.wav",
+   "by": "CVLTIV8R",
+   "license": "http://creativecommons.org/publicdomain/zero/1.0/",
+   "dur": 10.1053,
+   "dl": 15,
+   "rating": 5.0,
+   "tags": [
+    "bass",
+    "beat",
+    "bpm",
+    "dirty",
+    "drum",
+    "drumloop",
+    "funky",
+    "hiphop",
+    "house",
+    "loop",
+    "percussion"
+   ],
+   "url": "https://freesound.org/people/CVLTIV8R/sounds/786789/"
+  },
+  {
+   "file": "files/m_funky/786773.mp3",
+   "name": "Beat Loop 141.wav",
+   "by": "CVLTIV8R",
+   "license": "http://creativecommons.org/publicdomain/zero/1.0/",
+   "dur": 9.6,
+   "dl": 13,
+   "rating": 5.0,
+   "tags": [
+    "bass",
+    "beat",
+    "bpm",
+    "dirty",
+    "drum",
+    "drumloop",
+    "funky",
+    "hiphop",
+    "house",
+    "loop",
+    "percussion"
+   ],
+   "url": "https://freesound.org/people/CVLTIV8R/sounds/786773/"
+  }
+ ],
+ "m_house": [
+  {
+   "file": "files/m_house/460358.mp3",
+   "name": "Circuit Synthwave Alt",
+   "by": "Doctor_Dreamchip",
+   "license": "http://creativecommons.org/publicdomain/zero/1.0/",
+   "dur": 116.129,
+   "dl": 793,
+   "rating": 4.878787878787879,
+   "tags": [
+    "bass",
+    "beat",
+    "dance",
+    "dark",
+    "digital",
+    "drum",
+    "edm",
+    "electro",
+    "electronic",
+    "experimental",
+    "glitch",
+    "groove"
+   ],
+   "url": "https://freesound.org/people/Doctor_Dreamchip/sounds/460358/"
+  },
+  {
+   "file": "files/m_house/512629.mp3",
+   "name": "2020-03-30 Techno",
+   "by": "Doctor_Dreamchip",
+   "license": "http://creativecommons.org/publicdomain/zero/1.0/",
+   "dur": 63.75,
+   "dl": 591,
+   "rating": 4.9411764705882355,
+   "tags": [
+    "EDM",
+    "acid",
+    "analog",
+    "bass",
+    "beat",
+    "club",
+    "dance",
+    "dark",
+    "digital",
+    "drum",
+    "electro",
+    "electronic"
+   ],
+   "url": "https://freesound.org/people/Doctor_Dreamchip/sounds/512629/"
+  },
+  {
+   "file": "files/m_house/175829.mp3",
+   "name": "deep house loop 120.aif",
+   "by": "LogicMoon",
+   "license": "http://creativecommons.org/publicdomain/zero/1.0/",
+   "dur": 16.0,
+   "dl": 593,
+   "rating": 4.666666666666667,
+   "tags": [
+    "120-bpm",
+    "basic",
+    "bouncy",
+    "deep",
+    "dubstep",
+    "electro",
+    "groove",
+    "house",
+    "jazz",
+    "loop",
+    "minimal",
+    "techno"
+   ],
+   "url": "https://freesound.org/people/LogicMoon/sounds/175829/"
+  },
+  {
+   "file": "files/m_house/512627.mp3",
+   "name": "2020-03-30 Techno Synths",
+   "by": "Doctor_Dreamchip",
+   "license": "http://creativecommons.org/publicdomain/zero/1.0/",
+   "dur": 75.0,
+   "dl": 564,
+   "rating": 4.666666666666667,
+   "tags": [
+    "EDM",
+    "acid",
+    "analog",
+    "club",
+    "dance",
+    "dark",
+    "digital",
+    "effect",
+    "electro",
+    "electronic",
+    "evolving",
+    "experimental"
+   ],
+   "url": "https://freesound.org/people/Doctor_Dreamchip/sounds/512627/"
+  },
+  {
+   "file": "files/m_house/474322.mp3",
+   "name": "Regrooved_Minimal_by_DSQT.wav",
+   "by": "Disquantic",
+   "license": "http://creativecommons.org/publicdomain/zero/1.0/",
+   "dur": 30.9678,
+   "dl": 233,
+   "rating": 4.6,
+   "tags": [
+    "beat",
+    "club",
+    "dance",
+    "groove",
+    "house",
+    "loop",
+    "melodic",
+    "minimal",
+    "techno"
+   ],
+   "url": "https://freesound.org/people/Disquantic/sounds/474322/"
+  }
+ ],
+ "m_playful": [
+  {
+   "file": "files/m_playful/381531.mp3",
+   "name": "Playful Music.mp3",
+   "by": "dominictreis",
+   "license": "http://creativecommons.org/publicdomain/zero/1.0/",
+   "dur": 35.7235,
+   "dl": 13863,
+   "rating": 4.8125,
+   "tags": [
+    "Bassoon",
+    "Melody",
+    "Music",
+    "Playful",
+    "Sneaky",
+    "Soundtrack",
+    "Vibraphone"
+   ],
+   "url": "https://freesound.org/people/dominictreis/sounds/381531/"
+  },
+  {
+   "file": "files/m_playful/423321.mp3",
+   "name": "The Doofus Sneaks Around.mp3",
+   "by": "dominictreis",
+   "license": "http://creativecommons.org/publicdomain/zero/1.0/",
+   "dur": 22.3488,
+   "dl": 5043,
+   "rating": 4.659574468085107,
+   "tags": [
+    "Bassoon",
+    "Bells",
+    "Funny",
+    "Music",
+    "Orchestral",
+    "Playful",
+    "Silly",
+    "Sneaking",
+    "Soundtrack",
+    "Tune"
+   ],
+   "url": "https://freesound.org/people/dominictreis/sounds/423321/"
+  },
+  {
+   "file": "files/m_playful/674939.mp3",
+   "name": "Happy Commercial Music",
+   "by": "Seth_Makes_Sounds",
+   "license": "http://creativecommons.org/publicdomain/zero/1.0/",
+   "dur": 121.0,
+   "dl": 1860,
+   "rating": 4.808510638297872,
+   "tags": [
+    "acoustic-guitar",
+    "beat",
+    "beats",
+    "bright",
+    "cheerful",
+    "drum-loop",
+    "feelgood",
+    "garbage",
+    "groovy",
+    "guitar",
+    "happy",
+    "loop"
+   ],
+   "url": "https://freesound.org/people/Seth_Makes_Sounds/sounds/674939/"
+  },
+  {
+   "file": "files/m_playful/521567.mp3",
+   "name": "TAVERN PACK (TRANSITIONS)_08.wav",
+   "by": "HUMANOISEMAKER",
+   "license": "http://creativecommons.org/publicdomain/zero/1.0/",
+   "dur": 17.3589,
+   "dl": 110,
+   "rating": 5.0,
+   "tags": [
+    "interlude",
+    "jazzy",
+    "music",
+    "playful",
+    "transition"
+   ],
+   "url": "https://freesound.org/people/HUMANOISEMAKER/sounds/521567/"
+  },
+  {
+   "file": "files/m_playful/521564.mp3",
+   "name": "TAVERN PACK (TRANSITIONS)_03.wav",
+   "by": "HUMANOISEMAKER",
+   "license": "http://creativecommons.org/publicdomain/zero/1.0/",
+   "dur": 10.863,
+   "dl": 90,
+   "rating": 4.5,
+   "tags": [
+    "interlude",
+    "jazzy",
+    "music",
+    "playful",
+    "transition"
+   ],
+   "url": "https://freesound.org/people/HUMANOISEMAKER/sounds/521564/"
+  }
+ ],
+ "m_lofi": [
+  {
+   "file": "files/m_lofi/561190.mp3",
+   "name": "Tropicorp Advertisement",
+   "by": "code_box",
+   "license": "http://creativecommons.org/publicdomain/zero/1.0/",
+   "dur": 37.6471,
+   "dl": 3584,
+   "rating": 4.821917808219178,
+   "tags": [
+    "ad",
+    "advertisement",
+    "background",
+    "bass",
+    "clap",
+    "corporate",
+    "fake",
+    "flute",
+    "generic",
+    "guitar",
+    "happy",
+    "innovative"
+   ],
+   "url": "https://freesound.org/people/code_box/sounds/561190/"
+  },
+  {
+   "file": "files/m_lofi/473996.mp3",
+   "name": "Space Arp F Chords.wav",
+   "by": "BuytheField",
+   "license": "http://creativecommons.org/publicdomain/zero/1.0/",
+   "dur": 150.83,
+   "dl": 2990,
+   "rating": 4.88,
+   "tags": [
+    "ambiance",
+    "ambience",
+    "ambient",
+    "arp",
+    "arpeggiated",
+    "arpeggio",
+    "atmosphere",
+    "background",
+    "cheery",
+    "chords",
+    "electronic",
+    "ethereal"
+   ],
+   "url": "https://freesound.org/people/BuytheField/sounds/473996/"
+  },
+  {
+   "file": "files/m_lofi/696111.mp3",
+   "name": "Upbeat Background Music",
+   "by": "Seth_Makes_Sounds",
+   "license": "http://creativecommons.org/publicdomain/zero/1.0/",
+   "dur": 59.05,
+   "dl": 2136,
+   "rating": 4.816901408450704,
+   "tags": [
+    "background-music",
+    "beat",
+    "beats",
+    "cc0",
+    "free",
+    "free-music",
+    "game-music",
+    "groovy",
+    "guitar",
+    "happy",
+    "melody",
+    "music"
+   ],
+   "url": "https://freesound.org/people/Seth_Makes_Sounds/sounds/696111/"
+  },
+  {
+   "file": "files/m_lofi/575759.mp3",
+   "name": "Rabbit Bop",
+   "by": "code_box",
+   "license": "http://creativecommons.org/publicdomain/zero/1.0/",
+   "dur": 38.4,
+   "dl": 1366,
+   "rating": 4.558139534883721,
+   "tags": [
+    "background",
+    "bop",
+    "cartoon",
+    "double-bass",
+    "energetic",
+    "groovy",
+    "hopping",
+    "loop",
+    "marimba",
+    "music",
+    "percussion",
+    "rabbit"
+   ],
+   "url": "https://freesound.org/people/code_box/sounds/575759/"
+  },
+  {
+   "file": "files/m_lofi/653811.mp3",
+   "name": "Shaky Platforms",
+   "by": "code_box",
+   "license": "http://creativecommons.org/publicdomain/zero/1.0/",
+   "dur": 16.6957,
+   "dl": 814,
+   "rating": 4.804878048780488,
+   "tags": [
+    "background",
+    "drum",
+    "fun",
+    "game",
+    "groovy",
+    "jump",
+    "loop",
+    "music",
+    "percussion",
+    "platform",
+    "shaker",
+    "tube"
+   ],
+   "url": "https://freesound.org/people/code_box/sounds/653811/"
+  },
+  {
+   "file": "files/m_lofi/505686.mp3",
+   "name": "bird on a fence song - 120bpm",
+   "by": "elaineaeris",
+   "license": "http://creativecommons.org/publicdomain/zero/1.0/",
+   "dur": 80.0,
+   "dl": 907,
+   "rating": 4.15,
+   "tags": [
+    "120bpm",
+    "baby",
+    "background",
+    "catchy",
+    "children",
+    "childrens",
+    "ditty",
+    "fun",
+    "harmony",
+    "jingle",
+    "joyful",
+    "kids"
+   ],
+   "url": "https://freesound.org/people/elaineaeris/sounds/505686/"
+  }
+ ],
+ "m_funkdrums": [
+  {
+   "file": "files/m_funkdrums/50719.mp3",
+   "name": "Drums Funk Groove 4 Drumroll Ride.wav",
+   "by": "RutgerMuller",
+   "license": "http://creativecommons.org/publicdomain/zero/1.0/",
+   "dur": 12.9752,
+   "dl": 3406,
+   "rating": 4.4772727272727275,
+   "tags": [
+    "break",
+    "drum",
+    "drumbreak",
+    "drumroll",
+    "drums",
+    "funk",
+    "funky",
+    "groove",
+    "groovy",
+    "hip",
+    "hip-hop",
+    "hiphop"
+   ],
+   "url": "https://freesound.org/people/RutgerMuller/sounds/50719/"
+  },
+  {
+   "file": "files/m_funkdrums/50720.mp3",
+   "name": "Drums Funk Groove 5 Messy.wav",
+   "by": "RutgerMuller",
+   "license": "http://creativecommons.org/publicdomain/zero/1.0/",
+   "dur": 14.4027,
+   "dl": 1628,
+   "rating": 4.456521739130435,
+   "tags": [
+    "break",
+    "drum",
+    "drumbreak",
+    "drumroll",
+    "drums",
+    "funk",
+    "funky",
+    "groove",
+    "groovy",
+    "hip",
+    "hip-hop",
+    "hiphop"
+   ],
+   "url": "https://freesound.org/people/RutgerMuller/sounds/50720/"
+  },
+  {
+   "file": "files/m_funkdrums/50716.mp3",
+   "name": "Drums Funk Groove 1.wav",
+   "by": "RutgerMuller",
+   "license": "http://creativecommons.org/publicdomain/zero/1.0/",
+   "dur": 11.4674,
+   "dl": 1442,
+   "rating": 4.261904761904762,
+   "tags": [
+    "drum",
+    "drums",
+    "funk",
+    "funky",
+    "groove",
+    "groovy",
+    "hip",
+    "hip-hop",
+    "hiphop",
+    "hop",
+    "loop",
+    "rhythm"
+   ],
+   "url": "https://freesound.org/people/RutgerMuller/sounds/50716/"
+  },
+  {
+   "file": "files/m_funkdrums/535835.mp3",
+   "name": "Hip-Hop Beat 7",
+   "by": "Cloud-10",
+   "license": "http://creativecommons.org/publicdomain/zero/1.0/",
+   "dur": 15.4264,
+   "dl": 1316,
+   "rating": 4.476190476190476,
+   "tags": [
+    "bass",
+    "beat",
+    "beatbox",
+    "dance",
+    "deep",
+    "drum",
+    "drum-kit",
+    "drum-loop",
+    "drums",
+    "funk",
+    "funky",
+    "groove"
+   ],
+   "url": "https://freesound.org/people/Cloud-10/sounds/535835/"
+  },
+  {
+   "file": "files/m_funkdrums/50722.mp3",
+   "name": "Drums Funk Groove 7 Ride.wav",
+   "by": "RutgerMuller",
+   "license": "http://creativecommons.org/publicdomain/zero/1.0/",
+   "dur": 10.1143,
+   "dl": 1117,
+   "rating": 4.625,
+   "tags": [
+    "drum",
+    "drums",
+    "funk",
+    "funky",
+    "groove",
+    "groovy",
+    "hip",
+    "hip-hop",
+    "hiphop",
+    "hop",
+    "loop",
+    "rhythmn"
+   ],
+   "url": "https://freesound.org/people/RutgerMuller/sounds/50722/"
+  }
+ ]
 }
