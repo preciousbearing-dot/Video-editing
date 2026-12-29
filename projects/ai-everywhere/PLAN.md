@@ -29,11 +29,18 @@ Fonts: Bricolage Grotesque + Instrument Serif Italic.
 - Every sound has a cause on screen. Voice always on top.
 - Deliver 1080x1920, 30 fps, -14 LUFS.
 
-## Status: v2 full video delivered 2026-12-29 (18.8 s, 1080x1920, 60 fps), waiting for his notes and music pick
-Rebuild (folder v2, put her clip there as orig.mp4): voice (kit README) -> full.py -> prep.py 0 1 -> mix.py -> render.py 0 1. scene.html is the picture, events.py the sound cues, tl.py the cuts.
-Music, all CC0 from Freesound:
-- A: Kemet | Afro Instrumental https://freesound.org/people/kontraamusic/sounds/788623/
-- B: Rabbit Bop https://freesound.org/people/code_box/sounds/575759/
-- C: Upbeat Background Music https://freesound.org/people/Seth_Makes_Sounds/sounds/696111/
-Learned: her phone crops her head at 1.2-1.7, 10.5-12.7, 14.3-15.1 s, so the camera must be full screen or she must sit in a photo card there.
-Next: his notes, final music, then the Meta Muse shot-by-shot prompt.
+## Status: v3 delivered 2026-12-30 (18.8 s, 1080x1920, 60 fps), two versions, waiting for his pick
+- Version 1: his trap beat, curved WHITE frame. Version 2: his "Back Outside" clip from 0:11, curved RED frame. He rejected the Freesound music. Never commit his songs or her footage.
+- He loves: styles, fonts, comment pops, the frame idea. He hated: wall patches around the hair, head cropped in the frame, quiet music.
+
+Rebuild (folder build, her clip as orig.mp4, songs as mus1.mp3 / mus2.mp3, flyers in fly/):
+voice (kit README) -> full.py -> lm.py -> prep2.py 0 1 -> mix.py -> render.py START END NAME COLOUR (60 fps frames; colour white/red/black).
+
+How the cutout was fixed (prep2.py):
+1. Loose hair left of her head dragged wall with it. The edge now follows her dark hairline; only wall-coloured pixels are trimmed.
+2. Her phone cropped the top of her head in 534 of 606 frames. The crown is rebuilt from her own hair in full-head frames, aligned with face landmarks.
+3. Shadow beside the jaw is cut at the tracked jaw line. Only the shirt is widened, never the head.
+Always check cutouts on bright green across the WHOLE clip (cont.py), not on a few frames.
+
+Sound: music about 5 dB under the voice, effects raised 3.5 dB, music cuts at the shutter and goes muffled under "like... yeah".
+Next: his pick, then the Meta Muse shot-by-shot prompt.
