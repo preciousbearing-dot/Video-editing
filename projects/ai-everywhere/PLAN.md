@@ -30,4 +30,4 @@ Fonts: Bricolage Grotesque + Instrument Serif Italic.
 - Deliver 1080x1920, 30 fps, -14 LUFS.
 
 ## Status
-Style frames done, waiting for approval. Next: full build, Freesound download job (secret FREESOUND_API_KEY), then the Muse prompt.
+Look: he prefers the new grade to the original; judging motion next. Motion test done (source 7.7-12.45 s, 60 fps, voice only): seq.py makes frames, motion.html is the scene, shoot.py renders. Waiting for his notes, a Pinterest reference, and the two CONFIRM words.

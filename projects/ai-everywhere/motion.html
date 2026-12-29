@@ -1,0 +1,62 @@
+<meta charset=utf8><style>
+@font-face{font-family:B;src:url(node_modules/@fontsource-variable/bricolage-grotesque/files/bricolage-grotesque-latin-wght-normal.woff2);font-weight:200 800}
+@font-face{font-family:S;src:url(node_modules/@fontsource/instrument-serif/files/instrument-serif-latin-400-italic.woff2)}
+*{box-sizing:border-box;margin:0}body{width:1080px;height:1920px;overflow:hidden;background:#1b0f09;font-family:B;color:#FFF4E6;position:relative}
+div,img{will-change:transform}.a{position:absolute}
+#feed{inset:0;background:radial-gradient(80% 60% at 50% 40%,#3a2115,#140a06)}
+#stage{left:0;top:0;width:1080px;height:1920px;overflow:hidden;transform-origin:0 0;background:#7c3f22}
+#wall{inset:-60px;background:radial-gradient(80% 55% at 60% 32%,#b5643a,#7c3f22 55%,#3f1f12)}
+#ser{left:0;right:0;top:60px;text-align:center;font-family:S;font-size:350px;line-height:.9;letter-spacing:-.03em}#ser span,#hap span{display:inline-block}
+#cut{left:-200px;bottom:0;width:1480px;height:1920px;transform-origin:50% 100%}
+#sh{inset:0;background:linear-gradient(transparent 58%,#120a06cc 88%)}
+#hap{left:0;right:0;top:1385px;text-align:center;font-weight:800;font-size:178px;letter-spacing:-.06em;text-shadow:0 8px 40px #000a}
+#live{inset:0;width:1080px;height:1920px}
+#fl{inset:0;background:#fff}
+.k{position:absolute;width:90px;height:90px;border:0 solid #FFF4E6}
+.post{position:absolute;border-radius:30px;box-shadow:0 30px 60px #0008;background:#FFFAF3;color:#1c1410;padding:28px 30px;width:520px;font-size:36px;line-height:1.22;font-weight:500}
+.post b{display:block;font-size:28px;margin-bottom:12px}.post b span{font-weight:400;color:#8a7a6d}.post b:before{content:"";display:inline-block;width:44px;height:44px;border-radius:50%;background:var(--a);vertical-align:-12px;margin-right:12px}.post small{display:block;margin-top:14px;color:#8a7a6d;font-size:25px}
+.cap{left:0;right:0;text-align:center;font-weight:700;font-size:78px;letter-spacing:-.03em;text-shadow:0 4px 26px #0009}.cap span{display:inline-block;margin:0 .12em}
+#sel{left:120px;top:1450px;width:840px;height:150px}#box{inset:0;background:#2F5BFF;outline:5px solid #FFF4E6;transform-origin:0 0}
+#sel p{position:absolute;inset:0;text-align:center;font-weight:800;font-size:118px;line-height:134px;letter-spacing:-.04em}
+.h{position:absolute;width:26px;height:26px;background:#FFF4E6;border:5px solid #2F5BFF}
+</style><div class=a id=feed></div><div class=a id=posts></div>
+<div class=a id=stage><div class=a id=wall></div><div class=a id=ser><span>what</span> <span>is</span></div><img class=a id=cut><div class=a id=sh></div><div class=a id=hap></div><img class=a id=live></div>
+<div class=a id=vf style="inset:70px 50px 210px"></div>
+<div class=a style="left:0;right:0;bottom:0;height:900px;background:linear-gradient(transparent,#120a06f2 62%)" id=low></div>
+<div class="a cap" id=c1 style="top:1440px"></div><div class="a cap" id=c2 style="top:1335px"></div>
+<div class=a id=sel><div class=a id=box></div><p id=ex>experimenting</p><i class=h></i><i class=h></i><i class=h></i><i class=h></i><svg class=a id=cur width=74 height=84 viewBox="0 0 24 27"><path d="M2 1l19 11-8 2-4 8z" fill="#FFF4E6" stroke="#140a06" stroke-width=1.6 /></svg></div>
+<div class="a cap" id=c3 style="top:1625px"></div><div class=a id=fl></div>
+<script>
+const $=q=>document.querySelector(q),cl=(x,a=0,b=1)=>Math.min(b,Math.max(a,x)),p=(t,a,d)=>cl((t-a)/d);
+const out=x=>1-(1-x)**4,io=x=>x<.5?8*x**4:1-(-2*x+2)**4/2,mix=(a,b,k)=>a+(b-a)*k;
+const spr=(t,a,f=2.6,d=7)=>{t-=a;return t<=0?0:1-Math.exp(-d*t)*Math.cos(f*2*Math.PI*t*.5)};
+const FZ=1.90,HD=.45;
+const P=[["Tobi","@tobi.makes","I asked AI for a logo. It gave me 400.","2.1K",-70,120,"#2F5BFF"],["Kemi","@kemi.codes","My grandma just sent me an AI flyer","12K",650,60,"#1f8a5b"],["Dan","@dan.fyi","Made my whole brand with AI in one night","930",-150,470,"#ffce3a"],["Ife","@ife.draws","Everyone is a designer now apparently","5.6K",720,430,"#9b6bff"],["Muna","@muna.eats","AI wrote my menu. I sell only rice.","3.3K",-110,830,"#ff4f8b"],["Seun","@seun.tv","AI this, AI that. Can I breathe?","1.2K",700,800,"#2F5BFF"],["Zee Studio","@zeestudio","POV: your client found AI","8.4K",300,-70,"#ff6b4a"],["Chidi","@chidi.builds","My landlord now sends AI rent reminders","21K",690,1130,"#ff6b4a"],["Ada","@ada.hair","AI gave my model six fingers","4.7K",-170,1150,"#1f8a5b"]];
+$("#posts").innerHTML=P.map(x=>`<div class=post style="left:${x[4]}px;top:${x[5]}px;--a:${x[6]}"><b>${x[0]} <span>${x[1]}</span></b>${x[2]}<small>${x[3]} likes</small></div>`).join("");
+$("#hap").innerHTML=[..."happening?!"].map(c=>`<span>${c}</span>`).join("");
+$("#vf").innerHTML=[[0,0],[1,0],[0,1],[1,1]].map(([x,y])=>`<div class=k style="${x?"right":"left"}:0;${y?"bottom":"top"}:0;border-${x?"right":"left"}-width:7px;border-${y?"bottom":"top"}-width:7px"></div>`).join("");
+const words=(el,w)=>$(el).innerHTML=w.map(x=>`<span>${x[0]}</span>`).join("");
+const W1=[["Like,",.14]],W2=[["it's",2.75],["as if",2.99],["everyone",3.23],["is",3.55]],W3=[["with",4.43],["AI",4.59]];words("#c1",W1);words("#c2",W2);words("#c3",W3);
+const pop=(el,W,t,off)=>[...$(el).children].forEach((s,i)=>{let k=spr(t,W[i][1]-.04,2.4,11);s.style.opacity=p(t,W[i][1]-.04,.07)*(1-p(t,off,.1));s.style.transform=`translateY(${(1-k)*46}px) scale(${mix(.8,1,k)})`});
+let last={};const img=async(id,src)=>{if(last[id]==src)return;last[id]=src;let e=$(id);e.src=src;await e.decode()};
+window.render=async t=>{
+ const T=t<FZ?t:t<FZ+HD?FZ:t-HD,f=String(cl(Math.floor(T*30+1e-4),0,152)).padStart(3,"0"),live=t>=FZ+HD;
+ let xf=io(p(t,FZ+.16,.26));if(!live)await img("#cut",`s/c${f}.webp`);if(xf>0)await img("#live",`s/g${f}.jpg`);$("#live").style.opacity=xf;$("#live").style.display=xf>0?"":"none";
+ let s=mix(1,.86,io(p(t,.42,.5)));s=mix(s,.95,p(t,.95,1.2));s=mix(s,1,out(p(t,FZ+.06,.2)));$("#cut").style.transform=`scale(${s})`;$("#wall").style.transform=`scale(${1+.05*p(t,0,2)})`;
+ [...$("#ser").children].forEach((e,i)=>{let k=spr(t,[.58,.82][i],2.2,8);e.style.opacity=p(t,[.58,.82][i],.08);e.style.transform=`translateY(${(1-k)*330}px) rotate(${(1-k)*7}deg) scale(${1+.04*p(t,1,1.2)})`});
+ [...$("#hap").children].forEach((e,i)=>{let a=1.13+i*.026,k=spr(t,a,2.6,9);e.style.opacity=p(t,a,.06);let j=p(t,1.4,.1)*(1-p(t,FZ-.02,.02))*5;e.style.transform=`translate(${Math.sin(t*71+i*2)*j}px,${(1-k)*150+Math.cos(t*63+i*3)*j}px) scale(${mix(.5,1,k)})`});
+ // shutter, then the frozen shot becomes a post
+ let v=p(t,1.62,.2);$("#vf").style.opacity=v*(1-p(t,FZ+.2,.12));$("#vf").style.transform=`scale(${mix(1.18,1,out(v))*(1-.03*Math.sin(Math.PI*p(t,FZ-.03,.14)))})`;
+ $("#fl").style.opacity=t<FZ?0:.92*(1-out(p(t,FZ,.3)));
+ let g=1-p(t,FZ+HD-.05,.06);$("#stage").style.filter=t>=FZ&&g>0?`saturate(${mix(1,.35,g)}) contrast(${mix(1,1.12,g)})`:"";
+ let z=io(p(t,FZ+.2,.75)),drift=p(t,FZ+.6,3),sc=mix(1,.6,z)*(1+.05*drift),rot=mix(0,-2.4,z)+Math.sin(t*1.3)*.5*z,vis=mix(1920,1560,z),x=540-540*sc,y=mix(0,205,z)-14*drift;
+ $("#stage").style.transform=`translate(${x}px,${y}px) rotate(${rot}deg) scale(${sc})`;$("#stage").style.height=vis+"px";$("#stage").style.borderRadius=70*z+"px";$("#stage").style.boxShadow=z>0?`0 0 0 ${18*z}px #FFFAF3,0 60px 140px #000b`:"";
+ [...$("#posts").children].forEach((e,i)=>{let a=FZ+.42+i*.13,k=out(p(t,a,.6)),q=P[i],cx=q[4]+260-540,cy=q[5]+110-760,d=1+(i%3)*.25;
+  e.style.opacity=p(t,a,.18)*(1-.25*(i%3));let m=(1-k)*.9+.0;e.style.transform=`translate(${cx*m-0*d}px,${cy*m-(t-a)*26*d}px) scale(${mix(1.7,1-.07*(i%3),k)}) rotate(${mix(i%2?9:-9,(i%2?1.5:-1.5),k)}deg)`});
+ $("#low").style.opacity=z;pop("#c1",W1,t,.5);pop("#c2",W2,t,9);pop("#c3",W3,t,9);
+ // design-tool selection box dragged open by a cursor
+ let b=io(p(t,3.70,.34)),w=840*b,h=150*b,o=p(t,3.68,.04);$("#sel").style.opacity=o;$("#box").style.width=w+"px";$("#box").style.height=h+"px";$("#box").style.right=$("#box").style.bottom="auto";
+ $("#ex").style.clipPath=`inset(0 ${840-w}px ${150-h}px 0)`;[[0,0],[1,0],[0,1],[1,1]].forEach(([X,Y],i)=>{let e=document.querySelectorAll(".h")[i];e.style.left=X*w-13+"px";e.style.top=Y*h-13+"px"});
+ let ap=out(p(t,3.45,.25));$("#cur").style.left=w-4+(1-ap)*300+60*io(p(t,4.3,.6))+"px";$("#cur").style.top=h-4+(1-ap)*260+50*io(p(t,4.3,.6))+"px";$("#sel").style.opacity=1;[$("#box"),$("#ex"),...document.querySelectorAll(".h")].forEach(e=>e.style.opacity=o);$("#cur").style.opacity=ap;
+}
+</script>
