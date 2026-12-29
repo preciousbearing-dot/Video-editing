@@ -29,5 +29,8 @@ Fonts: Bricolage Grotesque + Instrument Serif Italic.
 - Every sound has a cause on screen. Voice always on top.
 - Deliver 1080x1920, 30 fps, -14 LUFS.
 
-## Status
-Look: he prefers the new grade to the original; judging motion next. Motion test done (source 7.7-12.45 s, 60 fps, voice only): seq.py makes frames, motion.html is the scene, shoot.py renders. Waiting for his notes, a Pinterest reference, and the two CONFIRM words.
+## Status (2026-12-29, after his review of the motion test)
+He liked text behind her. Rejected: bouncy post cards, dirty cutout, phone-sounding voice, not premium enough. Wants real-looking flyers.
+Changes for v2: read /STYLE-DNA.md. Keep her real wall (extended, softly blurred) instead of a fake backdrop. Comments cut on one per beat. New voice and cutout are done and proven.
+Waiting for: flyer/ad images from him, his OK on the voice, CONFIRM words, her consent for portfolio use.
+Next: build the full video in a fresh session.
