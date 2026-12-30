@@ -43,4 +43,7 @@ voice (kit README) -> full.py -> lm.py -> prep2.py 0 1 -> steady.py -> prep2.py 
 5. Shoulders beyond the edge of the video: never stretch or mirror. body.py adds fabric detail that moves with the tracked shirt, on a gently falling shoulder curve.
 6. Smooth outlines over time.
 Best fix is at filming: phone further back, full head and shoulders in frame.
-Next: Meta Muse shot-by-shot prompt.
+7. Best trick of all: keep the REAL graded wall around the person (realwall.py -> rw/, scene_sharp.html, render_s.py) and only add new wall beyond the video edge. Cutout flaws disappear because the edge pixels are the originals.
+
+Delivered 2026-12-30: two 18.0 s versions ending on "depends", soft wall and sharp real wall. Edit is closed; do not keep iterating.
+Next: run MUSE_PROMPT.md in Meta Muse and compare.

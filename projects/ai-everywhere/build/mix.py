@@ -32,7 +32,7 @@ def music(path,ss,db):
         k=int(k*R);return np.convolve(np.pad(g,k,mode="edge"),np.ones(k)/k,"same")[k:-k]
     u=gate([(a,b) for a,b in MUF],0,.08)[:,None];m=m*u+lo*(1-u)      # muffled under "like... yeah"
     g=gate(MUTES,None,.02);e=np.abs(vo).max(1);e=np.convolve(e,np.ones(4800)/4800,"same");d=1-DUCK*np.clip(e/.08,0,1);d=np.convolve(d,np.ones(9600)/9600,"same")
-    return (m*(g*d*np.clip((DUR-t)/.45,0,1))[:,None]).astype(np.float32)
+    return (m*(g*d*np.clip((DUR-t)/.3,0,1))[:,None]).astype(np.float32)
 DUCK=.32;MDB={'1':-20.5,'2':-17.5}
 def save(x,p):
     x=x[:N];w=lambda a,o:subprocess.run(["ffmpeg","-y","-v","error","-f","f32le","-ar",str(R),"-ac","2","-i","-"]+a+[o],input=x.astype(np.float32).tobytes(),check=True)
