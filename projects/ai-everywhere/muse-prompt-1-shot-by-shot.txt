@@ -1,12 +1,13 @@
 You are my video editor. Edit the attached clip into a premium 18-second vertical reel. Work on your computer with code (ffmpeg, Python, and HTML animation rendered to video).
 
+The files are in the attached zip. Unzip it first and list what you found before you start.
+
 RULES
 - Do NOT regenerate or restyle the video with an AI video model. Use only her real footage. Never change her face, skin tone or body.
-- FINAL_REFERENCE.mp4 shows the look I want. Study its pacing, type, movement and sound, then rebuild it yourself from RAW.mp4. Do not reuse, trim or copy frames or audio from the reference.
 - Output: 1080x1920, 60 fps, H.264 MP4, about -14 LUFS.
 
 FILES
-RAW.mp4 (her clip), jollof, lagos, sale, praise, braids (flyers), zesta, noire (adverts), oma (branding), song.mp3 (use 0:11 to 0:29), FINAL_REFERENCE.mp4
+RAW.mp4 (my friend's clip, she agreed to this), jollof, lagos, sale, praise, braids (flyers), zesta, noire (adverts), oma (branding), song.mp3 (already trimmed to 18 s)
 
 STEP 1: CUT (times in RAW.mp4)
 Keep 0.08-9.60, hold a 0.5 s freeze of 9.60, then keep 9.78-12.62, 13.08-17.50, 18.00-18.72. End right after "depends".

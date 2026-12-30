@@ -46,4 +46,5 @@ Best fix is at filming: phone further back, full head and shoulders in frame.
 7. Best trick of all: keep the REAL graded wall around the person (realwall.py -> rw/, scene_sharp.html, render_s.py) and only add new wall beyond the video edge. Cutout flaws disappear because the edge pixels are the originals.
 
 Delivered 2026-12-30: two 18.0 s versions ending on "depends", soft wall and sharp real wall. Edit is closed; do not keep iterating.
-Next: run MUSE_PROMPT.md in Meta Muse and compare.
+He chose the SHARP real-wall version. The method is now a skill (folder /skill, pro-video-editor).
+Next: Muse test with muse-pack files and NO finished video attached. Test 1 = shot-by-shot prompt, test 2 = creative brief. Then compare.

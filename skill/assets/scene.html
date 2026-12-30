@@ -1,0 +1,42 @@
+<!doctype html><meta charset=utf8><!-- STARTER SCENE. Copy into the job folder, then design for THIS video: change fonts, colours, layout and moves. Everything is a pure function of t. -->
+<style>
+/* npm i @fontsource-variable/inter-tight @fontsource-variable/fraunces   (swap for fonts that suit the video) */
+@font-face{font-family:Quiet;src:url(node_modules/@fontsource-variable/inter-tight/files/inter-tight-latin-wght-normal.woff2);font-weight:100 900}
+@font-face{font-family:Hero;src:url(node_modules/@fontsource-variable/fraunces/files/fraunces-latin-full-normal.woff2);font-weight:100 900}
+:root{--accent:#ffd9a0;--ink:#fff}*{box-sizing:border-box;margin:0}body{overflow:hidden;background:#000;color:var(--ink);font-family:Quiet}
+.a{position:absolute}#stage,#world{position:absolute;left:0;top:0;transform-origin:0 0}#stage{overflow:hidden}
+#cap{left:0;right:0;text-align:center;font-weight:800;letter-spacing:-.045em;white-space:nowrap;text-shadow:0 3px 18px #0008}
+.hero{left:0;right:0;text-align:center;white-space:nowrap;font-family:Hero;font-weight:900;letter-spacing:-.06em;color:var(--accent)}.hero span{display:inline-block}
+.card{border-radius:16px;overflow:hidden;box-shadow:0 26px 50px #0009}.card img{display:block;width:100%}
+</style>
+<div id=stage><div id=world><img class=a id=plate><img class=a id=real><div class=a id=dim style="inset:-40px;background:#080302;opacity:0"></div><div class=a id=behind style="inset:0"></div><img class=a id=person><div class=a id=vig style="inset:-14px;background:linear-gradient(transparent 66%,#0009 94%)"></div><div class=a id=front style="inset:0"></div></div><div class=a id=cap></div></div>
+<script>
+const J={                                   // ---- edit this block ----
+ size:[1080,1920], fps:30,                  // fps = the fps used in person.py
+ segments:[[0,5]],                          // same list as cues.json; a plain number holds the last picture
+ person:true,                               // false = plain clip frames in job/person are not used; set your own layers
+ widen:0,                                   // same number as widen.py --by; needed whenever zoom goes below 1
+ zoom:t=>1,                                // person size over time; 1 = original framing
+ captions:[[0,1,"your words"]],             // [start,end,text]  FINISHED time
+ heroes:[{t:1,end:2,text:"big word",top:.06,size:.2,where:"behind"}],   // top/size are fractions of height/width
+ cards:[{t:2,end:4,src:"",x:.05,y:.1,w:.3,rot:-6,where:"front"}],        // images that pop in, bounce once, drift
+ dim:t=>0, captionTop:.73, captionSize:.078
+};                                          // ---------------------------
+const $=q=>document.querySelector(q),cl=(x,a=0,b=1)=>Math.min(b,Math.max(a,x)),p=(t,a,d)=>cl((t-a)/d),mix=(a,b,k)=>a+(b-a)*k,out=x=>1-(1-x)**4,io=x=>x<.5?8*x**4:1-(-2*x+2)**4/2,spring=(x,f=2.2,d=10)=>x<=0?0:1-Math.exp(-d*x)*Math.cos(2*Math.PI*f*x);
+const [W,H]=window.SIZE=J.size,LEN=s=>Array.isArray(s)?s[1]-s[0]:s;window.DUR=J.segments.reduce((a,s)=>a+LEN(s),0);
+const SRC=t=>{let o=0,last=0;for(const s of J.segments){const d=LEN(s);if(t<o+d)return Array.isArray(s)?s[0]+t-o:last;if(Array.isArray(s))last=s[1]-1/J.fps;o+=d}return last};
+for(const e of["#stage","#world"])$(e).style.cssText+=`width:${W}px;height:${H}px`;
+$("#plate").style.cssText=`width:${W*1.3}px;height:${H*1.2}px;left:${-W*.15}px;top:${-H*.1}px`;for(const e of["#real","#person"])$(e).style.cssText=`left:0;top:0;width:${W}px;height:${H}px;transform-origin:50% 100%`;
+if(J.widen)$("#person").style.cssText+=`;width:${W*(1+2*J.widen)}px;left:${-W*J.widen}px`;$("#cap").style.cssText+=`;top:${J.captionTop*H}px;font-size:${J.captionSize*Math.min(W,H)}px`;if(J.person)$("#plate").src="plate.jpg";
+const add=(o,cls,css,html)=>{let e=document.createElement("div");e.className="a "+cls;e.style.cssText=css;e.innerHTML=html;$("#"+(o.where||"front")).append(e);return e};
+const HE=J.heroes.map(h=>[h,add(h,"hero",`top:${h.top*H}px;font-size:${h.size*Math.min(W,H)}px;${h.css||""}`,[...h.text].map(c=>`<span>${c==" "?"&nbsp;":c}</span>`).join(""))]),CE=J.cards.filter(c=>c.src||c.html).map(c=>[c,add(c,"card",`left:${c.x*W}px;top:${c.y*H}px;width:${c.w*W}px;${c.css||""}`,c.html||`<img src="${c.src}">`)]);
+let last="";
+window.render=async t=>{
+ if(J.person){const n=String(Math.max(0,Math.floor(SRC(t)*J.fps+1e-3))).padStart(4,"0");if(n!=last){last=n;const q=[["#person",J.widen?"wide":"person"],["#real","real"]].map(([e,d])=>{$(e).src=`${d}/${n}.webp`;return $(e).decode()});await Promise.all(q)}
+  const z=J.zoom(t);$("#person").style.transform=$("#real").style.transform=`scale(${z})`}
+ $("#dim").style.opacity=J.dim(t);$("#world").style.transform=`translate(${Math.sin(t*1.7)*2}px,${Math.cos(t*1.3)*2}px)`;
+ HE.forEach(([h,e])=>{e.style.opacity=t>=h.t&&t<h.end?1:0;[...e.children].forEach((l,i)=>{const x=t-h.t-i*.018,k=spring(x,1.9,11);l.style.opacity=cl(x/.05);l.style.transform=`translateY(${(1-k)*.09*H}px) rotate(${(1-k)*5}deg)`;l.style.filter=x<.12?`blur(${(1-cl(x/.12))*9}px)`:""})});
+ CE.forEach(([c,e],i)=>{const x=t-c.t,k=spring(x,2.4,10.5),q=p(t,c.end-.12,.12);e.style.opacity=x>0&&t<c.end?cl(x/.04)*(1-q):0;e.style.transform=`translate(${Math.sin(t*1.1+i*1.7)*5}px,${(1-k)*46-x*6}px) scale(${mix(.6,1,k)}) rotate(${(c.rot||0)+(1-k)*7}deg)`});
+ const c=J.captions.find(z=>t>=z[0]&&t<z[1]),el=$("#cap");el.textContent=c?c[2]:"";if(c)el.style.transform=`scale(${mix(.93,1,out(p(t,c[0],.1)))})`;
+};
+</script>

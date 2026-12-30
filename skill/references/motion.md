@@ -1,0 +1,11 @@
+# Motion
+- Everything is a function of time, so frames render identically and can be split across processes.
+- Entrances 0.1-0.35 s. Springs overshoot once. Exits are faster than entrances, or a plain cut.
+- Fast things get brief blur for the first 0.1 s. Settled things drift a few pixels; frozen graphics look cheap.
+- Start visuals about 0.05 s before the word. Late graphics feel broken; early ones feel sharp.
+- Render graphics at 60 fps even over 30 fps footage.
+- Hero words: check that descenders and key letters are readable behind a head ("depends" once read "denends").
+- Never cover eyes or mouth. No one-word last lines, no emoji alone on a line, nothing important clipped by the screen edge.
+- Hide jump cuts with a zoom step, a card or a graphic.
+- Overlays that darken the frame should extend past its edges, or a thin bright line shows when the camera moves.
+- Posts and comments: invented names on a neutral design. Do not present made-up reviews or real people's words as genuine.
