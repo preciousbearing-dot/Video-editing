@@ -184,5 +184,119 @@
   1,
   10,
   5
+ ],
+ "d_engine": [
+  "engine loop",
+  1.5,
+  60,
+  6
+ ],
+ "d_v8": [
+  "v8 engine",
+  2,
+  60,
+  5
+ ],
+ "d_ferrari": [
+  "sports car",
+  2,
+  40,
+  6
+ ],
+ "d_passby": [
+  "car pass by",
+  1.5,
+  12,
+  6
+ ],
+ "d_splash": [
+  "water splash big",
+  0.6,
+  8,
+  5
+ ],
+ "d_wetroad": [
+  "car wet road",
+  2,
+  40,
+  5
+ ],
+ "d_scrape": [
+  "metal scrape",
+  0.5,
+  8,
+  5
+ ],
+ "d_impact": [
+  "metal impact",
+  0.3,
+  5,
+  5
+ ],
+ "d_wood": [
+  "wood break",
+  0.3,
+  5,
+  4
+ ],
+ "d_horn": [
+  "car horn",
+  0.5,
+  6,
+  4
+ ],
+ "d_wind": [
+  "wind fast",
+  3,
+  60,
+  3
+ ],
+ "d_tension": [
+  "dark tension loop",
+  5,
+  120,
+  4
+ ],
+ "m_drive": [
+  "synthwave",
+  8,
+  150,
+  6
+ ],
+ "m_dnbs": [
+  "drum and bass",
+  5,
+  120,
+  6
+ ],
+ "m_techno": [
+  "dark techno loop",
+  4,
+  90,
+  6
+ ],
+ "m_phonk": [
+  "phonk",
+  5,
+  120,
+  5
+ ],
+ "m_hybrid": [
+  "action percussion loop",
+  4,
+  90,
+  5
+ ],
+ "d_whoosh": [
+  "whoosh deep",
+  0.5,
+  5,
+  4
+ ],
+ "d_sub": [
+  "sub drop",
+  0.8,
+  8,
+  4
  ]
 }
