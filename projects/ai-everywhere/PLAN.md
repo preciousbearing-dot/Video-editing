@@ -29,18 +29,18 @@ Fonts: Bricolage Grotesque + Instrument Serif Italic.
 - Every sound has a cause on screen. Voice always on top.
 - Deliver 1080x1920, 30 fps, -14 LUFS.
 
-## Status: v3 delivered 2026-12-30 (18.8 s, 1080x1920, 60 fps), two versions, waiting for his pick
-- Version 1: his trap beat, curved WHITE frame. Version 2: his "Back Outside" clip from 0:11, curved RED frame. He rejected the Freesound music. Never commit his songs or her footage.
-- He loves: styles, fonts, comment pops, the frame idea. He hated: wall patches around the hair, head cropped in the frame, quiet music.
+## Status: final sent 2026-12-30, waiting for his OK
+His picks: "Back Outside" from 0:11 (raised 3 dB on request), curved RED frame. Everything else approved.
 
-Rebuild (folder build, her clip as orig.mp4, songs as mus1.mp3 / mus2.mp3, flyers in fly/):
-voice (kit README) -> full.py -> lm.py -> prep2.py 0 1 -> mix.py -> render.py START END NAME COLOUR (60 fps frames; colour white/red/black).
+Rebuild (folder build; her clip = orig.mp4, song = mus2.mp3, raw frames in raw/):
+voice (kit README) -> full.py -> lm.py -> prep2.py 0 1 -> steady.py -> prep2.py 0 1 again -> mix.py -> render.py START END NAME red.
 
-How the cutout was fixed (prep2.py):
-1. Loose hair left of her head dragged wall with it. The edge now follows her dark hairline; only wall-coloured pixels are trimmed.
-2. Her phone cropped the top of her head in 534 of 606 frames. The crown is rebuilt from her own hair in full-head frames, aligned with face landmarks.
-3. Shadow beside the jaw is cut at the tracked jaw line. Only the shirt is widened, never the head.
-Always check cutouts on bright green across the WHOLE clip (cont.py), not on a few frames.
-
-Sound: music about 5 dB under the voice, effects raised 3.5 dB, music cuts at the shutter and goes muffled under "like... yeah".
-Next: his pick, then the Meta Muse shot-by-shot prompt.
+## Cutout rules learned (reuse for every talking-head video)
+1. Check on bright green over the WHOLE clip, then watch it moving. Stills hide stretching and wobble; wob.py measures it (aim for 3 px or less).
+2. Hair: follow the dark hairline, trim only wall-coloured pixels.
+3. Cropped head: rebuild from the person's own hair in other frames.
+4. Neck and collar: never cut straight across. Trace the shoulder from the original cutout and continue the collar up to the jaw at its real angle.
+5. Shoulders beyond the edge of the video: never stretch or mirror. body.py adds fabric detail that moves with the tracked shirt, on a gently falling shoulder curve.
+6. Smooth outlines over time.
+Best fix is at filming: phone further back, full head and shoulders in frame.
+Next: Meta Muse shot-by-shot prompt.

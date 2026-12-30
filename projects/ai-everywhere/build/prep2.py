@@ -1,4 +1,5 @@
 """clean silhouette (no wall patches) + full head rebuilt from her own hair in frames where the phone cropped it"""
+import body
 import cv2,numpy as np,glob,os,sys,json
 from concurrent.futures import ThreadPoolExecutor
 P=np.load("lm.npy");k=np.array([1,4,6,4,1.])/16
@@ -42,7 +43,7 @@ def hairline(img,a,i):
             v=int(seg.argmin());hi=seg[:v+1].max() if v>3 else 0
             cut[y]=e+max(v-4,0) if hi-seg[v]>12 and v<band-3 else e
     return cut,yb
-CUT={}
+CUT={};SR={}
 def cuts():
     if os.path.exists("cut.npy"): return np.load("cut.npy")
     def one(i):
@@ -64,10 +65,16 @@ def load(i):
         ys=np.arange(H);k=ys-(yb-700);e=np.where((k>=0)&(k<700),D[np.clip(k,0,699)],-1e4)+Ps[i][43][0]
         last=e[max(yb-6,0)] if yb>0 else -1e4;below=(ys-yb)/130.;e=np.where(ys<yb-5,e,np.where(below<1,last-75*np.clip(below,0,1)**1.4,-1e4))
         a=np.minimum(a,np.clip((np.arange(W)[None]-e[:,None]+1.5)/3.,0,1))
-    L=Ps[i];j=L[[17,25,26,27,28,29,30,31,32,18,19,20]];ys=np.arange(H);lim=np.interp(ys,j[:,1],j[:,0],left=1e5,right=1e5)+.055*np.linalg.norm(L[93]-L[35])
-    nx=int(L[19][0]);sh=np.where((a[:,min(W-30,nx+int(.42*np.linalg.norm(L[93]-L[35])))]>.9))[0];sh=sh[sh>L[29][1]];ysh=sh[0] if len(sh) else L[20][1]
-    k2=np.clip((ys-L[27][1])/40.,0,1)*np.clip((ysh-6-ys)/14.,0,1)
-    a=np.minimum(a,1-k2[:,None]*np.clip((np.arange(W)[None]-lim[:,None])/5.,0,1))
+    L=Ps[i];j=L[[17,25,26,27,28,29,30,31,32,18,19,20,21,22]];ys=np.arange(H);lim=np.interp(ys,j[:,1],j[:,0],left=1e5)+.05*np.linalg.norm(L[93]-L[35])
+    lim=cv2.GaussianBlur(np.where(lim>5e4,W+200,lim)[None].astype(np.float32),(0,0),6)[0]
+    sr=np.load('sr.npy',mmap_mode='r')[i];SR[i]=sr
+    if sr is not None:
+        X=np.arange(W);G=ys[:,None];shirt=np.clip((G-sr[None])/3.+.5,0,1)            # true shirt line
+        k2=np.clip((ys-L[27][1])/40.,0,1)[:,None];right=np.clip((X[None]-lim[:,None])/5.+.5,0,1)*k2
+        a=np.minimum(a,1-right*(1-shirt));near=np.clip((X[None]-lim[:,None]+45)/20.,0,1)*(ys[:,None]>L[28][1]);add=shirt*near
+        # where the old cutout had dropped shirt pixels, bring the real ones back with the same grade
+        rw=body.raw(i).astype(np.float32);y5=int(min(sr[900]+60,H-300));A5=im[y5:y5+220,820:1050,:3].reshape(-1,3).mean(0)/np.maximum(rw[y5:y5+220,820:1050].reshape(-1,3).mean(0),1)
+        miss=(np.clip((.96-a)/.3,0,1)*(add>.01))[...,None];im[...,:3]=im[...,:3]*(1-miss)+np.clip(rw*A5,0,255)*miss;a=np.maximum(a,add)
     # rebuild colour near the new edge from inside her
     core=cv2.erode((a>.98).astype(np.uint8),np.ones((11,11))).astype(np.float32);w=cv2.GaussianBlur(core,(0,0),9)[...,None]+1e-4
     fill=cv2.GaussianBlur(im[...,:3]*core[...,None],(0,0),9)/w;b=np.clip(1-cv2.GaussianBlur(core,(0,0),3.5),0,1)[...,None]
@@ -131,12 +138,12 @@ def make(i,use):
         k_=np.clip((np.arange(H+TP)-(TP+10))/55.,0,1);k_=(k_*k_*(3-2*k_))[:,None]
         A2=wa*(1-k_)+A*k_;C=C*k_[...,None]+wc*(1-k_[...,None]);A=A2
     # widen the shirt only, never the head
-    full=np.dstack([np.clip(C,0,255),A*255]);sh=int(Ps[i][12][1]) 
-    core=full[:,EX:EX+W];ext=cv2.remap(core,np.repeat(xs[None],H+TP,0),np.repeat(np.arange(H+TP,dtype=np.float32)[:,None],len(xs),1),cv2.INTER_LINEAR)
-    ye=TP+int(Ps[i][13][1]);v=np.clip((np.arange(H+TP)-ye)/12.,0,1)[:,None,None];res=full*(1-v)+ext*v
+    full=np.dstack([np.clip(C,0,255),A*255]).astype(np.float32);sd=[]
+    q_=np.load("sl.npy")[i];sd=[(float(q_[0]),float(q_[1])),(float(SR[i][W-6]) if i in SR else float(np.load("sr.npy",mmap_mode="r")[i][W-6]),float(np.load("rsl.npy")[i]))]
+    res=body.extend(full,i,EX,TP,sd,CUT["F"],CUT["M"])
     cv2.imwrite(f"x/{i:03d}.webp",res.clip(0,255).astype(np.uint8),[cv2.IMWRITE_WEBP_QUALITY,93])
 if __name__=="__main__":
-    CUT["d"]=cuts()
+    CUT["d"]=cuts();CUT["F"]=body.sheet();CUT["M"]=body.motion()
     if not os.path.exists("top.npy"): np.save("top.npy",np.array(list(ThreadPoolExecutor(2).map(silhtop,range(len(P))))))
     top=np.load("top.npy");free=[i for i in range(len(P)) if top[i]==0]
     rows=[]
