@@ -1,12 +1,188 @@
 {
- "card": ["card flip", 0.05, 1.5, 4],
- "paper_slide": ["paper slide", 0.1, 2, 4],
- "kick": ["kick drum", 0.1, 1.5, 3],
- "m_afrobeat": ["afrobeat", 5, 200, 6],
- "m_percussion": ["percussion loop groove", 5, 60, 5],
- "m_funky": ["funky beat", 8, 200, 6],
- "m_house": ["house loop groove", 6, 120, 5],
- "m_playful": ["playful music", 10, 200, 5],
- "m_lofi": ["upbeat background music", 15, 200, 6],
- "m_funkdrums": ["funk drum loop", 4, 60, 5]
+ "card": [
+  "card flip",
+  0.05,
+  1.5,
+  4
+ ],
+ "paper_slide": [
+  "paper slide",
+  0.1,
+  2,
+  4
+ ],
+ "kick": [
+  "kick drum",
+  0.1,
+  1.5,
+  3
+ ],
+ "m_afrobeat": [
+  "afrobeat",
+  5,
+  200,
+  6
+ ],
+ "m_percussion": [
+  "percussion loop groove",
+  5,
+  60,
+  5
+ ],
+ "m_funky": [
+  "funky beat",
+  8,
+  200,
+  6
+ ],
+ "m_house": [
+  "house loop groove",
+  6,
+  120,
+  5
+ ],
+ "m_playful": [
+  "playful music",
+  10,
+  200,
+  5
+ ],
+ "m_lofi": [
+  "upbeat background music",
+  15,
+  200,
+  6
+ ],
+ "m_funkdrums": [
+  "funk drum loop",
+  4,
+  60,
+  5
+ ],
+ "c_engine_rev": [
+  "sports car engine acceleration",
+  2,
+  25,
+  5
+ ],
+ "c_engine_loop": [
+  "car engine high rpm loop",
+  1.5,
+  40,
+  4
+ ],
+ "c_gearshift": [
+  "car fast gear shift acceleration interior",
+  2,
+  40,
+  4
+ ],
+ "c_passby": [
+  "race car pass by fast",
+  1.5,
+  12,
+  6
+ ],
+ "c_skid": [
+  "tire screech skid",
+  0.8,
+  10,
+  6
+ ],
+ "c_siren": [
+  "police siren wail",
+  3,
+  60,
+  5
+ ],
+ "c_siren_pass": [
+  "police car siren passing",
+  3,
+  40,
+  4
+ ],
+ "c_splash": [
+  "car splash puddle wet road",
+  0.8,
+  15,
+  5
+ ],
+ "c_crash": [
+  "car crash metal glass",
+  1,
+  10,
+  5
+ ],
+ "c_glass": [
+  "glass shatter debris",
+  0.5,
+  6,
+  3
+ ],
+ "c_scrape": [
+  "metal scrape sparks",
+  0.5,
+  8,
+  4
+ ],
+ "c_land": [
+  "heavy metal impact thud car",
+  0.3,
+  5,
+  4
+ ],
+ "c_horn": [
+  "car horn pass by doppler",
+  0.6,
+  8,
+  4
+ ],
+ "c_truckhorn": [
+  "truck horn",
+  0.8,
+  8,
+  3
+ ],
+ "c_city": [
+  "city night rain traffic ambience",
+  15,
+  180,
+  3
+ ],
+ "c_wind": [
+  "wind rushing fast",
+  3,
+  40,
+  3
+ ],
+ "c_heartbeat": [
+  "heartbeat slow deep",
+  1,
+  20,
+  3
+ ],
+ "c_turbo": [
+  "turbo blow off valve",
+  0.3,
+  5,
+  3
+ ],
+ "m_chase": [
+  "dark synth driving bass loop",
+  6,
+  120,
+  6
+ ],
+ "m_dnb": [
+  "drum and bass loop dark",
+  5,
+  90,
+  6
+ ],
+ "c_trailerhit": [
+  "cinematic trailer hit braam",
+  1,
+  10,
+  5
+ ]
 }
