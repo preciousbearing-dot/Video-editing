@@ -140,7 +140,9 @@ def lamp_post():
     b=MB(); b.cyl((0,0,0),(0,0,8.2),.11,.07,M['steel']); b.cyl((0,0,8.2),(-2.1,0,8.7),.06,.05,M['steel']); b.box(-2.9,-.17,8.62,-2.0,.17,8.78,M['steel']); b.box(-2.85,-.13,8.59,-2.1,.13,8.62,M['lamp']); return b.obj('lamp')
 def skyline(b,cx,cy,r0,r1,n,R,hmax=150,arc=(0,6.283),base=0):
     for _ in range(n):
-        a=R.uniform(*arc); r=R.uniform(r0,r1); x=cx+r*math.cos(a); y=cy+r*math.sin(a); w=R.uniform(16,34); d=R.uniform(16,34); h=R.uniform(.12,1)**1.7*hmax+14; m=M['far']; k=R.randrange(64)/64; j=R.randrange(64)/64
+        a=R.uniform(*arc); r=R.uniform(r0,r1); x=cx+r*math.cos(a); y=cy+r*math.sin(a)
+        if abs(cx)<1 and (abs(x)<62 or (x>0 and abs(y)<48)): continue   # never build on the roads
+        w=R.uniform(16,34); d=R.uniform(16,34); h=R.uniform(.12,1)**1.7*hmax+14; m=M['far']; k=R.randrange(64)/64; j=R.randrange(64)/64
         for P,Q in (((x-w/2,y-d/2),(x+w/2,y-d/2)),((x+w/2,y-d/2),(x+w/2,y+d/2)),((x+w/2,y+d/2),(x-w/2,y+d/2)),((x-w/2,y+d/2),(x-w/2,y-d/2))):
             U=round(math.hypot(Q[0]-P[0],Q[1]-P[1])/2.7)/64; V=round(h/3.2)/64; b.quad((*P,base),(*Q,base),(*Q,h),(*P,h),m,((k,j),(k+U,j),(k+U,j+V),(k,j+V)))
         b.quad((x-w/2,y-d/2,h),(x+w/2,y-d/2,h),(x+w/2,y+d/2,h),(x-w/2,y+d/2,h),M['dark'])
@@ -251,7 +253,7 @@ def bridge(col):
         if -L-2<y<GAP+L+2: continue
         s=1 if i%2 else -1; inst(lp,(X+s*7.8,y,z),0 if s>0 else math.pi,col); light('SPOT',(X+s*5.2,y,z+8.5),2300,(1,.62,.30),size=.12,spot=2.2,blend=.7,col_=col)
     for s in (-1,1): # work lights that rake across the gap so the airborne car is readable
-        light('SPOT',(X+s*6,GAP+L+22,ZD+8.5),22000,(1,.80,.58),Vector((-s*6,-24,-6.5)).to_track_quat('-Z','Y').to_euler(),.3,.9,col_=col); light('SPOT',(X+s*9.6,-L-4,ZD+10.6),30000,(.75,.88,1),Vector((-s*8,L+16,-1)).to_track_quat('-Z','Y').to_euler(),.25,.8,col_=col); light('SPOT',(X+s*9.6,GAP+L+4,ZD+10.6),30000,(.75,.88,1),Vector((-s*8,-L-16,-1)).to_track_quat('-Z','Y').to_euler(),.25,.8,col_=col)
+        light('SPOT',(X+s*6,GAP+L+22,ZD+8.5),22000,(1,.80,.58),Vector((-s*6,-24,-6.5)).to_track_quat('-Z','Y').to_euler(),.3,.9,col_=col); light('SPOT',(X+s*9.6,-L-4,ZD+10.6),17000,(.75,.88,1),Vector((-s*8,L+16,-1)).to_track_quat('-Z','Y').to_euler(),.25,.8,col_=col); light('SPOT',(X+s*9.6,GAP+L+4,ZD+10.6),17000,(.75,.88,1),Vector((-s*8,-L-16,-1)).to_track_quat('-Z','Y').to_euler(),.25,.8,col_=col)
 # ---------------------------------------------------------------- cars
 SRC=None
 def load_car():

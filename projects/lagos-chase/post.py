@@ -32,6 +32,8 @@ def finish(c,z,f):
     R=np.random.RandomState(f); g=cv2.GaussianBlur(R.randn(h,w).astype(np.float32),(0,0),.75)*1.5; l=np.clip(c.mean(-1),0,1); c=c+(g*.017*(.35+1.3*np.sqrt(l)*(1-l)))[...,None]
     return (np.clip(c,0,1)*255+.5).astype(np.uint8)
 if __name__=='__main__':
-    a=argparse.ArgumentParser(); a.add_argument('i',nargs='+'); a.add_argument('--out',default='png'); a=a.parse_args(); os.makedirs(a.out,exist_ok=True)
+    a=argparse.ArgumentParser(); a.add_argument('i',nargs='+'); a.add_argument('--out',default='png'); a.add_argument('--w',type=int,default=0); a=a.parse_args(); os.makedirs(a.out,exist_ok=True)
     for p in a.i:
-        f=int(os.path.basename(p)[:4]); c,z=read(p); cv2.imwrite(f'{a.out}/{f:04d}.png',finish(c,z,f)[...,::-1])
+        f=int(os.path.basename(p)[:4]); c,z=read(p); z=cv2.GaussianBlur(cv2.medianBlur(z,5),(0,0),1.3)
+        if a.w: k=(a.w,a.w*16//9); c=np.maximum(cv2.resize(np.minimum(c,400),k,interpolation=cv2.INTER_CUBIC),0); z=cv2.resize(z,k,interpolation=cv2.INTER_LINEAR)
+        cv2.imwrite(f'{a.out}/{f:04d}.png',finish(c,z,f)[...,::-1])
