@@ -39,7 +39,7 @@ def capsule():
     a_=np.linspace(0,2*np.pi,8,endpoint=False); z=np.array([-.5,-.46,-.3,.3,.46,.5]); r=np.array([.05,.6,1,.8,.4,.03]); return np.stack([np.outer(r,np.cos(a_)),np.outer(r,np.sin(a_)),np.repeat(z[:,None],8,1)],-1).reshape(-1,3),W.gridfaces(6,8,True)
 NEAR={'E':21,'U':12,'F':10,'G':8,'H':10}
 def rain(f,m,n,box,v=62.,L=1.3,rad=.012,seed=2,wind=(.10,.03)):
-    R=np.random.RandomState(seed); x0,x1,y0,y1,z1=box; P=np.stack([R.uniform(x0,x1,n),R.uniform(y0,y1,n),R.uniform(0,z1,n)],1); vv=v*R.uniform(.85,1.2,n); z=(P[:,2]-vv*f/FPS)%z1; P[:,0]+=(z1-z)*-wind[0]; P[:,1]+=(z1-z)*wind[1]; V,Fc=capsule(); cy=CAMP(f); keep=np.linalg.norm(P*[1,1,0]+[0,0,1]*z[:,None]-np.array(cy),axis=1)>NEAR.get(shot(f)[0],9); P=P[keep]; z=z[keep]; l=L*vv[keep]/v; q=V[None]*np.stack([np.full(len(z),rad)]*2+[l],1)[:,None]; q[:,:,0]+=q[:,:,2]*wind[0]; q=q+np.stack([P[:,0],P[:,1],z],1)[:,None]; o=W.mesh('rain',q.reshape(-1,3),(Fc[None]+(np.arange(len(z))*48)[:,None,None]).reshape(-1,4),[m]); o.visible_shadow=False; o.visible_diffuse=False; return o
+    R=np.random.RandomState(seed); x0,x1,y0,y1,z1=box; P=np.stack([R.uniform(x0,x1,n),R.uniform(y0,y1,n),R.uniform(0,z1,n)],1); vv=v*R.uniform(.85,1.2,n); z=(P[:,2]-vv*f/FPS)%z1; P[:,0]+=(z1-z)*-wind[0]; P[:,1]+=(z1-z)*wind[1]; V,Fc=capsule(); cy=CAMP(f); keep=np.linalg.norm(P*[1,1,0]+[0,0,1]*z[:,None]-np.array(cy),axis=1)>(NEAR.get(shot(f)[0],9) if shot(f)[0] not in 'EG' else .93*math.dist(cy,(0,0,4)) if shot(f)[0]=='E' else 9); P=P[keep]; z=z[keep]; l=L*vv[keep]/v; q=V[None]*np.stack([np.full(len(z),rad)]*2+[l],1)[:,None]; q[:,:,0]+=q[:,:,2]*wind[0]; q=q+np.stack([P[:,0],P[:,1],z],1)[:,None]; o=W.mesh('rain',q.reshape(-1,3),(Fc[None]+(np.arange(len(z))*48)[:,None,None]).reshape(-1,4),[m]); o.visible_shadow=False; o.visible_diffuse=False; return o
 SPL=None
 def splashlets(f,m,n,area_,level,seed=3,life=9,sc_=.34):
     """little crowns where rain lands, cut from the same physics as the big one"""
@@ -151,7 +151,7 @@ def begin(k):
     if wet: wetmat(M)
     ex=(lambda x,y,h,w:(h,np.clip(.86+.7*fbm(x*.25,y*.25,4,3),.35,1.))) if wet else None
     W.ground(M['earth'],ex); W.scatter(M['earth'],extra=ex); root,_=W.bottle([M[q] for q in('glass','ls','lt','air','clay','brass')],dustk=.10 if k in 'GHI' else .28 if wet else 1.25 if k=='B' else 1.); S['root']=root; S['card']=[x for x in bpy.data.objects if x.name.startswith('card')][0].data.materials[0].node_tree; S['cardk']=[x for x in S['card'].nodes if x.type=='MATH' and x.operation=='MULTIPLY'][0].inputs[1]
-    lens={'U':46,'A':42,'B':105,'C':118,'E':72,'F':70,'G':88,'H':98,'I':80}[k]; N={'U':20,'A':16,'B':9,'C':26,'E':26,'F':9,'G':11,'H':11,'I':10}[k]; S['cam']=W.camera((0,-40,6),(0,0,4),lens,(0,0,4),N); m=W.area; S['live']=[]
+    lens={'U':46,'A':42,'B':105,'C':118,'E':72,'F':70,'G':88,'H':98,'I':80}[k]; N={'U':20,'A':16,'B':9,'C':26,'E':44,'F':9,'G':11,'H':11,'I':10}[k]; S['cam']=W.camera((0,-40,6),(0,0,4),lens,(0,0,4),N); m=W.area; S['live']=[]
     if k in 'AU':
         for px,py,pw in((0,-3.2,1500),(3.9,1.2,700),(-3.9,1.2,700)): L_=bpy.data.lights.new('glow','POINT'); L_.energy=pw*(1. if k=='A' else .8); L_.color=(1,.50,.16); L_.shadow_soft_size=.8; o_=bpy.data.objects.new('glow',L_); bpy.context.scene.collection.objects.link(o_); o_.location=(px,py,1.6); o_.visible_glossy=False; o_.visible_transmission=False
     if k in 'AB': m((14,9,9),(0,0,4),(3,14),9000 if k=='B' else 1500,(1,.72,.45)); m((-13,-16,12),(0,0,4),(12,12),2600,(.75,.82,1))
@@ -181,9 +181,9 @@ def step(k,f):
         R=np.random.RandomState(3); P=np.stack([R.uniform(-1.6,1.6,60),R.uniform(-16,-8,60),(R.uniform(0,9,60)+.3*np.sin(f*.05+np.arange(60)))+1.5],1); live(W.grains(P,R.uniform(.004,.012,60),M['earth'],'motes',3,1))
     if k=='U': live(rain(f,S['rm'],1500,(-26,26,-26,26,66),v=130,L=2.6,rad=.014)); live(splashlets(f,M['water'],190,(-15,15,-15,15),S['level'])); live(rivulets(f,M['water'],S['root'],11))
     if k=='E':
-        g=1; live(rain(f,S['rm'],int(520+680*g),(-19,19,-30,34,24))); live(splashlets(f,M['water'],int(90+90*g),(-14,14,-26,14),S['level'])); live(rivulets(f,M['water'],S['root'],11)); live(bolt(f,2 if f<230 else 5 if f<250 else 8,-30 if f<230 else 26 if f<250 else -22))
+        g=1; live(rain(f,S['rm'],1500,(-24,24,-34,44,26))); live(splashlets(f,M['water'],int(90+90*g),(-14,14,-26,14),S['level'])); live(rivulets(f,M['water'],S['root'],11)); live(bolt(f,2 if f<230 else 5 if f<250 else 8,-30 if f<230 else 26 if f<250 else -22))
     if k=='F': live(rain(f,S['rm'],900,(-16,20,-26,30,18),seed=4)); live(splashlets(f,M['water'],230,(-7,14,-24,6),S['level'],seed=8,sc_=.40)); live(rivulets(f,M['water'],S['root'],9))
-    if k=='G': live(rain(f,S['rm'],520,(-14,14,-9,24,18),seed=6)); live(rivulets(f,M['water'],S['root'],17,rate=.8))
+    if k=='G': live(rain(f,S['rm'],260,(-12,12,-6,5,18),rad=.009,L=1.6,seed=6)); live(rivulets(f,M['water'],S['root'],17,rate=.8))
     if k=='H':
         g=.98*e(min(1,max(0,(f-s0-2)/44.)))**.9; live(crumbs(g,M)); live(shoot(g,S['lm'],M['water'],.03*math.sin(f*.3))); live(rain(f,S['rm'],110,(-10,12,-12,24,16),v=40,L=.7,seed=11)); live(rivulets(f,M['water'],S['root'],6,rate=.5))
     if k=='I':
