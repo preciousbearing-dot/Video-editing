@@ -22,7 +22,7 @@ def weather(kind):
     w=bpy.context.scene.world.node_tree; ramp=[x for x in w.nodes if x.type=='VALTORGB'][0].color_ramp.elements; cols={'storm':[(.050,.052,.058),(.030,.035,.044),(.019,.025,.036),(.010,.015,.025)],'clear':[(.95,.50,.24),(.50,.33,.24),(.13,.155,.185),(.045,.075,.115)]}
     if kind in cols:
         for x,c in zip(ramp,cols[kind]): x.color=(*c,1)
-    g=[x for x in w.nodes if x.type=='VECT_MATH' and x.operation=='SCALE']; k={'dry':1.,'storm':.05,'clear':1.25}[kind]
+    g=[x for x in w.nodes if x.type=='VECT_MATH' and x.operation=='SCALE']; k={'dry':1.,'storm':0.,'clear':1.25}[kind]
     for x in g: x.inputs[0].default_value=[q*k for q in x.inputs[0].default_value]
     S['bg']=w.nodes['Background'].inputs[1]; S['bg0']=S['bg'].default_value*(1.5 if kind=='storm' else 1.); s=bpy.data.objects['sun'].data; s.energy*={'dry':1.,'storm':.045,'clear':.95}[kind]
     if kind=='storm': s.color=(.6,.75,1)
@@ -108,15 +108,15 @@ def bolt(f,seed=2,x=34,y=300):
     fl=flash(f)
     if fl<.12: return None
     if 'bm' not in S: t=W.NT('bolt'); m_=t.n('Emission'); m_.inputs[0].default_value=(.72,.82,1,1); t.l(m_.outputs[0],t.out.inputs[0]); S['bm']=t.m; S['bk']=m_.inputs[1]
-    S['bk'].default_value=60*fl; R=np.random.RandomState(seed); V=[];F=[];k=0
+    S['bk'].default_value=26*fl; R=np.random.RandomState(seed); V=[];F=[];k=0
     def arm(p,q,w,dep):
         nonlocal k
         P=[np.array(p,float),np.array(q,float)]; amp=np.linalg.norm(P[1]-P[0])*.16
         for _ in range(6): P=[z for u,v in zip(P[:-1],P[1:]) for z in (u,(u+v)/2+R.normal(0,amp,3)*[1,.2,.5])]+[P[-1]]; amp*=.52
-        P=np.array(P); v,q_=tube(P,w*np.linspace(1,.35,len(P))); V.append(v); F.append(q_+k); k+=len(v)
+        P=np.array(P); v,q_=tube(P,w*np.linspace(1,.4,len(P))); V.append(v); F.append(q_+k); k+=len(v)
         if dep:
             for j in R.choice(np.arange(8,50),5,replace=False): d=np.array([R.uniform(-1,1)*34,0,-R.uniform(14,40)])*(.6 if dep==1 else 1); arm(P[j],P[j]+d,w*.45,dep-1)
-    arm((x-12,y,150),(x,y,-6),.62,2); o=W.mesh('bolt',np.concatenate(V),np.concatenate(F),[S['bm']]); o.visible_diffuse=False; return o
+    arm((x-9,y,120),(x,y,-6),.13,2); o=W.mesh('bolt',np.concatenate(V),np.concatenate(F),[S['bm']]); o.visible_diffuse=False; return o
 # ---------- shots
 CAMP=lambda f:tuple(S['cam'].location)
 def aim(p,q,focus,roll=0.,shake=0.,f=0):
@@ -127,7 +127,7 @@ def begin(k):
     if wet: wetmat(M)
     ex=(lambda x,y,h,w:(h,np.clip(.86+.7*fbm(x*.25,y*.25,4,3),.35,1.))) if wet else None
     W.ground(M['earth'],ex); W.scatter(M['earth'],extra=ex); root,_=W.bottle([M[q] for q in('glass','ls','lt','air','clay','brass')],dustk=.10 if k in 'GHI' else .28 if wet else 1.25 if k=='B' else 1.); S['root']=root; S['card']=[x for x in bpy.data.objects if x.name.startswith('card')][0].data.materials[0].node_tree; S['cardk']=[x for x in S['card'].nodes if x.type=='MATH' and x.operation=='MULTIPLY'][0].inputs[1]
-    lens={'A':50,'B':105,'C':118,'E':72,'F':70,'G':88,'H':98,'I':80}[k]; N={'A':9,'B':9,'C':26,'E':9,'F':9,'G':11,'H':11,'I':10}[k]; S['cam']=W.camera((0,-40,6),(0,0,4),lens,(0,0,4),N); m=W.area; S['live']=[]
+    lens={'A':50,'B':105,'C':118,'E':72,'F':70,'G':88,'H':98,'I':80}[k]; N={'A':9,'B':9,'C':26,'E':26,'F':9,'G':11,'H':11,'I':10}[k]; S['cam']=W.camera((0,-40,6),(0,0,4),lens,(0,0,4),N); m=W.area; S['live']=[]
     if k in 'AB': m((14,9,9),(0,0,4),(3,14),9000,(1,.72,.45)); m((-13,-16,12),(0,0,4),(12,12),2600,(.75,.82,1))
     if k=='C': m((14,9,9),(0,0,4),(3,14),9000,(1,.72,.45)); m((-13,-16,12),(0,0,4),(12,12),2600,(.75,.82,1)); m((-7,-9,7),(0,-13.2,6),(1.0,7),420,(1,.8,.6)); m((7,-10,6),(0,-13.2,5),(1.0,7),360,(.8,.88,1))
     if k=='F': m((3,8,9),(4,-14,0),(8,8),5200,(1,.60,.36)); m((-4,-24,12),(4,-14,0),(9,9),1900,(1,.70,.50)); S['fl']=m((-20,34,30),(0,0,3),(20,20),1,(.72,.84,1)); S['ff']=m((16,-24,26),(0,0,3),(16,16),1,(.9,.85,.85))
@@ -145,7 +145,7 @@ def step(k,f):
     s0,s1=next((x[1],x[2]) for x in SHOTS if x[0]==k); t=(f-s0)/(s1-s0-1); M=S['M']
     for o in S['live']: d=o.data; bpy.data.objects.remove(o); bpy.data.meshes.remove(d)
     S['live']=[]; fl=flash(f)
-    if 'fl' in S: S['fl'].data.energy=1+260000*fl; S['ff'].data.energy=1+36000*fl; S['bg'].default_value=S['bg0']*(1+7*fl); S['cardk'].default_value=W.GLOW*(1+1.1*fl); S['rainglow'].default_value=.10+.55*fl
+    if 'fl' in S: S['fl'].data.energy=1+105000*fl; S['ff'].data.energy=1+13000*fl; S['bg'].default_value=S['bg0']*(1+3.2*fl); S['cardk'].default_value=W.GLOW*(1+1.1*fl); S['rainglow'].default_value=.10+.55*fl
     if 'pool' in S: S['pool'].inputs[1].default_value=(f*.035,f*.05,f*.11)
     if k=='A': aim(lerp((-7.5,-66,3.6),(-5.2,-57,3.9),t),(0.2,0,7.4),(0,-2,4),0,.03,f); live(drift(f,S['pm'],S['cam']))
     if k=='B': aim(lerp((-3.6,-15.6,3.6),(1.5,-15.0,4.0),e(t)*.75+t*.25),lerp((-1.35,-1.8,2.75),(.45,-1.8,2.75),e(t)*.75+t*.25),lerp((-.9,-1.8,2.6),(.35,-1.8,2.6),t),0,.012,f); live(drift(f,S['pm'],S['cam'],14,.16,2.2,(-9,9,-9,-3),(1,2.4),(1,5)))
