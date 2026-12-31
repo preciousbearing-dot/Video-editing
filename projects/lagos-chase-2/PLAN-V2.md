@@ -1,0 +1,55 @@
+# Lagos chase, version 2: START HERE
+Written 31 Dec 2026 at the end of the planning chat. Read this, then REFERENCES.md, then the "Code" and "Learned" parts of PLAN.md. Branch: lagos-chase-2-plan. Use the cinematic-realism-director skill.
+
+## What Precious said (settled)
+- The physics test is "way better": he feels the weight of the cars, and the camera feels filmed, not like a game. Use that driving and camera for the WHOLE film.
+- He loves the scenery and the billboards quietly advertising his products. Keep both.
+- Add kekes (tricycles): at least one or two, well placed, never overcrowded.
+- Wants the upgrades: damage that stays, better spray, better framing, fewer and longer shots.
+- Longer is fine, up to a minute. Quality and value matter more than length.
+- Wants a real Nigerian jam that fits a race.
+- Get the race story right first. Later: zoom into a billboard that becomes the real advert, with the race as the hook.
+- A daytime version comes after this one.
+- He watches his usage: small tests, short reports, one full render. He dictates by voice, so read for meaning.
+
+## Proposed by Claude (he has seen these in chat; follow his reply if he changed any)
+Length 45.4 s: 28 bars at 148 BPM (1 beat = 0.4054 s = 9.73 frames; round every cut to the nearest frame). 1090 frames.
+Story: a quiet Lagos night. A supercar tears through it. Police and a helicopter trap it on the bridge. Lights out. It is gone, and only a keke rolls by.
+Clue: street lamps dip when the supercar passes. At the very end they dip for the KEKE. He never escaped, he changed. Kekes are not allowed on that bridge, so Lagos viewers will argue about it in the comments: that is wanted.
+
+| # | Bars | Seconds | Picture |
+|---|---|---|---|
+| 1 | 2 | 0.0 | CALM. Oshodi roadside: parked keke, suya smoke, bulbs, hawker, generator hum. Far lamp dips, then a nearer one. First frame must already look striking, with blue light far away |
+| 2 | 2 | 3.2 | Roadside long lens (test shot "pass"): supercar rips by, wind rocks the keke, puddle bursts over the kerb, police follow |
+| 3 | 2 | 6.5 | Chase camera (test shot "weave"): weight shifting between danfos, traffic brakes and hoots |
+| 4 | 1 | 9.7 | The gap: between a moving keke and a danfo. Keke wobbles onto two wheels and drops back; danfo loses a mirror |
+| 5 | 2 | 11.4 | Helicopter hunt over the zinc roofs, light misses by a lane |
+| 6 | 2 | 14.6 | Front view, billboard behind, its picture sliding over the wet bonnet |
+| 7 | 2 | 17.8 | Ramps, police above, supercar underneath |
+| 8 | 2 | 21.1 | Driver's view, first crack in the windscreen |
+| 9 | 3 | 24.3 | The ram (test shot "ram"): lean, wall, scrape, brake, escape |
+| 10 | 1 | 29.2 | Lagoon, skimming: the damage is visible, helicopter above |
+| 11 | 2 | 30.8 | High over the curve, light locks on, roadblock ahead |
+| 12 | 1 | 34.1 | Light slams down on the scarred car |
+| 13 | 6 | 35.7 | ONE unbroken shot. Trapped, lamps die, black, lamps return, empty circle, tracks that stop dead. Then one small headlight: a keke putters through the ring of police and past the lens. Its back reads NO CONDITION IS PERMANENT. The lamp above it dips. Cut |
+
+Kekes: 3 featured (shots 1-2, 4, 13) plus 3 or 4 parked far back. Lagos yellow, black hood, one front wheel, one headlamp, narrow body that leans OUT in bends and wobbles. Build in code from reference photos (Unsplash in the cloud browser, look only). Give it its own numbers in physics.py: about 450 kg loaded, narrow, high, weak grip, top speed about 60 km/h.
+
+Upgrades
+- Damage stays from shot 4 on: scratches, dented door, hanging bumper, one dead headlamp, cracked glass; police car damaged too. Keep one damage state per shot in shots.py.
+- Spray: mist sheets and fine streaks instead of round puffs. Always 44 samples or more (fewer gives spotted spray).
+- Traffic reacts: brake lights, swerves, horns. Suspension dips on deck joints.
+- Real Lagos life, sparingly: suya grill smoke, hawker with sachet water, okada, blue bus, hanging bulbs, wet umbrella edges. No real brands or agencies.
+- Tail lights and helicopter light leave streaks in the wet road; brake discs glow in the ram.
+
+Music
+- Feel and tempo target: "OZEBA" by Rema, 148 BPM, D minor (Beatport). The song itself must NOT be put in the file or the repo.
+- Main film: our own original track at 148 BPM: fast street drums, log-drum bass, talking drum, shaker, siren-like lead, crowd shouts made by us. It stops dead at the blackout and returns only as a low note under the keke. Claude cannot hear: send Precious a 15 s sample before the film render.
+- Export two sound versions of the same picture: (a) full mix; (b) effects only, so he can add the real song inside TikTok. A song added in TikTok plays straight through the blackout, so the silence is lost in (b): warn him.
+- TikTok: posts that promote your own product should use its Commercial Music Library or music you own. StudyFolio is his real product. For (b) make the billboards switchable and use only the fictional OJO boards.
+
+Advert link, later: leave shot 13 with a clean last second and a lit OJO billboard in view, so a zoom into it can be added without rendering the race again. First raindrop on the billboard then opens the OJO "First Rain" film. StudyFolio gets its own version after that.
+
+## Order of work
+1. Keke model and damage: two stills. 2. All shots through physics.py; run check.py. 3. Music sample for his ears. 4. Small moving preview on GitHub, WITH sound, send it. 5. His yes, then full render (--scale 60 --samples 44, "jobs" 20, estimate about 3 h; send only changed shots when repairing). 6. Finish on GitHub with finish.json (needs a "shots" setting like farm.json). 7. Update this file.
+Caption credit is required: "Car Concept" by Khronos Group / Unity Fan, CC BY 4.0.
