@@ -48,7 +48,7 @@ def pose(c,t):
     p=lambda q:Vector(c['p'](q)); e=.03; v0=p(t-e); v1=p(t); v2=p(t+e); v=(v2-v0)/(2*e); ac=(v2-2*v1+v0)/(e*e)
     if v.length<.4: v=(p(t+.2)-p(t-1.2)) if (p(t+.2)-p(t-1.2)).length>.01 else Vector((0,1,0))
     yaw=math.atan2(-v.x,v.y); 
-    if abs(v.x)<abs(v.y)*.25 and not c.get('bridge'): yaw*=.8
+    if v.y>0 and abs(v.x)<abs(v.y)*.25 and not c.get('bridge'): yaw*=.8   # only for cars going our way, oncoming ones face pi
     if c.get('slip'): yaw-=c['slip'](t)
     pit=math.atan2(v.z,math.hypot(v.x,v.y)) if c.get('bridge') else 0
     if c.get('air') and c['air'](t): pit=pit*.75+math.radians(1.5)

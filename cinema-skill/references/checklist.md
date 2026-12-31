@@ -1,0 +1,11 @@
+# Before sending
+- First frame would stop a scroll.
+- Every shot checked as a still, and the whole film checked in order at least three frames apart.
+- No black, empty or blocked frames. No object passes through another or floats.
+- Subject readable on a phone in under half a second per shot.
+- Highlights roll off; shadows keep some detail; grain and fringing barely visible.
+- Smoke and spray come from contacts and never cover the story.
+- Sound events match picture within one frame; quiet and loud parts differ clearly.
+- No real brands, logos or police forces. Credits file complete.
+- Final file opened and measured: size, length, frame rate, loudness.
+- Report says what is weak and what was not verified.
