@@ -10,9 +10,11 @@ Bottle: heavy thick glass, amber liquid, rough red laterite-clay cap, ÒJÒ pres
 | 7-9 | It hits: crown splash, dust jumps, clean streak on the glass | none | One deep boom |
 | 9-12 | Storm arrives, earth darkens, lightning through the amber | "Then the sky gives in." | Real rain, talking drum builds |
 | 12-15 | Camera circles soaked bottle, green shoot breaks the soil | "Red earth. Warm amber. Green leaves." | Drums peak, then stop |
-| 15-18 | Bottle, name, line | "ÒJÒ. Remember the first rain." | One last drip |
+| 15-18 | Bottle, name, line | "ÒJÒ. Remember the scent of the first rain." | One last drip |
 
-Voice: deep, warm, mature male, slow and close to the mic but firm, never whispering. Try Gemini voices Algenib and Charon first, Algieba third. Say Òjò as "oh-joh", both syllables low. One take, all lines, long pauses; cut to picture afterwards.
+Voice: made by the voice-takes job (.github/workflows/voice.yml) from voice.json, using the repository secret GEMINI_API_KEY. Precious does not record it. Takes land in projects/ojo-first-rain/voice/.
+To direct a new take, edit voice.json and push. Deep, warm, mature male, slow and close to the mic but firm, never whispering. Say Òjò as "oh-joh", both syllables low.
+Claude cannot hear: check words, length, pitch and pauses by measurement, then let Precious pick the voice by ear.
 Never put an API key in this repo: it is public.
 
 Order of work

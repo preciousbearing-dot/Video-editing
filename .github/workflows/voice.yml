@@ -1,0 +1,27 @@
+name: voice-takes
+# Makes voiceover takes from projects/<name>/voice.json. The key stays in the repository secret GEMINI_API_KEY.
+on:
+  push:
+    branches: [main]
+    paths: ['projects/*/voice.json']
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency: voice-takes
+jobs:
+  speak:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - id: v
+        run: python3 tools/gemini_voice.py
+        continue-on-error: true
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+      - run: |
+          git config user.name "voice-bot"; git config user.email "voice-bot@users.noreply.github.com"
+          git add projects/*/voice/ 2>/dev/null || true
+          git diff --cached --quiet || (git commit -m "Add voice takes"; git pull --rebase; git push)
+      - if: steps.v.outcome == 'failure'
+        run: exit 1
