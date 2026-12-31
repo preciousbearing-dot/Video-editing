@@ -53,3 +53,23 @@ Advert link, later: leave shot 13 with a clean last second and a lit OJO billboa
 ## Order of work
 1. Keke model and damage: two stills. 2. All shots through physics.py; run check.py. 3. Music sample for his ears. 4. Small moving preview on GitHub, WITH sound, send it. 5. His yes, then full render (--scale 60 --samples 44, "jobs" 20, estimate about 3 h; send only changed shots when repairing). 6. Finish on GitHub with finish.json (needs a "shots" setting like farm.json). 7. Update this file.
 Caption credit is required: "Car Concept" by Khronos Group / Unity Fan, CC BY 4.0.
+
+## The proof: why build here instead of using a video model?
+Precious wants evidence, for himself and for other people. Never claim a win before the test. If a video model wins a point, say so plainly.
+Google Flow without a plan (Google's help page, checked 31 Dec 2026): 50 credits a day, no rollover. Omni Flash 1.2: up to 10 s, 3 credits a second at 720p. Veo 3.1 Lite: up to 8 s, 10 credits. 1080p upscaling needs a paid plan. Invisible SynthID mark on every clip.
+
+Test A, head to head: three shots made both ways: roadside pass, the ram, the blackout. Up to 3 tries each in Flow, best one kept. Use the prompts below.
+Test B, hybrid: upload our own shot to Flow (Omni Flash edits uploaded video) and ask only for more realistic surfaces and light. If it keeps our motion, cars and billboards, this may beat both routes.
+Score each out of 5: looks real at first glance | car identical in every shot | billboard spelling exact | hit has weight and damage stays | story beat happens exactly as asked | hours and credits spent | can one detail be changed without changing the rest.
+Ask two or three friends which they prefer without saying which is which.
+
+Evidence to build into the film: same car and same scratches from shot 4 to shot 12; exact OJO and StudyFolio boards; identical framing before and after the blackout; lamps obeying the car.
+Proof reel (about 15 s, also a post in itself), from the SAME shot: bare physics lines > plain grey models > finished night > billboard swapped > daytime when ready. Render with small extra jobs only.
+
+Flow prompts (vertical 9:16)
+1 Pass: "Night after rain on a wide Lagos expressway. Long-lens shot from the roadside, handheld. A crimson supercar rushes from far away and whips past, chased by two police cars with red and blue lights. Yellow minibuses with two thin black stripes, black and white painted kerbs, market umbrellas, orange street lamps, wet reflections. Realistic film look."
+2 Ram: "Night, wet bridge over a dark lagoon. Camera drives ahead looking back. A black police car leans into a crimson supercar, pushes it against the black and white wall, sparks, scraping, a mirror breaks off, the supercar brakes and escapes. Heavy, realistic weight."
+3 Blackout: "High helicopter view of a long curved bridge at night. A crimson supercar is trapped in a white searchlight between police cars. All the lamps go out one by one until it is black. They come back on and the car is gone, only tyre tracks remain. One continuous shot, camera does not move."
+
+Honest position before testing: video models are faster, need far less work and usually win on people, faces, skin and one-off clips. This route should win on exact products and text, repeatability, long planned stories, editing one detail, and no cost per clip.
+People and UGC: make the person in a video model or film a real one, then cut or composite them with our worlds, products and screens. Try one small mix after this film.
