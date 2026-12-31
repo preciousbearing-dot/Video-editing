@@ -85,3 +85,7 @@ Now in film.py: A 0-101 top view, dive, skim, look up, no bottle. D 101-272 fall
 - Precious rejected the dark/gold letters ("looks pasted"). Name is now cut into the bottle's own glass (`world.py` `cut()`: polished shoulder + V facets, slight frost), no colour. Amber container widened 1.95 -> 2.32 so the whole name sits inside it.
 - Fixed: mud layer grid size (caused black comb stripes). NEVER mix old and new frames in one rough: the E dissolve frames (343-355) must be re-rendered with everything else.
 - Stretched right edge of the amber container fixed: it sat behind the bottle's rounded corner, which bent it. Corner radius 1.25 -> .65, container 2.18, name .27 right; side trickles moved off the container edge. Checked at frames 335, 405, 421, 470, 560. Waiting for his go-ahead for the full render.
+
+### 2026-12-31, 22:30: FINAL delivered as OJO-First-Rain.mp4 (1080x1920, 24 fps, 23.9 s)
+- Bottle approved, full render done (raw frames on branch `render/ojo-final`, ending at full size). Harder clap: sound drive, exposure kick and camera knock on frames 420-441. -13.8 LUFS, -1.9 dBTP.
+- Waiting for his verdict. Once he approves the film: delete branches render/ojo-splash, ojo-preview, ojo-patch, ojo-final.
