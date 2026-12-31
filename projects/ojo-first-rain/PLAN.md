@@ -75,3 +75,8 @@ Lesson: when asked for zooms and top views, use one or two, not one in every sho
 What he wants: story connects the shots, not the bottle. Keep top views. The first drop must clearly start the rain, then the others follow. The engraved name stays on the glass but is not fully readable before the end; some letters may show; picture crystal clear. Rough preview before any full render.
 Now in film.py: A 0-101 top view, dive, skim, look up, no bottle. D 101-272 fall with the first drop, silence, FIRST list of following drops, climb to top view as the storm opens. E 272-343 race along red earth to the glow, name caked in mud (world.mudsheet, 'wash' value: 0 covered, 1.9 clean). H 343-552 shoot, pull back, mud slides off as the name is spoken. Previous cuts: film_v1_tencuts.py, film_v2_fourtakes.py.
 - 31 Dec, evening: rough preview of the story cut sent (OJO-rough-story, 720x1280), waiting for his yes. No full render before that. On yes: farm.json {"script":"all.py","args":"--scale 60 --samples 28","jobs":40,"branch":"render/ojo-final"}, then sound.py and assemble.py at 1080x1920.
+
+### 2026-12-31: bigger name + thunder (awaiting Precious's approval, do NOT full-render before it)
+- Name on bottle larger/bolder, carved dark with a thin gold edge (`world.py`). Film is now 574 frames / 23.92 s.
+- "Òjò" 16.99-17.43 s, lightning + thunderclap 17.50 s, closing line 18.77 s. The visible bolt is a separate sharp pass (`film.py --take S --frames 420-432`), blended in `assemble.py`; `all.py` renders it too.
+- After approval: farm.json `{"script":"all.py","args":"--scale 60 --samples 28","jobs":40,"branch":"render/ojo-final"}` with a new round, then `sound.py`, `assemble.py`.

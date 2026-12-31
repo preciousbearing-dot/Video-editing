@@ -17,20 +17,29 @@ def titles(y,f):
     if f<405: return y
     if not T: T.update(n=text('\u00d2J\u00d2',190,34,395),l=text('Remember the scent of the first rain',44,3,520),c=text('Concept ad. Fictional brand.',25,3,588)); T['sh']=[gaussian_filter(T[z],22*Wd/1080) for z in 'nl']
     t=f/FPS; col=np.array([1.,.93,.82]); out=1-ss(23.37,23.87,t)
-    n=ss(17.50,17.66,t)*out; l=ss(18.75,19.6,t)*out; c=ss(20.3,21.3,t)*out*.62; bl=(1-ss(17.50,17.75,t))*7*Wd/1080; m=gaussian_filter(T['n'],bl) if bl>.4 else T['n']
+    n=ss(17.62,17.90,t)*out; l=ss(18.75,19.6,t)*out; c=ss(20.3,21.3,t)*out*.62; bl=(1-ss(17.62,17.95,t))*7*Wd/1080; m=gaussian_filter(T['n'],bl) if bl>.4 else T['n']
     y=y*(1-(.42*(n*T['sh'][0]+l*T['sh'][1])).clip(0,.6)[...,None])
-    hot=math.exp(-max(0,t-17.55)*2.6) if t>17.5 else 0   # the name is lit by the strike, then cools to cream
+    hot=math.exp(-max(0,t-17.75)*2.6) if t>17.6 else 0   # the name is lit by the strike, then cools to cream
     if hot>.02: y=np.minimum(1.,y+(gaussian_filter(T['n'],16*Wd/1080)*hot*.75*n)[...,None]*np.array([.80,.90,1.]))
     col=col*(1-hot)+np.array([1.,1.,1.])*hot
     for q,k in((m,n),(T['l'],l),(T['c'],c)): y=y*(1-(q*k)[...,None])+col*(q*k)[...,None]
     return y
 def shimmer(y,f,amt):
     h,w=y.shape[:2]; yy,xx=np.mgrid[0:h,0:w].astype(np.float32); s=w/1080; t=f/FPS; v=yy/h; k=amt*s*np.exp(-((v-.50)/.045)**2); k=k*(1-np.exp(-(((xx/w-.53)/.19)**4)-(((v-.55)/.2)**4))); dx=k*(np.sin(yy/(13*s)-t*17+np.sin(xx/(61*s)+t*3)*1.6)+.6*np.sin(yy/(7.3*s)-t*25+xx/(47*s))); dy=.55*k*np.sin(xx/(24*s)+t*11+yy/(31*s)); return np.stack([map_coordinates(y[...,c],[yy+dy,xx+dx],order=1,mode='nearest') for c in range(3)],-1)
+# strike, then two return strokes down the same channel; the branches only glow on the first
+MAIN=dict(zip(range(420,433),(1,.8,.35,.9,.7,.35,.15,.7,.5,.28,.14,.06,.02))); TWIG=dict(zip(range(420,425),(1,.6,.3,.16,.06)))
+def strike(x,f):
+    p=f'{a.film}/S_{f:04d}.exr'
+    if f not in MAIN or not os.path.exists(p): return x
+    m=post.load(p); z=lambda c:np.asarray(Image.fromarray(np.clip(m[...,c],0,1)).resize((x.shape[1],x.shape[0]),Image.LANCZOS)).clip(0,1); k=x.shape[1]/1080
+    r_=z(0)*MAIN[f]; g_=z(1)*TWIG.get(f,0); L=r_*16+g_*5; q=r_*1.+g_*.4
+    for sg,w in((4,1.6),(16,1.8),(60,2.6)): L=L+gaussian_filter(q,sg*k)*w
+    return x+L[...,None]*np.array([.70,.84,1.12],np.float32)
 def one(f):
     p=f'{a.film}/{f:04d}.exr'
     if not os.path.exists(p): p=f'{a.splash}/{f:04d}.exr'
     if not os.path.exists(p): return f,False
-    e=EXP(f); y=post.finish(post.load(p),f,e,(Wd,Ht)).astype(np.float32)/255
+    e=EXP(f); y=post.finish(strike(post.load(p),f),f,e,(Wd,Ht)).astype(np.float32)/255
     for tk_,s_,e_ in(('A',101,108),('E',343,355)):   # the outgoing take melts into the next one
         pt=f'{a.film}/{tk_}_{f:04d}.exr'
         if s_<=f<=e_ and os.path.exists(pt): w_=float(ss(s_-1,e_+1,f)); y=post.finish(post.load(pt),f,1.4 if tk_=='A' else 1.7,(Wd,Ht)).astype(np.float32)/255*(1-w_)+y*w_

@@ -6,7 +6,7 @@ from world import fbm,ss
 from mathutils import Vector,Matrix
 a=argparse.ArgumentParser(); a.add_argument('--frames',default='0-573'); a.add_argument('--list'); a.add_argument('--step',type=int,default=1); a.add_argument('--scale',type=int,default=60); a.add_argument('--samples',type=int,default=28); a.add_argument('--out',default='out'); a.add_argument('--every',default='0/1'); a.add_argument('--take',default='',help='force a take past its end, for dissolves'); a=a.parse_args()
 FPS=24; SHOTS=[('A',0,101),('D',101,272),('E',272,343),('H',343,574)]
-fr=[int(x) for x in a.list.split(',')] if a.list else list(range(int(a.frames.split('-')[0]),int(a.frames.split('-')[1])+1,a.step)); shot=lambda f:next(s for s in SHOTS if (s[0]==a.take if a.take else s[1]<=f<s[2])); i,n=map(int,a.every.split('/')); fr=fr[i::n]; os.makedirs(a.out,exist_ok=True)
+fr=[int(x) for x in a.list.split(',')] if a.list else list(range(int(a.frames.split('-')[0]),int(a.frames.split('-')[1])+1,a.step)); shot=lambda f: next(x for x in SHOTS if x[1]<=f<x[2]) if a.take in('','S') else next(s for s in SHOTS if (s[0]==a.take if a.take else s[1]<=f<s[2])); i,n=map(int,a.every.split('/')); fr=fr[i::n]; os.makedirs(a.out,exist_ok=True)
 sc=None; S={}   # S: things alive in the current shot
 e=lambda t:t*t*(3-2*t); lerp=lambda p,q,t:Vector(p).lerp(Vector(q),t)
 # lightning: (film second, strength). Every flash has a flicker and a tail; thunder in the sound follows these.
@@ -106,6 +106,26 @@ def puffmat(col=(.36,.115,.05),tr_=(.50,.17,.075)):
     t=W.NT('puff'); d=t.n('BsdfDiffuse'); d.inputs[0].default_value=(*col,1); tl=t.n('BsdfTranslucent'); tl.inputs[0].default_value=(*tr_,1); m=t.n('MixShader'); m.inputs[0].default_value=.65; t.l(d.outputs[0],m.inputs[1]); t.l(tl.outputs[0],m.inputs[2]); tr=t.n('BsdfTransparent'); o=t.n('MixShader'); t.l(tr.outputs[0],o.inputs[1]); t.l(m.outputs[0],o.inputs[2]); at=t.n('Attribute',attribute_name='al'); u=t.n('Attribute',attribute_name='rad'); g=t.n('NewGeometry'); n=t.n('TexNoise'); t.set(n,Scale=.32,Detail=7.,Roughness=.6); t.l(g.outputs['Position'],n.inputs['Vector']); r=t.n('MapRange'); r.interpolation_type='SMOOTHSTEP'; t.set(r,From_Min=1.,From_Max=0.); t.l(u.outputs['Fac'],r.inputs['Value']); c=t.n('MapRange'); t.set(c,From_Min=.38,From_Max=.70); t.l(n.outputs[0],c.inputs['Value']); p=t.n('Math',operation='MULTIPLY'); t.l(r.outputs[0],p.inputs[0]); t.l(c.outputs[0],p.inputs[1]); q=t.n('Math',operation='MULTIPLY'); t.l(p.outputs[0],q.inputs[0]); t.l(at.outputs['Fac'],q.inputs[1]); t.l(q.outputs[0],o.inputs[0]); t.l(o.outputs[0],t.out.inputs[0]); return t.m
 def drift(f,m,cam,n=46,al=.34,speed=5.,area_=(-34,34,-26,60),size=(3,8),z=(.4,2.6),seed=7):
     R=np.random.RandomState(seed); x0,x1,y0,y1=area_; w=x1-x0; x=x0+(R.uniform(0,w,n)+speed*R.uniform(.7,1.3,n)*f/FPS)%w; y=R.uniform(y0,y1,n); zz=R.uniform(*z,n); s=R.uniform(*size,n); ed=ss(0,.18,(x-x0)/w)*(1-ss(.82,1,(x-x0)/w)); c=cam.rotation_quaternion.to_matrix(); RX=np.array(c@Vector((1,0,0))); RY=np.array(c@Vector((0,1,0))); ring=np.linspace(0,2*np.pi,20,endpoint=False); q=np.array([[0,0]]+[[math.cos(t),math.sin(t)] for t in ring]); P=np.stack([x,y,zz],1); V=P[:,None]+s[:,None,None]*(q[None,:,:1]*RX*1.5+q[None,:,1:]*RY*.6); fc=np.array([[0,k+1,(k+1)%20+1] for k in range(20)]); o=W.mesh('drift',V.reshape(-1,3),(fc[None]+(np.arange(n)*21)[:,None,None]).reshape(-1,3),[m],attrs={'al':np.repeat(al*ed*R.uniform(.5,1,n),21),'rad':np.tile([0]+[1]*20,n)}); o.visible_shadow=False; o.visible_diffuse=False; return o
+def strikepass(f,seed,x=43,y=300,top=54,h=112):
+    """The strike alone, razor sharp, everything else cut out of it. Red: the main channel. Green: its branches, thinner and dimmer as they split."""
+    R=np.random.RandomState(seed); ch=[([],[],[0]),([],[],[0])]
+    def path(p,q,rough,n):
+        P=[np.array(p,float),np.array(q,float)]; amp=np.linalg.norm(P[1]-P[0])*rough
+        for _ in range(n): P=[z for u,v in zip(P[:-1],P[1:]) for z in (u,(u+v)/2+R.normal(0,amp,3)*[1,.1,.45])]+[P[-1]]; amp*=.55
+        return np.array(P)
+    def add(c,P,w0,w1): v,q=tube(P,np.linspace(w0,w1,len(P))); V,F,k=ch[c]; V.append(v); F.append(q+k[0]); k[0]+=len(v)
+    def twig(p,d,w,dep):
+        L=np.linalg.norm(d); P=path(p,p+d,.085,6 if dep else 5); add(1,P,w,w*.25)
+        if dep:
+            for j in R.choice(np.arange(6,len(P)-6),R.randint(2,5),replace=False): a_=math.atan2(d[0],-d[2])+R.choice([-1,1])*R.uniform(.25,.75); l=L*R.uniform(.25,.55); twig(P[j],np.array([math.sin(a_)*l,0,-math.cos(a_)*l]),w*.6,dep-1)
+    M_=path((top,y,h),(x,y,-6),.075,8); add(0,M_,.17,.13)
+    for j in sorted(R.choice(np.arange(12,190),8,replace=False)): a_=R.choice([-1,1])*R.uniform(.35,.95); l=R.uniform(14,40)*(1-j/330); twig(M_[j],np.array([math.sin(a_)*l,0,-math.cos(a_)*l]),.085,2)
+    for i,(V,F,k) in enumerate(ch):
+        t=W.NT(f'sp{i}'); m=t.n('Emission'); m.inputs[0].default_value=(1,0,0,1) if i==0 else (0,1,0,1); t.l(m.outputs[0],t.out.inputs[0]); live(W.mesh(f'strike{i}',np.concatenate(V),np.concatenate(F),[t.m]))
+    for o in bpy.data.objects:
+        if o.type=='MESH' and not o.name.startswith('strike'): o.is_holdout=True
+        if o.name.startswith('bolt'): o.hide_render=True
+    sc_=bpy.context.scene; sc_.render.film_transparent=True; sc_.camera.data.dof.use_dof=False
 def bolt(f,seed=2,x=34,y=300,top=None,w=.13,h=150,rough=.16,br=5):
     fl=flash(f)
     if fl<.12: return None
@@ -282,7 +302,7 @@ def step(k,f):
     if k=='H':
         g=.98*e(min(1,max(0,(f-s0-2)/44.)))**.9; live(crumbs(g,M)); live(shoot(g if f<392 else 1.,S['lm'],M['water'],(.03*math.sin(f*.3) if f<392 else .03*math.sin(392*.3)*math.exp(-(f-392)/30.)+.03*math.sin((f-392)*.08))-.10*float(ss(452,520,f))*(f<522)+(f>=522)*.13*math.exp(-(f-522)/9)*math.sin((f-522)*.75-.9))); live(rain(f,S['rm'],110,(-10,12,-12,24,16),v=40,L=.7,seed=11,amount=float(1-ss(362,412,f)))); live(rivulets(f,M['water'],S['root'],5,rate=.35,side=True))
         k='I'
-        if 418<=f<450: live(bolt(f,int(os.environ.get('SEED','8')),45,300,top=54,w=.25,h=104,rough=.075,br=3))
+        if 418<=f<450: b_=bolt(f,8,47,300,top=62,w=.2,h=112,rough=.075,br=3); live(b_); setattr(b_,'visible_camera',False) if b_ else None   # the glass and pools reflect it; the sky's own bolt is the strike pass
     if k=='I' and f>=399:
         # the last drip: hangs from the leaf, lets go, the leaf springs back, the drop lands
         global TIP
@@ -300,4 +320,4 @@ for f in fr:
     if os.path.exists(p): continue
     k=shot(f)[0]; t0=time.time()
     if k!=cur: begin(k); cur=k
-    step(k,f); bpy.context.scene.render.filepath=p; b=time.time()-t0; bpy.ops.render.render(write_still=True); print(f'FRAME {f} {k} build {b:.0f}s total {time.time()-t0:.0f}s',flush=True)
+    step(k,f); strikepass(f,int(os.environ.get('SEED','4'))) if a.take=='S' else None; bpy.context.scene.render.filepath=p; b=time.time()-t0; bpy.ops.render.render(write_still=True); print(f'FRAME {f} {k} build {b:.0f}s total {time.time()-t0:.0f}s',flush=True)
