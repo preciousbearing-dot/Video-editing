@@ -4905,5 +4905,1251 @@
    ],
    "url": "https://freesound.org/people/uzerx/sounds/81145/"
   }
+ ],
+ "o_rain": [
+  {
+   "file": "files/o_rain/200272.mp3",
+   "name": "Rain heavy 2 (rural)",
+   "by": "jmbphilmes",
+   "license": "http://creativecommons.org/publicdomain/zero/1.0/",
+   "dur": 69.4039,
+   "dl": 11081,
+   "rating": 4.675,
+   "tags": [
+    "BG",
+    "FX",
+    "Sennheiser-ME66",
+    "Tascam-HD-P2",
+    "atmosphere",
+    "background",
+    "cinematic",
+    "drops",
+    "field-recording",
+    "heavy",
+    "mono",
+    "rain"
+   ],
+   "url": "https://freesound.org/people/jmbphilmes/sounds/200272/"
+  },
+  {
+   "file": "files/o_rain/378052.mp3",
+   "name": "sfx_rain_heavy_thunder-01.wav",
+   "by": "bajko",
+   "license": "http://creativecommons.org/publicdomain/zero/1.0/",
+   "dur": 75.3444,
+   "dl": 2312,
+   "rating": 4.66,
+   "tags": [
+    "Heavy",
+    "LS-11",
+    "Olympus",
+    "Recorded",
+    "blasts",
+    "by",
+    "far-away",
+    "rain",
+    "thunder"
+   ],
+   "url": "https://freesound.org/people/bajko/sounds/378052/"
+  },
+  {
+   "file": "files/o_rain/380153.mp3",
+   "name": "Heavy rain.wav",
+   "by": "BonnyOrbit",
+   "license": "http://creativecommons.org/publicdomain/zero/1.0/",
+   "dur": 27.489,
+   "dl": 2064,
+   "rating": 4.642857142857143,
+   "tags": [
+    "field-recording",
+    "heavy",
+    "nature",
+    "rain",
+    "water",
+    "weather",
+    "window"
+   ],
+   "url": "https://freesound.org/people/BonnyOrbit/sounds/380153/"
+  },
+  {
+   "file": "files/o_rain/640651.mp3",
+   "name": "Heavy Rain and gutter.WAV",
+   "by": "barkenov",
+   "license": "http://creativecommons.org/publicdomain/zero/1.0/",
+   "dur": 39.75,
+   "dl": 1866,
+   "rating": 4.826086956521739,
+   "tags": [
+    "dripping",
+    "gutter",
+    "heavy",
+    "rain",
+    "water"
+   ],
+   "url": "https://freesound.org/people/barkenov/sounds/640651/"
+  }
+ ],
+ "o_rain_soft": [
+  {
+   "file": "files/o_rain_soft/555321.mp3",
+   "name": "Rain.wav",
+   "by": "theStorm666",
+   "license": "http://creativecommons.org/publicdomain/zero/1.0/",
+   "dur": 25.2273,
+   "dl": 328,
+   "rating": 5.0,
+   "tags": [
+    "balkony",
+    "close",
+    "ground",
+    "highquality",
+    "light",
+    "metal",
+    "moderate",
+    "rain",
+    "stone"
+   ],
+   "url": "https://freesound.org/people/theStorm666/sounds/555321/"
+  },
+  {
+   "file": "files/o_rain_soft/142936.mp3",
+   "name": "LightRain_Urban.mp3",
+   "by": "Andron827",
+   "license": "http://creativecommons.org/publicdomain/zero/1.0/",
+   "dur": 77.9896,
+   "dl": 298,
+   "rating": 5.0,
+   "tags": [
+    "down-pour",
+    "field-recording",
+    "rain",
+    "raining",
+    "white-noise"
+   ],
+   "url": "https://freesound.org/people/Andron827/sounds/142936/"
+  },
+  {
+   "file": "files/o_rain_soft/196273.mp3",
+   "name": "lightrainwithtraffic.aiff",
+   "by": "klangfabrik",
+   "license": "http://creativecommons.org/publicdomain/zero/1.0/",
+   "dur": 179.332,
+   "dl": 324,
+   "rating": 4.333333333333333,
+   "tags": [
+    "light",
+    "rain",
+    "suburban",
+    "traffic",
+    "urban",
+    "wet"
+   ],
+   "url": "https://freesound.org/people/klangfabrik/sounds/196273/"
+  }
+ ],
+ "o_thunder": [
+  {
+   "file": "files/o_thunder/2689.mp3",
+   "name": "th_loud.wav",
+   "by": "Pingel",
+   "license": "http://creativecommons.org/publicdomain/zero/1.0/",
+   "dur": 15.511,
+   "dl": 7519,
+   "rating": 4.261904761904762,
+   "tags": [
+    "close",
+    "field-recording",
+    "loud",
+    "purist",
+    "thunder",
+    "wheather"
+   ],
+   "url": "https://freesound.org/people/Pingel/sounds/2689/"
+  },
+  {
+   "file": "files/o_thunder/253953.mp3",
+   "name": "Thunder 1",
+   "by": "Yoyodaman234",
+   "license": "http://creativecommons.org/publicdomain/zero/1.0/",
+   "dur": 19.7027,
+   "dl": 6803,
+   "rating": 4.511627906976744,
+   "tags": [
+    "close",
+    "intense",
+    "lightning",
+    "loud",
+    "thunder"
+   ],
+   "url": "https://freesound.org/people/Yoyodaman234/sounds/253953/"
+  },
+  {
+   "file": "files/o_thunder/434359.mp3",
+   "name": "Close lightning strike 2018 07 07",
+   "by": "csengeri",
+   "license": "http://creativecommons.org/publicdomain/zero/1.0/",
+   "dur": 36.3949,
+   "dl": 5965,
+   "rating": 4.825581395348837,
+   "tags": [
+    "arc",
+    "close",
+    "electric",
+    "electricity",
+    "field-recording",
+    "future",
+    "lightning",
+    "nature",
+    "rain",
+    "storm",
+    "strike",
+    "tesla"
+   ],
+   "url": "https://freesound.org/people/csengeri/sounds/434359/"
+  },
+  {
+   "file": "files/o_thunder/505113.mp3",
+   "name": "Thunder, Close",
+   "by": "Fission9",
+   "license": "http://creativecommons.org/publicdomain/zero/1.0/",
+   "dur": 17.2827,
+   "dl": 2642,
+   "rating": 4.7,
+   "tags": [
+    "clap",
+    "crack",
+    "crackle",
+    "lightning",
+    "peal",
+    "rain",
+    "rumble",
+    "storm",
+    "thunder",
+    "thunderclap"
+   ],
+   "url": "https://freesound.org/people/Fission9/sounds/505113/"
+  },
+  {
+   "file": "files/o_thunder/840628.mp3",
+   "name": "Closeup Thunder Strike 01",
+   "by": "loganzsound",
+   "license": "http://creativecommons.org/publicdomain/zero/1.0/",
+   "dur": 14.0,
+   "dl": 2205,
+   "rating": 4.931034482758621,
+   "tags": [
+    "Boom",
+    "Crack",
+    "Lightning",
+    "Loud",
+    "Storm",
+    "Strike",
+    "Thunder",
+    "Thunderstorm",
+    "Weather"
+   ],
+   "url": "https://freesound.org/people/loganzsound/sounds/840628/"
+  }
+ ],
+ "o_rumble": [
+  {
+   "file": "files/o_rumble/267549.mp3",
+   "name": "Thunder4",
+   "by": "Yoyodaman234",
+   "license": "http://creativecommons.org/publicdomain/zero/1.0/",
+   "dur": 31.1319,
+   "dl": 3229,
+   "rating": 4.82051282051282,
+   "tags": [
+    "dark",
+    "distant",
+    "lightning",
+    "loud",
+    "ominous",
+    "thunder"
+   ],
+   "url": "https://freesound.org/people/Yoyodaman234/sounds/267549/"
+  },
+  {
+   "file": "files/o_rumble/581124.mp3",
+   "name": "Distant Thunder 3",
+   "by": "Fission9",
+   "license": "http://creativecommons.org/publicdomain/zero/1.0/",
+   "dur": 8.24669,
+   "dl": 2562,
+   "rating": 4.880952380952381,
+   "tags": [
+    "boom",
+    "distant",
+    "field-recording",
+    "lightning",
+    "rain",
+    "rumble",
+    "storm",
+    "thunder",
+    "thunderstorm",
+    "weather"
+   ],
+   "url": "https://freesound.org/people/Fission9/sounds/581124/"
+  },
+  {
+   "file": "files/o_rumble/347562.mp3",
+   "name": "Distant Thunder Clap_Gentle.wav",
+   "by": "mikala_oidua",
+   "license": "http://creativecommons.org/publicdomain/zero/1.0/",
+   "dur": 18.4774,
+   "dl": 1963,
+   "rating": 4.846153846153846,
+   "tags": [
+    "USA",
+    "coast",
+    "distant",
+    "east",
+    "gentle",
+    "summer",
+    "thunder"
+   ],
+   "url": "https://freesound.org/people/mikala_oidua/sounds/347562/"
+  },
+  {
+   "file": "files/o_rumble/319565.mp3",
+   "name": "distant storm 4.WAV",
+   "by": "Soojay",
+   "license": "http://creativecommons.org/publicdomain/zero/1.0/",
+   "dur": 52.7067,
+   "dl": 2349,
+   "rating": 4.2272727272727275,
+   "tags": [
+    "ambiance",
+    "ambience",
+    "ambient",
+    "distant",
+    "field-recording",
+    "lightning",
+    "nature",
+    "rain",
+    "storm",
+    "thunder",
+    "thunder-storm",
+    "thunderstorm"
+   ],
+   "url": "https://freesound.org/people/Soojay/sounds/319565/"
+  }
+ ],
+ "o_drip": [
+  {
+   "file": "files/o_drip/273870.mp3",
+   "name": "water drop 1.aif",
+   "by": "beskhu",
+   "license": "http://creativecommons.org/publicdomain/zero/1.0/",
+   "dur": 0.382404,
+   "dl": 8342,
+   "rating": 4.478260869565218,
+   "tags": [
+    "drip",
+    "dripping",
+    "drop",
+    "liquid",
+    "water"
+   ],
+   "url": "https://freesound.org/people/beskhu/sounds/273870/"
+  },
+  {
+   "file": "files/o_drip/273869.mp3",
+   "name": "water drop 2.aif",
+   "by": "beskhu",
+   "license": "http://creativecommons.org/publicdomain/zero/1.0/",
+   "dur": 1.30478,
+   "dl": 7315,
+   "rating": 4.7272727272727275,
+   "tags": [
+    "drip",
+    "dripping",
+    "drop",
+    "liquid",
+    "water"
+   ],
+   "url": "https://freesound.org/people/beskhu/sounds/273869/"
+  },
+  {
+   "file": "files/o_drip/166325.mp3",
+   "name": "Water_drop_9.wav",
+   "by": "deleted_user_2104797",
+   "license": "http://creativecommons.org/publicdomain/zero/1.0/",
+   "dur": 0.682562,
+   "dl": 6277,
+   "rating": 4.828571428571428,
+   "tags": [
+    "drip",
+    "drop",
+    "droplet",
+    "water"
+   ],
+   "url": "https://freesound.org/people/deleted_user_2104797/sounds/166325/"
+  },
+  {
+   "file": "files/o_drip/410335.mp3",
+   "name": "Water drop / Splash",
+   "by": "bxyorna",
+   "license": "http://creativecommons.org/publicdomain/zero/1.0/",
+   "dur": 1.08376,
+   "dl": 5393,
+   "rating": 4.627906976744186,
+   "tags": [
+    "drip",
+    "drop",
+    "liquid",
+    "splash",
+    "water"
+   ],
+   "url": "https://freesound.org/people/bxyorna/sounds/410335/"
+  },
+  {
+   "file": "files/o_drip/273868.mp3",
+   "name": "water drop 3.aif",
+   "by": "beskhu",
+   "license": "http://creativecommons.org/publicdomain/zero/1.0/",
+   "dur": 1.4159,
+   "dl": 4115,
+   "rating": 4.666666666666667,
+   "tags": [
+    "drip",
+    "dripping",
+    "drop",
+    "liquid",
+    "water"
+   ],
+   "url": "https://freesound.org/people/beskhu/sounds/273868/"
+  },
+  {
+   "file": "files/o_drip/166320.mp3",
+   "name": "Water_drop_6.wav",
+   "by": "deleted_user_2104797",
+   "license": "http://creativecommons.org/publicdomain/zero/1.0/",
+   "dur": 0.668063,
+   "dl": 3486,
+   "rating": 4.72,
+   "tags": [
+    "drip",
+    "drop",
+    "droplet",
+    "water"
+   ],
+   "url": "https://freesound.org/people/deleted_user_2104797/sounds/166320/"
+  }
+ ],
+ "o_drywind": [
+  {
+   "file": "files/o_drywind/112296.mp3",
+   "name": "desertwind1FINAL.wav",
+   "by": "slugzilla",
+   "license": "http://creativecommons.org/publicdomain/zero/1.0/",
+   "dur": 19.974,
+   "dl": 10165,
+   "rating": 4.473404255319149,
+   "tags": [
+    "air",
+    "breeze",
+    "cloud",
+    "desert",
+    "desolate",
+    "dust",
+    "environment",
+    "environmental",
+    "gale",
+    "gust",
+    "landscape",
+    "natural"
+   ],
+   "url": "https://freesound.org/people/slugzilla/sounds/112296/"
+  },
+  {
+   "file": "files/o_drywind/454361.mp3",
+   "name": "wind light desert day steady eerie with crickets.flac",
+   "by": "kyles",
+   "license": "http://creativecommons.org/publicdomain/zero/1.0/",
+   "dur": 118.784,
+   "dl": 7642,
+   "rating": 4.662162162162162,
+   "tags": [
+    "crickets",
+    "day",
+    "desert",
+    "light",
+    "steady",
+    "wind"
+   ],
+   "url": "https://freesound.org/people/kyles/sounds/454361/"
+  },
+  {
+   "file": "files/o_drywind/697217.mp3",
+   "name": "Looping Gentle Wind Ambience on an Open Desert Plain.wav",
+   "by": "dhallcomposer",
+   "license": "http://creativecommons.org/publicdomain/zero/1.0/",
+   "dur": 41.1429,
+   "dl": 5964,
+   "rating": 4.839416058394161,
+   "tags": [
+    "Airy",
+    "Ambience",
+    "Breeze",
+    "Desert",
+    "Echo",
+    "Empty",
+    "Empty-Space",
+    "Gentle-Breeze",
+    "Light",
+    "Lonely",
+    "Nothing",
+    "Nothingness"
+   ],
+   "url": "https://freesound.org/people/dhallcomposer/sounds/697217/"
+  },
+  {
+   "file": "files/o_drywind/147794.mp3",
+   "name": "Wind blowing in a plastic bag, on the ground, in the desert (Chile)",
+   "by": "felix.blume",
+   "license": "http://creativecommons.org/publicdomain/zero/1.0/",
+   "dur": 105.472,
+   "dl": 5468,
+   "rating": 4.58,
+   "tags": [
+    "CAM120119T006",
+    "atacama",
+    "bag",
+    "blow",
+    "blowing",
+    "blume",
+    "camanchaca",
+    "chile",
+    "desert",
+    "felix",
+    "field-recording",
+    "ground"
+   ],
+   "url": "https://freesound.org/people/felix.blume/sounds/147794/"
+  }
+ ],
+ "o_talkdrum": [
+  {
+   "file": "files/o_talkdrum/386984.mp3",
+   "name": "Serbia Political Rally Speech 2017",
+   "by": "EpicWizard",
+   "license": "http://creativecommons.org/publicdomain/zero/1.0/",
+   "dur": 33.0599,
+   "dl": 833,
+   "rating": 4.7272727272727275,
+   "tags": [
+    "2017",
+    "Jankovic",
+    "Sasa",
+    "applause",
+    "belgrade",
+    "cheers",
+    "crowd",
+    "elections",
+    "human",
+    "male",
+    "political",
+    "rally"
+   ],
+   "url": "https://freesound.org/people/EpicWizard/sounds/386984/"
+  },
+  {
+   "file": "files/o_talkdrum/233709.mp3",
+   "name": "130BPM 32 Beat Loop",
+   "by": "x86cam",
+   "license": "http://creativecommons.org/publicdomain/zero/1.0/",
+   "dur": 14.7837,
+   "dl": 571,
+   "rating": 4.666666666666667,
+   "tags": [
+    "Clap",
+    "Closed",
+    "DJ",
+    "Drum",
+    "Drums",
+    "Hi-Hats",
+    "House",
+    "Loop",
+    "Open",
+    "Sample"
+   ],
+   "url": "https://freesound.org/people/x86cam/sounds/233709/"
+  },
+  {
+   "file": "files/o_talkdrum/513846.mp3",
+   "name": "3 continents  - 16:04:2020, 09.36.wav",
+   "by": "belamalta10",
+   "license": "http://creativecommons.org/publicdomain/zero/1.0/",
+   "dur": 44.5793,
+   "dl": 563,
+   "rating": 3.8461538461538463,
+   "tags": [
+    "Africa",
+    "Asia",
+    "Brazil",
+    "afghan",
+    "asian",
+    "continental",
+    "drum",
+    "drums",
+    "mix",
+    "music",
+    "pandeiro",
+    "percussion"
+   ],
+   "url": "https://freesound.org/people/belamalta10/sounds/513846/"
+  },
+  {
+   "file": "files/o_talkdrum/185066.mp3",
+   "name": "Cabalgata Reyes Magos 1.WAV",
+   "by": "tedmasterweb",
+   "license": "http://creativecommons.org/publicdomain/zero/1.0/",
+   "dur": 25.4084,
+   "dl": 296,
+   "rating": 5.0,
+   "tags": [
+    "cabalgata",
+    "crowd",
+    "outdoor",
+    "parade",
+    "reyes-magos"
+   ],
+   "url": "https://freesound.org/people/tedmasterweb/sounds/185066/"
+  },
+  {
+   "file": "files/o_talkdrum/338713.mp3",
+   "name": "Talking bassline Becope 1",
+   "by": "-zin-",
+   "license": "http://creativecommons.org/publicdomain/zero/1.0/",
+   "dur": 14.7994,
+   "dl": 284,
+   "rating": 4.5,
+   "tags": [
+    "bass",
+    "bass-line",
+    "bassline",
+    "brostep",
+    "djxin",
+    "djzin",
+    "dubstep",
+    "electronic",
+    "grind",
+    "low",
+    "metalic",
+    "talk"
+   ],
+   "url": "https://freesound.org/people/-zin-/sounds/338713/"
+  },
+  {
+   "file": "files/o_talkdrum/809405.mp3",
+   "name": "hi tom-whacks and talking10 inch by 8 inch Sonor Force 3007 Maple Rack.wav",
+   "by": "CVLTIV8R",
+   "license": "http://creativecommons.org/publicdomain/zero/1.0/",
+   "dur": 3.7444,
+   "dl": 73,
+   "rating": 4.333333333333333,
+   "tags": [
+    "acoustic",
+    "beat",
+    "beatloop",
+    "beats",
+    "drum",
+    "drumkit",
+    "drums",
+    "fill",
+    "flam",
+    "hi-tom",
+    "hitom",
+    "instrument"
+   ],
+   "url": "https://freesound.org/people/CVLTIV8R/sounds/809405/"
+  }
+ ],
+ "o_djembe": [
+  {
+   "file": "files/o_djembe/485477.mp3",
+   "name": "Djembe Loop 05 - 120 BPM.wav",
+   "by": "Ancient.Sounds",
+   "license": "http://creativecommons.org/publicdomain/zero/1.0/",
+   "dur": 4.0,
+   "dl": 94,
+   "rating": 5.0,
+   "tags": [
+    "africa",
+    "ancident",
+    "djembe",
+    "drum",
+    "groove",
+    "percussion",
+    "remo",
+    "trance",
+    "tribal",
+    "tribe"
+   ],
+   "url": "https://freesound.org/people/Ancient.Sounds/sounds/485477/"
+  },
+  {
+   "file": "files/o_djembe/485393.mp3",
+   "name": "Djembe Loop 01 - 98 BPM.wav",
+   "by": "Ancient.Sounds",
+   "license": "http://creativecommons.org/publicdomain/zero/1.0/",
+   "dur": 2.41667,
+   "dl": 117,
+   "rating": 4.333333333333333,
+   "tags": [
+    "Africa",
+    "American",
+    "Djembe",
+    "Loop",
+    "Native",
+    "Percussion",
+    "Trommel",
+    "ancident",
+    "trance",
+    "tribal"
+   ],
+   "url": "https://freesound.org/people/Ancient.Sounds/sounds/485393/"
+  },
+  {
+   "file": "files/o_djembe/460944.mp3",
+   "name": "djembe_doublehit.wav",
+   "by": "Infinita08",
+   "license": "http://creativecommons.org/publicdomain/zero/1.0/",
+   "dur": 0.926077,
+   "dl": 117,
+   "rating": 3.0,
+   "tags": [
+    "african",
+    "djembe",
+    "drum",
+    "drums",
+    "ethnic",
+    "percussion",
+    "sample-library"
+   ],
+   "url": "https://freesound.org/people/Infinita08/sounds/460944/"
+  },
+  {
+   "file": "files/o_djembe/460947.mp3",
+   "name": "djembe_doublehit6.wav",
+   "by": "Infinita08",
+   "license": "http://creativecommons.org/publicdomain/zero/1.0/",
+   "dur": 0.840884,
+   "dl": 46,
+   "rating": 5.0,
+   "tags": [
+    "african",
+    "djembe",
+    "drum",
+    "drums",
+    "ethnic",
+    "percussion",
+    "sample-library"
+   ],
+   "url": "https://freesound.org/people/Infinita08/sounds/460947/"
+  },
+  {
+   "file": "files/o_djembe/460945.mp3",
+   "name": "djembe_doublehit8.wav",
+   "by": "Infinita08",
+   "license": "http://creativecommons.org/publicdomain/zero/1.0/",
+   "dur": 0.860635,
+   "dl": 43,
+   "rating": 5.0,
+   "tags": [
+    "african",
+    "djembe",
+    "drum",
+    "drums",
+    "ethnic",
+    "percussion",
+    "sample-library"
+   ],
+   "url": "https://freesound.org/people/Infinita08/sounds/460945/"
+  }
+ ],
+ "o_dundun": [],
+ "o_shekere": [
+  {
+   "file": "files/o_shekere/644.mp3",
+   "name": "smshekehit.wav",
+   "by": "memexikon",
+   "license": "http://creativecommons.org/publicdomain/zero/1.0/",
+   "dur": 1.5185,
+   "dl": 746,
+   "rating": 3.40625,
+   "tags": [
+    "drum",
+    "gourd",
+    "handmade",
+    "invented-instrument",
+    "shaker"
+   ],
+   "url": "https://freesound.org/people/memexikon/sounds/644/"
+  },
+  {
+   "file": "files/o_shekere/506383.mp3",
+   "name": "Shekere Hit",
+   "by": "Sassaby",
+   "license": "http://creativecommons.org/publicdomain/zero/1.0/",
+   "dur": 1.04154,
+   "dl": 285,
+   "rating": 5.0,
+   "tags": [
+    "Agbe",
+    "Shekere",
+    "brazil",
+    "percussion"
+   ],
+   "url": "https://freesound.org/people/Sassaby/sounds/506383/"
+  },
+  {
+   "file": "files/o_shekere/645.mp3",
+   "name": "smshekere.wav",
+   "by": "memexikon",
+   "license": "http://creativecommons.org/publicdomain/zero/1.0/",
+   "dur": 1.28844,
+   "dl": 492,
+   "rating": 3.3333333333333335,
+   "tags": [
+    "gourd",
+    "handmade",
+    "invented-instrument",
+    "shaker"
+   ],
+   "url": "https://freesound.org/people/memexikon/sounds/645/"
+  },
+  {
+   "file": "files/o_shekere/640.mp3",
+   "name": "shekehit.wav",
+   "by": "memexikon",
+   "license": "http://creativecommons.org/publicdomain/zero/1.0/",
+   "dur": 1.70249,
+   "dl": 435,
+   "rating": 3.6,
+   "tags": [
+    "gourd",
+    "handmade",
+    "invented-instrument",
+    "shaker"
+   ],
+   "url": "https://freesound.org/people/memexikon/sounds/640/"
+  }
+ ],
+ "o_splash": [
+  {
+   "file": "files/o_splash/398032.mp3",
+   "name": "Splash",
+   "by": "swordofkings128",
+   "license": "http://creativecommons.org/publicdomain/zero/1.0/",
+   "dur": 1.33129,
+   "dl": 16082,
+   "rating": 4.729559748427673,
+   "tags": [
+    "Splash",
+    "shallow",
+    "small",
+    "sony-ic-recorder",
+    "water"
+   ],
+   "url": "https://freesound.org/people/swordofkings128/sounds/398032/"
+  },
+  {
+   "file": "files/o_splash/583348.mp3",
+   "name": "Rock Splash",
+   "by": "Fission9",
+   "license": "http://creativecommons.org/publicdomain/zero/1.0/",
+   "dur": 3.26078,
+   "dl": 2048,
+   "rating": 4.901960784313726,
+   "tags": [
+    "rock",
+    "splash",
+    "stone",
+    "water"
+   ],
+   "url": "https://freesound.org/people/Fission9/sounds/583348/"
+  },
+  {
+   "file": "files/o_splash/390005.mp3",
+   "name": "water splash- small",
+   "by": "morganveilleux",
+   "license": "http://creativecommons.org/publicdomain/zero/1.0/",
+   "dur": 2.86218,
+   "dl": 2381,
+   "rating": 4.387096774193548,
+   "tags": [
+    "drip",
+    "splash",
+    "water"
+   ],
+   "url": "https://freesound.org/people/morganveilleux/sounds/390005/"
+  },
+  {
+   "file": "files/o_splash/398039.mp3",
+   "name": "water splash 2",
+   "by": "swordofkings128",
+   "license": "http://creativecommons.org/publicdomain/zero/1.0/",
+   "dur": 1.89494,
+   "dl": 1251,
+   "rating": 5.0,
+   "tags": [
+    "pool",
+    "small",
+    "sony-ic-recorder",
+    "splash",
+    "water"
+   ],
+   "url": "https://freesound.org/people/swordofkings128/sounds/398039/"
+  },
+  {
+   "file": "files/o_splash/737235.mp3",
+   "name": "Water Squirt",
+   "by": "qubodup",
+   "license": "http://creativecommons.org/publicdomain/zero/1.0/",
+   "dur": 0.518396,
+   "dl": 973,
+   "rating": 4.523809523809524,
+   "tags": [
+    "attack",
+    "attacking",
+    "game-sound",
+    "liquid",
+    "plash",
+    "platsch",
+    "slash",
+    "spit",
+    "splash",
+    "squirt",
+    "swashing",
+    "tap"
+   ],
+   "url": "https://freesound.org/people/qubodup/sounds/737235/"
+  }
+ ],
+ "o_boom": [
+  {
+   "file": "files/o_boom/255111.mp3",
+   "name": "Cinematic_Boom_Rhapsodize.wav",
+   "by": "rhapsodize",
+   "license": "http://creativecommons.org/publicdomain/zero/1.0/",
+   "dur": 7.73467,
+   "dl": 20208,
+   "rating": 4.779166666666667,
+   "tags": [
+    "bang",
+    "bomb",
+    "bombs",
+    "boom",
+    "cinematic",
+    "cinematic-boom",
+    "climax",
+    "distortion",
+    "drum",
+    "dynamite",
+    "explosion",
+    "grenade"
+   ],
+   "url": "https://freesound.org/people/rhapsodize/sounds/255111/"
+  },
+  {
+   "file": "files/o_boom/879282.mp3",
+   "name": "Synthesized Explosion",
+   "by": "Qvantor",
+   "license": "http://creativecommons.org/publicdomain/zero/1.0/",
+   "dur": 6.74156,
+   "dl": 240,
+   "rating": 5.0,
+   "tags": [
+    "bass",
+    "blast",
+    "bomb",
+    "boom",
+    "chisper",
+    "cinematic",
+    "crackle",
+    "debris",
+    "deep",
+    "explode",
+    "explosion",
+    "film"
+   ],
+   "url": "https://freesound.org/people/Qvantor/sounds/879282/"
+  },
+  {
+   "file": "files/o_boom/879273.mp3",
+   "name": "Logo Reveal Boom",
+   "by": "Qvantor",
+   "license": "http://creativecommons.org/publicdomain/zero/1.0/",
+   "dur": 7.73229,
+   "dl": 112,
+   "rating": 5.0,
+   "tags": [
+    "boom",
+    "bright",
+    "chime",
+    "chisper",
+    "cinematic",
+    "dramatic",
+    "epic",
+    "film",
+    "hit",
+    "impact",
+    "intro",
+    "logo"
+   ],
+   "url": "https://freesound.org/people/Qvantor/sounds/879273/"
+  },
+  {
+   "file": "files/o_boom/879267.mp3",
+   "name": "Metal Impact",
+   "by": "Qvantor",
+   "license": "http://creativecommons.org/publicdomain/zero/1.0/",
+   "dur": 4.46662,
+   "dl": 104,
+   "rating": 5.0,
+   "tags": [
+    "boom",
+    "chisper",
+    "cinematic",
+    "clang",
+    "dramatic",
+    "epic",
+    "film",
+    "hit",
+    "impact",
+    "industrial",
+    "metal",
+    "metallic"
+   ],
+   "url": "https://freesound.org/people/Qvantor/sounds/879267/"
+  },
+  {
+   "file": "files/o_boom/879263.mp3",
+   "name": "Boom with Rumble",
+   "by": "Qvantor",
+   "license": "http://creativecommons.org/publicdomain/zero/1.0/",
+   "dur": 8.79148,
+   "dl": 90,
+   "rating": 5.0,
+   "tags": [
+    "bass",
+    "boom",
+    "chisper",
+    "cinematic",
+    "collapse",
+    "dark",
+    "deep",
+    "earthquake",
+    "film",
+    "hit",
+    "horror",
+    "impact"
+   ],
+   "url": "https://freesound.org/people/Qvantor/sounds/879263/"
+  }
+ ],
+ "o_frogs": [
+  {
+   "file": "files/o_frogs/462889.mp3",
+   "name": "Frogs croaking & crickets at night in jungle swamp Africa",
+   "by": "mycompasstv",
+   "license": "http://creativecommons.org/publicdomain/zero/1.0/",
+   "dur": 46.0027,
+   "dl": 1000,
+   "rating": 4.380952380952381,
+   "tags": [
+    "Africa",
+    "Jungle",
+    "crickets",
+    "croaking",
+    "field-recording",
+    "frog",
+    "frogs",
+    "insects",
+    "nature",
+    "night",
+    "singing",
+    "swamp"
+   ],
+   "url": "https://freesound.org/people/mycompasstv/sounds/462889/"
+  },
+  {
+   "file": "files/o_frogs/380749.mp3",
+   "name": "Nieu-Bethesda (Karoo Ambience).wav",
+   "by": "jackaTTackeditor",
+   "license": "http://creativecommons.org/publicdomain/zero/1.0/",
+   "dur": 72.0,
+   "dl": 211,
+   "rating": 5.0,
+   "tags": [
+    "Insects",
+    "Karoo",
+    "Night"
+   ],
+   "url": "https://freesound.org/people/jackaTTackeditor/sounds/380749/"
+  },
+  {
+   "file": "files/o_frogs/823518.mp3",
+   "name": "Cicadas outside my room",
+   "by": "babybus",
+   "license": "http://creativecommons.org/publicdomain/zero/1.0/",
+   "dur": 63.5066,
+   "dl": 48,
+   "rating": 5.0,
+   "tags": [
+    "Street-sounds",
+    "West-Africa",
+    "africa",
+    "cicadas",
+    "field-recording",
+    "insects",
+    "nature",
+    "night",
+    "night-sounds",
+    "summer",
+    "tropical",
+    "water-pump"
+   ],
+   "url": "https://freesound.org/people/babybus/sounds/823518/"
+  }
+ ],
+ "o_birds": [
+  {
+   "file": "files/o_birds/453852.mp3",
+   "name": "country day rural drippy after rain +birds and distant thunder far Canada.flac",
+   "by": "kyles",
+   "license": "http://creativecommons.org/publicdomain/zero/1.0/",
+   "dur": 146.402,
+   "dl": 87,
+   "rating": 5.0,
+   "tags": [
+    "after",
+    "birds",
+    "country",
+    "day",
+    "distant",
+    "drippy",
+    "rain",
+    "rural",
+    "thunder"
+   ],
+   "url": "https://freesound.org/people/kyles/sounds/453852/"
+  },
+  {
+   "file": "files/o_birds/453854.mp3",
+   "name": "country day rural drippy after rain +birds Canada2.flac",
+   "by": "kyles",
+   "license": "http://creativecommons.org/publicdomain/zero/1.0/",
+   "dur": 116.719,
+   "dl": 114,
+   "rating": 4.0,
+   "tags": [
+    "Canada",
+    "after",
+    "birds",
+    "country",
+    "day",
+    "drippy",
+    "rain",
+    "rural"
+   ],
+   "url": "https://freesound.org/people/kyles/sounds/453854/"
+  },
+  {
+   "file": "files/o_birds/818629.mp3",
+   "name": "After rain - birds, great ocean road, Australia",
+   "by": "Sassaby",
+   "license": "http://creativecommons.org/publicdomain/zero/1.0/",
+   "dur": 84.4591,
+   "dl": 90,
+   "rating": 3.6666666666666665,
+   "tags": [
+    "After",
+    "Australia",
+    "birds",
+    "great",
+    "ocean",
+    "rain",
+    "road"
+   ],
+   "url": "https://freesound.org/people/Sassaby/sounds/818629/"
+  }
+ ],
+ "o_soil": [
+  {
+   "file": "files/o_soil/569745.mp3",
+   "name": "Gravel Stone Dirt Debris Falling Small 1 12",
+   "by": "Sheyvan",
+   "license": "http://creativecommons.org/publicdomain/zero/1.0/",
+   "dur": 3.39327,
+   "dl": 288,
+   "rating": 5.0,
+   "tags": [
+    "Debris",
+    "Dirt",
+    "Falling",
+    "Gravel",
+    "Small",
+    "Stone"
+   ],
+   "url": "https://freesound.org/people/Sheyvan/sounds/569745/"
+  },
+  {
+   "file": "files/o_soil/569737.mp3",
+   "name": "Gravel Stone Dirt Debris Falling Small 1 4",
+   "by": "Sheyvan",
+   "license": "http://creativecommons.org/publicdomain/zero/1.0/",
+   "dur": 5.06915,
+   "dl": 241,
+   "rating": 5.0,
+   "tags": [
+    "Debris",
+    "Dirt",
+    "Falling",
+    "Gravel",
+    "Small",
+    "Stone"
+   ],
+   "url": "https://freesound.org/people/Sheyvan/sounds/569737/"
+  },
+  {
+   "file": "files/o_soil/569736.mp3",
+   "name": "Gravel Stone Dirt Debris Falling Small 1 3",
+   "by": "Sheyvan",
+   "license": "http://creativecommons.org/publicdomain/zero/1.0/",
+   "dur": 6.93898,
+   "dl": 178,
+   "rating": 5.0,
+   "tags": [
+    "Debris",
+    "Dirt",
+    "Falling",
+    "Gravel",
+    "Small",
+    "Stone"
+   ],
+   "url": "https://freesound.org/people/Sheyvan/sounds/569736/"
+  },
+  {
+   "file": "files/o_soil/569735.mp3",
+   "name": "Gravel Stone Dirt Debris Falling Small 1 2",
+   "by": "Sheyvan",
+   "license": "http://creativecommons.org/publicdomain/zero/1.0/",
+   "dur": 6.78198,
+   "dl": 167,
+   "rating": 5.0,
+   "tags": [
+    "Debris",
+    "Dirt",
+    "Falling",
+    "Gravel",
+    "Small",
+    "Stone"
+   ],
+   "url": "https://freesound.org/people/Sheyvan/sounds/569735/"
+  }
  ]
 }
