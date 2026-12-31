@@ -35,16 +35,22 @@ def strike(x,f):
     r_=z(0)*MAIN[f]; g_=z(1)*TWIG.get(f,0); L=r_*16+g_*5; q=r_*1.+g_*.4
     for sg,w in((4,1.6),(16,1.8),(60,2.6)): L=L+gaussian_filter(q,sg*k)*w
     return x+L[...,None]*np.array([.70,.84,1.12],np.float32)
+def jolt(y,f):
+    """the thunder lands on the camera: a short, decaying knock, with a hair of zoom so no edge shows"""
+    d=f-420
+    if not 0<=d<22: return y
+    k=math.exp(-d/5.); s=y.shape[1]/1080; dx=15*s*k*math.sin(d*2.3+.9); dy=20*s*k*math.cos(d*2.9); z=1+.030*k; h,w=y.shape[:2]; im=[np.asarray(Image.fromarray(y[...,c]).transform((w,h),Image.AFFINE,(1/z,0,w/2*(1-1/z)-dx/z,0,1/z,h/2*(1-1/z)-dy/z),Image.BICUBIC)) for c in range(3)]; return np.stack(im,-1).clip(0,1)
+KICK={420:1.62,421:1.30,422:1.05,423:1.28,424:1.12,427:1.18,428:1.08}
 def one(f):
     p=f'{a.film}/{f:04d}.exr'
     if not os.path.exists(p): p=f'{a.splash}/{f:04d}.exr'
     if not os.path.exists(p): return f,False
-    e=EXP(f); y=post.finish(strike(post.load(p),f),f,e,(Wd,Ht)).astype(np.float32)/255
+    e=EXP(f)*KICK.get(f,1.); y=post.finish(strike(post.load(p),f),f,e,(Wd,Ht)).astype(np.float32)/255
     for tk_,s_,e_ in(('A',101,108),('E',343,355)):   # the outgoing take melts into the next one
         pt=f'{a.film}/{tk_}_{f:04d}.exr'
         if s_<=f<=e_ and os.path.exists(pt): w_=float(ss(s_-1,e_+1,f)); y=post.finish(post.load(pt),f,1.4 if tk_=='A' else 1.7,(Wd,Ht)).astype(np.float32)/255*(1-w_)+y*w_
     if False: y=shimmer(y,f,2.6*float(ss(30,44,f)))
-    y=titles(y,f); y=y*(1-ss(23.47,23.9,f/FPS)); Image.fromarray((np.clip(y,0,1)*255+.5).astype(np.uint8)).save(f'{TMP}/{f:04d}.png',compress_level=1); return f,True
+    y=titles(jolt(y,f),f); y=y*(1-ss(23.47,23.9,f/FPS)); Image.fromarray((np.clip(y,0,1)*255+.5).astype(np.uint8)).save(f'{TMP}/{f:04d}.png',compress_level=1); return f,True
 TMP=a.out+'_png'
 if __name__=='__main__':
     os.makedirs(TMP,exist_ok=True); F=list(range(0,N,a.step)); miss=[f for f,ok in Pool(2).imap(one,[f for f in F if a.first<=f<=a.last],4) if not ok]; print('missing',miss)

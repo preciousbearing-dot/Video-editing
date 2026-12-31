@@ -137,10 +137,14 @@ for n_,((t_,l),(bs,vc_,va_,vn_)) in enumerate(zip(W1,VO)):
     for m in vn_: P('vln',m,END+t_,l,.65,-7+q_,att=a_,rel=re_,shape=sh)
 # --- the thunderclap that answers the name: crack, body, sub, roll
 strike(CLAP,1.5); H_(GG+'gong_hit_ff.wav',CLAP,-10,-2,d=5.5); H_(CY+'ff.wav',CLAP,-12,d=3.5)
-x=smp('o_thunder/840628'); x=x[int(max(0,onset(x,.5)-.012)*SR):][:int(4.2*SR)]; w_=np.ones(len(x)); k=int(2.2*SR); w_[-k:]=np.linspace(1,0,k)**1.6; put('fx',f(x,35,12000)*w_[:,None],CLAP,2.5,.18)
+x=smp('o_thunder/840628'); x=x[int(max(0,onset(x,.5)-.012)*SR):][:int(4.2*SR)]; w_=np.ones(len(x)); k=int(2.2*SR); w_[-k:]=np.linspace(1,0,k)**1.6; put('fx',f(x,35,12000)*w_[:,None],CLAP,4,.18)
 x=smp('o_thunder/253953'); x=x[int(max(0,onset(x,.5)-.02)*SR):][:int(4.5*SR)]; w_=np.ones(len(x)); k=int(3.0*SR); w_[-k:]=np.linspace(1,0,k)**1.5; put('fx',f(x,30,5000)*w_[:,None],CLAP+.05,-3,-.25)
-t=T(.12); put('fx',f(R.randn(len(t)),1800,11000)*np.exp(-t/.014),CLAP-.004,-3,.3)
-q=T(2.6); put('fx',np.tanh(2.*np.sin(2*np.pi*np.cumsum(30+44*np.exp(-q/.09))/SR)*np.exp(-q*1.5)),CLAP,-5)
+t=T(.12); put('fx',f(R.randn(len(t)),1800,11000)*np.exp(-t/.014),CLAP-.004,1,.3)
+# weight a phone speaker can actually play: the body of the clap lives between 120 and 900 Hz
+t=T(.9); put('fx',np.tanh(3*f(R.randn(len(t)),120,900))*(np.exp(-t/.09)+.35*np.exp(-t/.34)),CLAP,-1.5,-.1)
+# the return stroke: a second, smaller crack with the second flicker of the bolt
+x=smp('o_thunder/840628'); x=x[int(max(0,onset(x,.5)-.006)*SR):][:int(1.1*SR)]*np.linspace(1,0,int(1.1*SR))[:,None]**1.5; put('fx',f(x,140,12000),CLAP+.29,-1.5,-.3)
+q=T(2.6); put('fx',np.tanh(2.*np.sin(2*np.pi*np.cumsum(30+44*np.exp(-q/.09))/SR)*np.exp(-q*1.5)),CLAP,-9)
 x=ons(smp('q_braam/428576'),.6); put('brs',f(x[:int(1.9*SR)],30,4200)*np.exp(-T(1.9)*1.5)[:len(x[:int(1.9*SR)]),None],CLAP,-13)
 for m,i_,g in((26,'tuba',-2),(38,'tbn',-3),(45,'tbn',-4),(50,'hn',-3),(57,'hn',-4),(62,'hn',-5)): P(i_,m,CLAP,1.15,.9,g,rel=.8,shape=[(0,1.2),(.4,.8),(1,.35)])
 for k,m in enumerate((50,57,62,66,69,74,78,81,86)): P('harp',m,CLAP+.55+k*.075,3.2,.7,-6-k*.35)
@@ -171,9 +175,12 @@ e_=np.abs(B['voice']).max(1); k=int(.03*SR); m=np.maximum.reduceat(e_,np.arange(
 for i,z in enumerate(m): s=max(min(1,z/.12),s-.03/.35); q[i]=s
 q=np.where((np.arange(len(q))*k/SR>17.47)&(np.arange(len(q))*k/SR<18.55),0,q); duck=np.interp(np.arange(N),np.arange(len(q))*k-int(.05*SR),q)[:,None]
 B['music']=B['music']-.52*duck*f(B['music'],550,4200,1)   # step out of the way of the words
-tt=np.arange(N)/SR; key_=1-.62*np.interp(tt,[16.70,16.93,17.44,17.49],[0,1,1,0])[:,None]-.36*np.interp(tt,[14.45,14.62,16.0,16.35],[0,1,1,0])[:,None]-.22*np.interp(tt,[11.3,11.42,14.3,14.5],[0,1,1,0])[:,None]   # the name, then the three phrases
+tt=np.arange(N)/SR; key_=1-.62*np.interp(tt,[16.70,16.93,17.44,17.49],[0,1,1.45,0])[:,None]-.36*np.interp(tt,[14.45,14.62,16.0,16.35],[0,1,1,0])[:,None]-.22*np.interp(tt,[11.3,11.42,14.3,14.5],[0,1,1,0])[:,None]   # the name, then the three phrases
 for q_ in('music','drum','amb','fx'): B[q_]=B[q_]*key_
-stem=dict(B); mix=B['voice']+(B['amb']*db(-10*duck)+B['music']*db(-6.5*duck)+B['fx']*db(-9*duck)+B['drum']*db(-11*duck))
+stem=dict(B); bed=B['amb']*db(-10*duck)+B['music']*db(-6.5*duck)+B['fx']*db(-9*duck)+B['drum']*db(-11*duck)
+hit=np.interp(tt,[CLAP-.012,CLAP-.006,CLAP+.55,CLAP+1.05],[0,1,1,0])[:,None]; dr=float(os.environ.get('DRIVE','.7')); bed=bed*(1-hit)+hit*.78*np.tanh(bed*dr/.78)   # the clap is driven hard, then lets go before he speaks again
+bed*=1-.45*np.interp(tt,[18.35,18.72,21.6,22.4],[0,1,1,0])[:,None]*np.interp(tt,[18.35,18.72,19.9,20.6],[1,1,1,0])[:,None]
+mix=B['voice']+bed
 pk=np.abs(mix).max(1); lk=int(.004*SR); w=np.maximum.reduceat(pk,np.arange(0,N,lk)); g=np.minimum(1,.80/np.maximum(w,1e-6)); 
 for i in range(len(g)-2,-1,-1): g[i]=min(g[i],g[i+1]+.25)
 for i in range(1,len(g)): g[i]=min(g[i],g[i-1]+.012)
