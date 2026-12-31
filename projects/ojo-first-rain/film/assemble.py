@@ -3,7 +3,7 @@ import sys,os,argparse,subprocess,numpy as np; sys.path.insert(0,os.path.dirname
 from PIL import Image,ImageDraw,ImageFont,ImageFilter
 from scipy.ndimage import map_coordinates,gaussian_filter
 from multiprocessing import Pool
-H=os.path.dirname(os.path.abspath(__file__)); a=argparse.ArgumentParser(); a.add_argument('film'); a.add_argument('splash'); a.add_argument('out'); a.add_argument('wav'); a.add_argument('--size',default='1080x1920'); a.add_argument('--step',type=int,default=1); a.add_argument('--first',type=int,default=0); a=a.parse_args(); Wd,Ht=map(int,a.size.split('x')); FPS=24; N=552
+H=os.path.dirname(os.path.abspath(__file__)); a=argparse.ArgumentParser(); a.add_argument('film'); a.add_argument('splash'); a.add_argument('out'); a.add_argument('wav'); a.add_argument('--size',default='1080x1920'); a.add_argument('--step',type=int,default=1); a.add_argument('--first',type=int,default=0); a.add_argument('--last',type=int,default=9999); a=a.parse_args(); Wd,Ht=map(int,a.size.split('x')); FPS=24; N=552
 EXP=[(0,1.75),(53,1.35),(101,1.4),(158,1.4),(202,1.4),(272,1.35),(300,1.4),(343,1.4),(399,1.4),(552,1.4)]
 ss=lambda x,y,t:(lambda q:q*q*(3-2*q))(np.clip((t-x)/(y-x),0,1))
 def font(px): return ImageFont.truetype(H+'/Marcellus-Regular.ttf',int(px*Wd/1080))
@@ -32,6 +32,6 @@ def one(f):
     y=titles(y,f); y=y*(1-ss(22.55,22.98,f/FPS)); Image.fromarray((np.clip(y,0,1)*255+.5).astype(np.uint8)).save(f'{TMP}/{f:04d}.png',compress_level=1); return f,True
 TMP=a.out+'_png'
 if __name__=='__main__':
-    os.makedirs(TMP,exist_ok=True); F=list(range(0,N,a.step)); miss=[f for f,ok in Pool(2).imap(one,[f for f in F if f>=a.first],4) if not ok]; print('missing',miss)
-    for j,f in enumerate(F): os.replace(f'{TMP}/{f:04d}.png',f'{TMP}/s{j:04d}.png') if f>=a.first and f not in miss else None if f<a.first else os.link(f'{TMP}/s{j-1:04d}.png',f'{TMP}/s{j:04d}.png')
+    os.makedirs(TMP,exist_ok=True); F=list(range(0,N,a.step)); miss=[f for f,ok in Pool(2).imap(one,[f for f in F if a.first<=f<=a.last],4) if not ok]; print('missing',miss)
+    for j,f in enumerate(F): os.replace(f'{TMP}/{f:04d}.png',f'{TMP}/s{j:04d}.png') if a.first<=f<=a.last and f not in miss else None if not a.first<=f<=a.last else os.link(f'{TMP}/s{j-1:04d}.png',f'{TMP}/s{j:04d}.png')
     subprocess.run(['ffmpeg','-v','error','-y','-framerate',f'{FPS}/{a.step}','-i',f'{TMP}/s%04d.png','-i',a.wav,'-c:v','libx264','-b:v','14M','-maxrate','22M','-bufsize','28M','-preset','slow','-pix_fmt','yuv420p','-color_primaries','bt709','-color_trc','bt709','-colorspace','bt709','-af','alimiter=limit=0.84:level=false','-c:a','aac','-b:a','256k','-t','23','-movflags','+faststart',a.out],check=True)

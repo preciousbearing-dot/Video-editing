@@ -64,3 +64,4 @@ NEXT JOB: small rough version of the whole film with this voiceover (every third
 - Finish and titles: film/assemble.py <frames> <frames> <out.mp4> <mix.wav>. Raw frames: branch render/ojo-final. Delete render/ojo-splash, render/ojo-preview and render/ojo-final once approved.
 - To change one shot: render only its frames with film.py --frames a-b, copy them over the old ones, run assemble.py again.
 - Lessons: fast start with a long soft landing feels expensive; motion blur on every move; music from real instrument recordings, not synthetic tones; voice needs its own space (key_ in sound.py).
+- 230-342 re-rendered with cleaner rain (branch render/ojo-patch, laid over render/ojo-final).
