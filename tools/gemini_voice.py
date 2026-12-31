@@ -18,7 +18,7 @@ def main():
         for v,k in [(v,k) for v in c['voices'] for k in takes]:
             o=f"{d}/round{c['round']}-{v.lower()}{'-'+k['id'] if k['id'] else ''}.wav"
             if os.path.exists(o): continue
-            for m in MODELS:
+            for m in c.get('models',MODELS):
                 try: a=ask(m,v,k.get('style',c['style']),k['text'])
                 except urllib.error.HTTPError as e: print(v,m,'HTTP',e.code,e.read().decode(errors='replace')[:300].replace(KEY,'***')); time.sleep(20 if e.code==429 else 2); continue
                 except Exception as e: print(v,m,type(e).__name__); continue
