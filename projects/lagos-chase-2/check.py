@@ -1,6 +1,6 @@
 """check.py: proves by geometry that no car runs through another car or the camera. Run before every full render."""
-import math,shots as X
-H=lambda n:dict(h=(1.11,2.4),c=(1.11,2.5),d=(.98,2.42),s=(.9,2.33),t=(1.25,4.4))[n[0]]
+import math,os,importlib; X=importlib.import_module(os.environ.get('SHOTS','shots'))
+H=lambda n:dict(h=(1.11,2.4),c=(1.11,2.5),d=(.98,2.42),s=(.9,2.33),t=(1.25,4.4))[n[0]] if n[0]!='k' else (.66,1.34)
 def st(c,t):
     p,a,b=c['p'](t),c['p'](t-.03),c['p'](t+.03); v=(b[0]-a[0],b[1]-a[1]); y=math.atan2(-v[0],v[1]) if math.hypot(*v)>.02 else 0
     if c.get('yaw'): y=c['yaw'](t)

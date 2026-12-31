@@ -10,9 +10,17 @@ def read(p):
         z=next(ch[k].pixels for k in ch if 'Mist' in k)
     pf=next((ch[k].pixels for k in ch if 'puff' in k),None); pf=np.zeros(c.shape[:2],np.float32) if pf is None else np.nan_to_num((pf if pf.ndim==2 else pf[...,0]).astype(np.float32)); READ['p']=pf
     return np.nan_to_num(c.astype(np.float32),posinf=1e3),(z if z.ndim==2 else z[...,0]).astype(np.float32)
-def clean(z,p):
+def whip(sh,f):
+    """how fast the camera turns, 0 calm to 1 whip: then depth is smeared too and must be smoothed everywhere"""
+    t=(f-sh['f0'])/24*sh.get('rate',1); v=[]
+    for u in (t-.02,t+.02):
+        c=sh['cam'](u)
+        if not c.get('p'): return 0.
+        d=np.subtract(c['q'],c['p']); v.append(d/np.linalg.norm(d))
+    return float(np.clip((np.degrees(np.arccos(np.clip(np.dot(*v),-1,1)))-1.2)/2.,0,1))
+def clean(z,p,k=0.):
     """depth is only noisy where spray or smoke drifts in front (pass 'puff'): smooth it there, keep everything else sharp"""
-    m=cv2.medianBlur(z.astype(np.float32),5); m=cv2.GaussianBlur(cv2.medianBlur(m,5),(0,0),5*z.shape[0]/1920+1); w=np.clip(cv2.GaussianBlur(cv2.dilate(p,np.ones((3,3))),(0,0),2.)*45,0,1); return z*(1-w)+m*w
+    m=cv2.medianBlur(z.astype(np.float32),5); m=cv2.GaussianBlur(cv2.medianBlur(m,5),(0,0),5*z.shape[0]/1920+1); w=np.clip(cv2.GaussianBlur(cv2.dilate(p,np.ones((3,3))),(0,0),2.)*45,0,1); w=np.maximum(w,k); return z*(1-w)+m*w
 GRADE=dict(exp=1.0)
 def finish(c,z,f):
     h,w=c.shape[:2]; s=h/1920; sh=next(q for q in X.S if q['f0']<=f<q['f0']+q['n']); br=sh.get('world')=='bridge'
@@ -37,8 +45,16 @@ def finish(c,z,f):
     R=np.random.RandomState(f); g=cv2.GaussianBlur(R.randn(h,w).astype(np.float32),(0,0),.75)*1.5; l=np.clip(c.mean(-1),0,1); c=c+(g*.017*(.35+1.3*np.sqrt(l)*(1-l)))[...,None]
     return (np.clip(c,0,1)*255+.5).astype(np.uint8)
 if __name__=='__main__':
-    a=argparse.ArgumentParser(); a.add_argument('i',nargs='+'); a.add_argument('--out',default='png'); a.add_argument('--w',type=int,default=0); a=a.parse_args(); os.makedirs(a.out,exist_ok=True)
-    for p in a.i:
-        f=int(os.path.basename(p)[:4]); c,z=read(p); z=clean(z,READ['p'])
+    a=argparse.ArgumentParser(); a.add_argument('i',nargs='+'); a.add_argument('--out',default='png'); a.add_argument('--w',type=int,default=0); a.add_argument('--steady',type=int,default=3); a=a.parse_args(); os.makedirs(a.out,exist_ok=True)
+    import steady; D_=os.path.dirname(a.i[0]); K={}
+    def get(f):
+        if f not in K:
+            p=f'{D_}/{f:04d}.exr'
+            if not os.path.exists(p): K[f]=None
+            else: c,z=read(p); K[f]=(np.clip(c,0,400),clean(z,READ['p'],whip(next(q for q in X.S if q['f0']<=f<q['f0']+q['n']),f)))
+            for q in [q for q in K if q<f-8]: del K[q]
+        return K[f]
+    for p in sorted(a.i):
+        f=int(os.path.basename(p)[:4]); c,z=get(f); sh=next(q for q in X.S if q['f0']<=f<q['f0']+q['n']); nb=[get(f+k) for q in range(1,a.steady+1) for k in (-q,q) if sh['f0']<=f+k<sh['f0']+sh['n']]; c=steady.blend(c,[n[0] for n in nb if n],.35)
         if a.w: k=(a.w,a.w*16//9); c=np.maximum(cv2.resize(np.minimum(c,400),k,interpolation=cv2.INTER_CUBIC),0); z=cv2.resize(z,k,interpolation=cv2.INTER_LINEAR)
         cv2.imwrite(f'{a.out}/{f:04d}.png',finish(c,z,f)[...,::-1])

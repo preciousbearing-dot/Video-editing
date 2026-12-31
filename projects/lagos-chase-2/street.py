@@ -45,7 +45,7 @@ class Street:
         for i,(o,p) in enumerate(zip(s.lit,s.L.P)): o.data=s.lm[p['k']][p['m']%len(s.lm[p['k']])]
     def frame(s,sh,t,dt,cars,key,MV):
         if s.now!=sh['name']: s.setup(sh)
-        sx,sy=s.g; w=s.w; hero=sh['cars']['hero']['p']; react=sh.get('react',99.); hx,hy,_=hero(t+.06); alarm=ss(react,react+.45,t); ev=Vector((hx,hy,1.0)); g=s.body.at(t); tm=sh.get('clock',0.)+t
+        sx,sy=s.g; w=s.w; hero=sh['cars']['hero']['p']; react=sh.get('react',99.); hero=sh['cars'][sh['second'][1]]['p'] if t>sh.get('second',(99,))[0] else hero; hx,hy,_=hero(t+.06); alarm=ss(react,react+.45,t); ev=Vector((hx,hy,1.0)); g=s.body.at(t); tm=sh.get('clock',0.)+t
         # mallam: one hand fans the coals, one turns a stick; looks up when the noise comes
         bl=w.at(sx+.68,sy,.7,t); sd,fo,ph=s.kaf; s.mallam.blow=sd*max(-.06,min(.20,bl[1]*.016))+fo*(np.sin(ph+tm*17)*min(.05,.004+math.hypot(*bl[:2])*.006))[:,None]
         p=s.mallam; p.place((sx+.68,sy-.02,.1),math.pi/2+.08); f=math.sin(tm*2*math.pi*2.3)*(1-.9*alarm); hr=(sx+.22,sy+.30+.05*f,1.22+.05*f); hl=(sx+.12+.02*math.sin(tm*2),sy-.24,1.12); p.pose(tm,hands={'R':hr,'L':hl},look=(ev,.75*alarm) if alarm>.02 else ((sx,sy,1.0),.55),add={'Spine1':(5-5*alarm,0,0)}); h=p.at('R Hand'); s.fan.location=h+Vector((-.05,0,.0)); s.fan.rotation_euler=(0,math.radians(-105+16*f),.25)
