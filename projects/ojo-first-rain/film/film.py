@@ -73,7 +73,7 @@ def beads(m,root,n=1500,seed=5,clear=False):
 def rivulets(f,m,root,n=13,seed=9,rate=1.,side=False):
     R=np.random.RandomState(seed); sv,sf=W.ico(3); V=[];F=[];k=0
     for j in range(n):
-        x0=R.uniform(-2.2,2.2); x0=math.copysign(2.12+.12*abs(x0)/2.2,x0) if side else x0; T=R.uniform(1.6,3.6); t=((f/FPS*rate+R.uniform(0,T))%T)/T; r=R.uniform(.07,.125); top=W.HT-.6; sl=t+.035*math.sin(t*31+j); z=top-(top-1.0)*max(0,min(1,sl))**1.35; wx=lambda zz:x0+.16*math.sin(zz*1.3+j*2)+.05*math.sin(zz*4.1+j)
+        x0=R.uniform(-2.2,2.2); x0=(2.64+.04*x0/2.2 if x0>0 else -2.28+.10*x0/2.2) if side else x0; wg=.4 if side else 1.; T=R.uniform(1.6,3.6); t=((f/FPS*rate+R.uniform(0,T))%T)/T; r=R.uniform(.07,.125); top=W.HT-.6; sl=t+.035*math.sin(t*31+j); z=top-(top-1.0)*max(0,min(1,sl))**1.35; wx=lambda zz:x0+wg*(.16*math.sin(zz*1.3+j*2)+.05*math.sin(zz*4.1+j))
         V.append(sv*r*np.array([.95,.55,1.35])+[wx(z),-W.HD,z]); F.append(sf+k); k+=len(sv); zz=z+r
         while zz<min(top,z+3.2):
             u=(zz-z)/3.2; q=r*(.62*(1-u)**.8+.10)*(1+.35*math.sin(zz*13+j)); V.append(sv*np.array([q,q*.35,.085])+[wx(zz),-W.HD,zz]); F.append(sf+k); k+=len(sv); zz+=.075 if u<.55 else .075+.16*(u-.5)*4*(.4+.6*R.rand())

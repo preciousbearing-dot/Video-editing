@@ -84,3 +84,4 @@ Now in film.py: A 0-101 top view, dive, skim, look up, no bottle. D 101-272 fall
 ### 2026-12-31 (later): glass name (awaiting approval of the still, then full render as above)
 - Precious rejected the dark/gold letters ("looks pasted"). Name is now cut into the bottle's own glass (`world.py` `cut()`: polished shoulder + V facets, slight frost), no colour. Amber container widened 1.95 -> 2.32 so the whole name sits inside it.
 - Fixed: mud layer grid size (caused black comb stripes). NEVER mix old and new frames in one rough: the E dissolve frames (343-355) must be re-rendered with everything else.
+- Stretched right edge of the amber container fixed: it sat behind the bottle's rounded corner, which bent it. Corner radius 1.25 -> .65, container 2.18, name .27 right; side trickles moved off the container edge. Checked at frames 335, 405, 421, 470, 560. Waiting for his go-ahead for the full render.

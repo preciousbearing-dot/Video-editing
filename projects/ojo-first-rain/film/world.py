@@ -110,7 +110,7 @@ def textmask():
     for c in word: d.text((x,690),c,font=f,fill=255,anchor='ls',stroke_width=int(os.environ.get('BOLD','12')),stroke_fill=255); x+=d.textlength(c,font=f)+tr
     A=np.asarray(im).copy(); y0=690+d.textbbox((0,0),'O',font=f,anchor='ls')[1]-int(os.environ.get('BOLD','12'))-1; up=11; B=A.copy(); B[:y0]=0; B[:y0-up]=np.maximum(B[:y0-up],A[up:y0])   # lift the accents clear of the O
     return B.astype(np.float32)/255
-NS,NX,NZ=1400/6.75*1.0,.20,3.27   # name: pixels per cm, place on the front face
+NS,NX,NZ=1400/6.75*1.05,.27,3.27   # name: pixels per cm, place on the front face
 def cut(M):
     """wheel-cut letters: a V groove whose two polished facets meet in a sharp line down the middle of each stroke"""
     from scipy.ndimage import distance_transform_edt as edt
@@ -118,7 +118,7 @@ def cut(M):
 def bottle(mats,letters=True,dustk=1.):
     glass,liq_side,liq_top,air,clay,brass=mats; root=bpy.data.objects.new('bottle',None); bpy.context.scene.collection.objects.link(root); parts=[]
     # outline: rounded rectangle walked by perimeter, dense on the front
-    rc=1.08
+    rc=.65
     def outline(n_front,n_side):
         a=[]; 
         xs=np.linspace(-(HW-rc),HW-rc,n_front); a+=[(x,-HD) for x in xs[:-1]]
@@ -146,7 +146,7 @@ def bottle(mats,letters=True,dustk=1.):
         L=ss(-.004,.012,L)
     up=ss(HT-1.4,HT,V[:,2]); low=1-ss(1.4,5.2,V[:,2]); D=dustk*np.clip(.24+.75*up+.95*low,0,1.5); F=gridfaces(len(rows),n,True); parts.append(mesh('glass',V,F,[glass],attrs={'dust':D,'letter':0*L,'ink':0*L,'rim':0*L,'cut':L}))
     # raindrop heart
-    VW=2.32; zb,ztip=2.15,7.55; th=np.linspace(0,math.pi,500); m=1.4; px=np.sin(th)*np.sin(th/2)**m; px=px/px.max()*VW; pz=zb+(ztip-zb)*(np.cos(th)+1)/2; pz=pz[::-1]; px=px[::-1]; bore=.17
+    VW=2.18; zb,ztip=2.15,7.55; th=np.linspace(0,math.pi,500); m=1.4; px=np.sin(th)*np.sin(th/2)**m; px=px/px.max()*VW; pz=zb+(ztip-zb)*(np.cos(th)+1)/2; pz=pz[::-1]; px=px[::-1]; bore=.17
     prof=lambda z:np.maximum(np.interp(z,pz,px),np.where(z>5.5,bore,0)); SQ=1.12/VW; nph=200; ph=np.linspace(0,2*math.pi,nph,endpoint=False)
     lev0=6.05; tx=math.tan(TILT); s=np.sin(np.linspace(0,math.pi/2,140))[:,None]; s=np.linspace(0,1,170)[:,None]; s=np.where(s<.25,s*s*2,s*1.1667-.1667); lv=np.full((1,nph),lev0)
     for _ in range(12): lv=lev0+prof(lv)*np.cos(ph)[None]*tx
