@@ -1,11 +1,11 @@
-"""film.py: every shot of the OJO film except the splash (splash.py). 24 fps, 516 frames, shots listed in SHOTS.
+"""film.py: every shot of the OJO film except the splash (splash.py). 24 fps, 552 frames, shots listed in SHOTS.
 film.py [--frames a-b | --list 3,60] [--step 3] [--scale 60] [--samples 28] [--every i/n] [--out dir]"""
 import sys,os,time,math,argparse; sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
 import bpy, numpy as np, world as W, crown as C
 from world import fbm,ss
 from mathutils import Vector,Matrix
-a=argparse.ArgumentParser(); a.add_argument('--frames',default='0-515'); a.add_argument('--list'); a.add_argument('--step',type=int,default=1); a.add_argument('--scale',type=int,default=60); a.add_argument('--samples',type=int,default=28); a.add_argument('--out',default='out'); a.add_argument('--every',default='0/1'); a=a.parse_args()
-FPS=24; SHOTS=[('A',0,53),('B',53,101),('C',101,158),('D',158,202),('E',202,271),('F',271,305),('G',305,350),('H',350,395),('I',395,516)]
+a=argparse.ArgumentParser(); a.add_argument('--frames',default='0-551'); a.add_argument('--list'); a.add_argument('--step',type=int,default=1); a.add_argument('--scale',type=int,default=60); a.add_argument('--samples',type=int,default=28); a.add_argument('--out',default='out'); a.add_argument('--every',default='0/1'); a=a.parse_args()
+FPS=24; SHOTS=[('A',0,53),('B',53,101),('C',101,158),('D',158,202),('E',202,272),('F',272,300),('G',300,343),('H',343,399),('I',399,552)]
 fr=[int(x) for x in a.list.split(',')] if a.list else list(range(int(a.frames.split('-')[0]),int(a.frames.split('-')[1])+1,a.step)); shot=lambda f:next(s for s in SHOTS if s[1]<=f<s[2]); fr=[f for f in fr if shot(f)[0]!='D']; i,n=map(int,a.every.split('/')); fr=fr[i::n]; os.makedirs(a.out,exist_ok=True)
 sc=None; S={}   # S: things alive in the current shot
 e=lambda t:t*t*(3-2*t); lerp=lambda p,q,t:Vector(p).lerp(Vector(q),t)
@@ -157,12 +157,12 @@ def step(k,f):
     if k=='F': aim(lerp((7.0,-31,6.2),(5.4,-28.5,5.6),t),lerp((2.6,-10,.2),(2.0,-10,.35),t),(3.4,-14.5,.0),0,.03,f); live(rain(f,S['rm'],900,(-16,20,-26,30,18),seed=4)); live(splashlets(f,M['water'],230,(-7,14,-24,6),S['level'],seed=8,sc_=.40)); live(rivulets(f,M['water'],S['root'],9))
     if k=='G': an=math.radians(-27+38*(e(t)*.6+t*.4)); d=21.5-1.5*t; aim((d*math.sin(an),-d*math.cos(an),4.9),(0.05,0,3.75),(0.3*math.sin(an),-1.85,3.6),0,.015,f); live(rain(f,S['rm'],520,(-14,14,-9,24,18),seed=6)); live(rivulets(f,M['water'],S['root'],17,rate=.8))
     if k=='H':
-        g=.98*e(min(1,max(0,(f-s0-2)/36.)))**.9; aim(lerp((-1.6,-27.2,3.2),(-.9,-26.0,4.2),t),lerp((SH[0]-.30,SH[1],1.35),(SH[0]-.25,SH[1],1.65),t),(SH[0],SH[1]-.1,1.3),0,.012,f); live(crumbs(g,M)); live(shoot(g,S['lm'],M['water'],.03*math.sin(f*.3))); live(rain(f,S['rm'],110,(-10,12,-12,24,16),v=40,L=.7,seed=11)); live(rivulets(f,M['water'],S['root'],6,rate=.5))
+        g=.98*e(min(1,max(0,(f-s0-2)/44.)))**.9; aim(lerp((-1.6,-27.2,3.2),(-.9,-26.0,4.2),t),lerp((SH[0]-.30,SH[1],1.35),(SH[0]-.25,SH[1],1.65),t),(SH[0],SH[1]-.1,1.3),0,.012,f); live(crumbs(g,M)); live(shoot(g,S['lm'],M['water'],.03*math.sin(f*.3))); live(rain(f,S['rm'],110,(-10,12,-12,24,16),v=40,L=.7,seed=11)); live(rivulets(f,M['water'],S['root'],6,rate=.5))
     if k=='I':
         q=1-(1-t)**1.8; aim(lerp((-4.2,-50,7.0),(-2.6,-45,6.6),q),(0.35,0,7.0),(0,-1.7,4),0,.02,f); live(crumbs(1.,M)); live(shoot(1.,S['lm'],M['water'],.04*math.sin(f*.09))); live(rivulets(f,M['water'],S['root'],4,rate=.30))
         # the last drip: swells under the cap, lets go, lands in the water in front
-        d0,d1=488,497; v,q_=W.ico(3); dx,dy=.55,-3.6
-        if 470<=f<d0: g=(f-470)/18; live(W.mesh('drip',v*np.array([.10,.10,.13])*(.3+.7*g)+[1.02,-1.12,6.95-.10*g],q_,[M['water']]))
+        d0,d1=500,509; v,q_=W.ico(3); dx,dy=.55,-3.6
+        if 478<=f<d0: g=(f-478)/22; live(W.mesh('drip',v*np.array([.10,.10,.13])*(.3+.7*g)+[1.02,-1.12,6.95-.10*g],q_,[M['water']]))
         elif d0<=f<d1: u=(f-d0)/(d1-d0); live(W.mesh('drip',v*np.array([.11,.11,.15])+[1.02+.1*u,-1.12-3.2*u,6.85-6.9*u*u],q_,[M['water']]))
         elif d1<=f<d1+12:
             vx=C.VX; C.VX=.03; v,q_=C.water(.0012+.0019*(f-d1)); C.VX=vx; g=f-d1; live(W.mesh('drip',v*[.42,.42,.42*(1 if g<8 else (12-g)/5)]+[1.12,-4.32,max(-.05,float(GH(np.array([1.12]),np.array([-4.32]))[0]))],q_,[M['water']]))
