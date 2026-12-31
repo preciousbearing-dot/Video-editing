@@ -1,4 +1,10 @@
 # Lagos chase, version 2: START HERE
+STATUS 31 Dec 2026, evening. Approved by Precious: the 45 s story, the keke ending, our own music at 148 BPM, physics and operator camera for the whole film. He tests Google Flow himself: do not wait for it.
+- Step 1 BUILT, stills sent, waiting for his yes: keke.py (kinds 'keke_N', add p = 'keke_2p' for no driver), damage.py (hero levels 0/1/2, cop1 0/1; per shot dmg=dict(hero=2,cop1=1) or a function of t), heli.py (new helicopter), roadside() in world2.py (suya grill, hawker, bulbs, generator, puddles), smokes= per shot. Stills: SHOTS=stills1.
+- He stops the work at only three points: the stills, the music sample, the moving preview with sound.
+- NEXT after his yes: step 2, all 13 shots through physics.py, with new bodies for keke and helicopter.
+Weak spots to fix in step 2: footbridge lattice goes blotchy at small size (thin bars, too few samples), people are simple shapes so keep them small or in shadow, police car damage is built but not yet seen in a night still, rotor is hard to see against the dark sky.
+Step 1 notes: opening frame = stills1 'calm' (camera on the shoulder at x 8.3, y 30.4; keke in the road by the kerb at x 6.2, y 21.7; billboard mirrored in the puddle). Render needs: pip install bpy==5.3.1 OpenEXR, then run ../lagos-chase/tex.py and tex2.py.
 Written 31 Dec 2026 at the end of the planning chat. Read this, then REFERENCES.md, then the "Code" and "Learned" parts of PLAN.md. Branch: lagos-chase-2-plan. Use the cinematic-realism-director skill.
 
 ## What Precious said (settled)
@@ -49,6 +55,13 @@ Music
 - TikTok: posts that promote your own product should use its Commercial Music Library or music you own. StudyFolio is his real product. For (b) make the billboards switchable and use only the fictional OJO boards.
 
 Advert link, later: leave shot 13 with a clean last second and a lit OJO billboard in view, so a zoom into it can be added without rendering the race again. First raindrop on the billboard then opens the OJO "First Rain" film. StudyFolio gets its own version after that.
+
+Helicopter (added by Precious 31 Dec 2026: "it shouldn't look like a toy hovering, it shouldn't feel pasted in")
+- Model: heli.py. Real police-helicopter proportions, cabin glow, blurred rotor disc, searchlight on a turning mount under the nose, strobe and position lights that light its own body.
+- Flight: heli physics in physics.py. About 2.5 tonnes: it must tilt before it can move, it overshoots, swings its tail, drifts in the wind, never stops dead. The light operator is a second person: the beam hunts, loses the car and catches up late.
+- Belonging to the scene: same fog as everything else, lit from below by street lamps and police lights, beam starts exactly at its lamp, rotor wash flattens spray and ripples the water, its reflection and beam show in wet road and lagoon, loose litter and umbrellas shake under it.
+- Sound: blade slap that changes with distance and angle.
+- Every shot it appears in: 5, 6, 7, 10, 11, 12, 13.
 
 ## Order of work
 1. Keke model and damage: two stills. 2. All shots through physics.py; run check.py. 3. Music sample for his ears. 4. Small moving preview on GitHub, WITH sound, send it. 5. His yes, then full render (--scale 60 --samples 44, "jobs" 20, estimate about 3 h; send only changed shots when repairing). 6. Finish on GitHub with finish.json (needs a "shots" setting like farm.json). 7. Update this file.

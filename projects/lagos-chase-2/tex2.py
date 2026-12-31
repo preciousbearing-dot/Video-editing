@@ -50,4 +50,12 @@ def small():
     for i in range(9):
         a=np.radians(150+30*i); c,s=np.cos(a),np.sin(a); d.line([(256+c*190,306+s*190),(256+c*160,306+s*160)],fill=(235,235,235),width=7); d.text((256+c*128,306+s*128),str(i),font=F(36),fill=(230,230,230) if i<7 else (255,60,30),anchor='mm')
     a=np.radians(338); d.line([(256,306),(256+np.cos(a)*175,306+np.sin(a)*175)],fill=(255,70,30),width=10); d.text((256,372),"151",font=F(92),fill=(255,255,255),anchor='mm'); d.text((256,436),"km/h",font=F(30),fill=(180,180,180),anchor='mm'); im.save(D+'/dial.png')
-if __name__=='__main__': road(); sign('sign1',['OWORONSHOKI','3RD MAINLAND BR.']); sign('sign2',['OSHODI','IKEJA']); sign('sign3',['LAGOS ISLAND','YABA']); ojo(); study(); puffs(); small(); print(sorted(os.listdir(D)))
+def keke():
+    W,H=1024,352; im=Image.new('RGB',(W,H),(9,9,10)); d=ImageDraw.Draw(im); R=random.Random(4)
+    for y,t in ((98,'NO CONDITION'),(252,'IS PERMANENT')):   # painted by hand: every letter sits a little differently
+        f=fit(d,t,W-90,150); L=d.textlength(t,font=f); x=(W-L)/2
+        for c in t:
+            w=d.textlength(c,font=f); g=Image.new('L',(260,260)); ImageDraw.Draw(g).text((130,130),c,font=f,fill=255,anchor='mm'); g=g.rotate(R.uniform(-2.5,2.5)); q=(int(x+w/2-130),int(y-130+R.uniform(-5,5))); im.paste((150,20,12),(q[0]+6,q[1]+6),g); im.paste((255,196,34),q,g); x+=w
+    a=np.asarray(im).astype(np.float32); n=T.noise(1024,6,9)[:H,:W,None]; Image.fromarray(np.clip(a*np.clip(.45+1.0*n,0,1),0,255).astype(np.uint8)).save(D+'/keke_back.png')
+    im=Image.new('RGB',(1024,160),(196,104,4)); d=ImageDraw.Draw(im); d.text((512,80),'E GO BETTER',font=fit(d,'E GO BETTER',940,120),fill=(16,14,12),anchor='mm'); im.save(D+'/keke_side.png')
+if __name__=='__main__': road(); sign('sign1',['OWORONSHOKI','3RD MAINLAND BR.']); sign('sign2',['OSHODI','IKEJA']); sign('sign3',['LAGOS ISLAND','YABA']); ojo(); study(); puffs(); small(); keke(); print(sorted(os.listdir(D)))

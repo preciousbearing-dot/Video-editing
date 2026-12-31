@@ -3,7 +3,7 @@ import bpy, sys, os, math, argparse, random, time
 import numpy as np
 sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
 from mathutils import Vector, Matrix, Euler, Quaternion
-import world2 as V, geo as G, importlib
+import world2 as V, keke, damage, heli, geo as G, importlib
 X=importlib.import_module(os.environ.get('SHOTS','shots'))
 from world2 import W
 a=argparse.ArgumentParser(); a.add_argument('--frames'); a.add_argument('--list'); a.add_argument('--scale',type=int,default=100); a.add_argument('--samples',type=int,default=48); a.add_argument('--out',default='out'); a.add_argument('--every',default='0/1'); a.add_argument('--hide',default=''); a=a.parse_args()
@@ -14,10 +14,12 @@ bpy.ops.wm.read_factory_settings(use_empty=True); sc=bpy.context.scene; V.materi
 C={}
 for n in ('oshodi','bridge','cars','fx','cock','heli'): C[n]=bpy.data.collections.new(n); sc.collection.children.link(C[n])
 need={q['world'] for q in X.S if any(q['f0']<=f<q['f0']+q['n'] for f in fr)}; T0=time.time()   # only build what this job needs
-CARS={k:W.Car('cop' if k.startswith('cop') else k,C['cars']) for k in ('hero','cop1','cop2','cop3','cop4','danfo_1','danfo_2','danfo_3','sedan_1','sedan_2','truck_1')}
+CARS={k:W.Car('cop' if k.startswith('cop') else k,C['cars']) for k in sorted({n for q in X.S if any(q['f0']<=f<q['f0']+q['n'] for f in fr) for n in q['cars']}|{'hero'})}
+for k_,lv in (('hero',(1,2)),('cop1',(1,))):
+    if k_ in CARS: damage.install(CARS[k_],lv,C['cars'])
 if 'oshodi' in need: V.oshodi(C['oshodi'],C['cars'])
 if 'bridge' in need: V.bridge(C['bridge'])
-HELI,ROTOR=V.helicopter(C['heli']); BEAM,BL=V.beam(C['fx']); COCK,STEER=V.cockpit(C['cock']) if any(q.get('cockpit') and any(q['f0']<=f<q['f0']+q['n'] for f in fr) for q in X.S) else (None,None)
+HP=heli.helicopter(C['heli']); HELI,ROTOR=HP['root'],HP['rotor']; BEAM,BL=V.beam(C['fx']); COCK,STEER=V.cockpit(C['cock']) if any(q.get('cockpit') and any(q['f0']<=f<q['f0']+q['n'] for f in fr) for q in X.S) else (None,None)
 SKID=[]
 if 'bridge' in need:
     dry=W.mat('dry',(.002,.002,.002),.9,bump=.3,scale=9)
@@ -112,10 +114,10 @@ def frame(f):
     MV.clear(); on=set()
     for n,car in CARS.items():
         car.hide(n not in sh['cars'] or (n=='hero' and t>sh.get('vanish',1e9)))
-        k_=pw['hero' if n=='hero' else 'cars']
+        n in sh['cars'] and damage.show(car,(sh['dmg'](t) if callable(sh.get('dmg')) else sh.get('dmg',{})).get(n,0)); k_=pw['hero' if n=='hero' else 'cars']
         if 'tl_' not in car.__dict__: car.tl_=1; car.lights+=[o for o in car.root.children_recursive if o.type=='LIGHT' and o.data.type=='AREA']
         for l in car.lights:
-            l['e0']=l.get('e0',l.data.energy); l.data.energy=l['e0']*k_
+            l['e0']=l.get('e0',l.data.energy); l.data.energy=l['e0']*k_*(0 if getattr(car,'dead',False) and l is car.lights[1] else 1)
         if n not in sh['cars']: continue
         for k in (0,1,2): placecar(car,sh['cars'][n],t+(k-1)*dt,k,n,sh)
         MV.extend(car.movers)
@@ -156,9 +158,10 @@ def frame(f):
         for k in (0,1,2):
             q0,q1,ha,e=BM(t+(k-1)*dt); q0=Vector(q0); q1=Vector(q1); d=q1-q0; R0=(-d).to_track_quat('Z','Y').to_euler(); L_=d.length*1.0; key(BEAM,k,q0,R0,(L_*math.tan(ha),L_*math.tan(ha),L_)); key(BL,k,q0,R0)
             if k==1: BL.data.spot_size=2*ha; BL.data.energy=e*1.5e6*(d.length/60)**2; BEAM.color=(1,1,1,min(1,e*4)*sh.get('shaft',.075)); BEAM.hide_render=BEAM.hide_render or e<=0
-            if sh.get('heli'):
-                u=t+(k-1)*dt; y=G.Byaw(hs) if br else 0.; key(HELI,k,q0+Vector((0,0,1.4)),(math.radians(-7)+.01*nzz(u,3),.03*nzz(u*.6,8),y)); key(ROTOR,k,None,(0,0,u*41))
-        MV.extend([BEAM,BL]+([HELI,ROTOR] if sh.get('heli') else []))
+            if sh.get('heli'):     # the lamp mount turns with the beam; the machine hangs from its own flight path
+                u=t+(k-1)*dt; hs_=sh.get('hsim'); at_=hs_(u)[3:6] if hs_ else (math.radians(-6)+.012*nzz(u*.7,3),.035*nzz(u*.45,8),(G.Byaw(hs) if br else 0.)+.03*nzz(u*.3,5)); E_=Euler(at_,'YXZ'); RM=E_.to_matrix(); rp_=q0-RM@Vector(heli.GIM); key(HELI,k,rp_,RM.to_euler('XYZ')); key(ROTOR,k,None,(math.radians(-3),0,u*41)); key(HP['tail'],k,None,(u*190,0,0)); g_=HP['gimbal']; g_.rotation_quaternion=(RM.inverted()@(-d).to_track_quat('Z','Y').to_matrix()).to_quaternion(); g_.keyframe_insert('rotation_quaternion',frame=k)
+                if k==1: fl=(f/X.FPS*1.1)%1; HP['up'].data.energy=900 if fl<.12 else 0; HP['down'].data.energy=1100 if .5<fl<.62 else 0; bpy.data.materials['hbeacon'].node_tree.nodes['Principled BSDF'].inputs['Emission Strength'].default_value=260 if fl<.12 or .5<fl<.62 else 1
+        MV.extend([BEAM,BL]+([HELI,ROTOR,HP['tail'],HP['gimbal']] if sh.get('heli') else []))
     BN.data.energy=sh.get('bounce',0)*(BM(t)[3] if BM else 0)
     if BN.data.energy: BN.location=G.B(hs+6.5,-3.2,2.6); BN.rotation_euler=(Vector(sh['cars']['hero']['p'](t))+Vector((0,0,.5))-BN.location).to_track_quat('-Z','Y').to_euler()
     SUN.data.energy=sh.get('moon',.10)
@@ -215,6 +218,13 @@ def frame(f):
             if iu>=len(PUFF): break
             o=PUFF[iu]; iu+=1; o.hide_render=False; size=.5+age*1.5; al=.012*X.ss(.15,.5,t)*math.sin(math.pi*min(1,age/.9)); o.color=(.7,.76,.85,al)
             for k in (0,1,2): g=age+(k-1)*dt; r_=rr+7*g; key(o,k,hp+Vector((math.cos(a0+g)*r_,math.sin(a0+g)*r_,.3+1.2*g*R0_(j))),(cR@Euler((0,0,a0)).to_matrix()).to_euler(),(size,)*3)
+            MV.append(o)
+    for (sp_,cnt,ri,sz0,al0,cl,wd) in sh.get('smokes',[]):     # grill or exhaust smoke: rises, spreads, drifts with the wind
+        for j in range(cnt):
+            if iu>=len(PUFF): break
+            R=RN(j*37+5+int(sp_[0]*10)); ph=(t*.22+j/cnt+R.random()*.03)%1; o=PUFF[iu]; iu+=1; o.hide_render=False; o.color=(*cl,al0*math.sin(math.pi*min(1,ph*1.04+.03))*(1-ph)**.6*R.uniform(.6,1.3))
+            for k in (0,1,2):
+                g=max(0,ph+(k-1)*dt*.22); sw=.35*g*math.sin(g*7+j*.8+t*.6); key(o,k,Vector(sp_)+Vector((wd[0]*g+sw+R.uniform(-.12,.12),wd[1]*g+R.uniform(-.3,.3)*(1+g),ri*g**.8)),(cR@Euler((0,0,j*1.7+g*2)).to_matrix()).to_euler(),(sz0*(.35+2.4*g),)*3)
             MV.append(o)
     for o in PUFF[iu:]: o.hide_render=True
     # droplets

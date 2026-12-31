@@ -36,8 +36,21 @@ def beammat():
     a=N.new('ShaderNodeMath'); a.operation='MULTIPLY'; L.new(f2.outputs[0],a.inputs[0]); L.new(d.outputs[0],a.inputs[1]); b=N.new('ShaderNodeMath'); b.operation='MULTIPLY'; L.new(a.outputs[0],b.inputs[0]); L.new(oi.outputs['Alpha'],b.inputs[1])
     e=N.new('ShaderNodeEmission'); e.inputs[0].default_value=(.78,.90,1,1); L.new(b.outputs[0],e.inputs[1]); t=N.new('ShaderNodeBsdfTransparent'); s=N.new('ShaderNodeAddShader'); L.new(e.outputs[0],s.inputs[0]); L.new(t.outputs[0],s.inputs[1]); L.new(s.outputs[0],o.inputs['Surface']); m.cycles.emission_sampling='NONE'; return m
 ZN=[];WALL=[]
+def wetdirt():
+    """trodden earth after rain: lumps, tyre ruts along the road, standing water in the low places"""
+    m,N,L,p=new('wetdirt'); g=N.new('ShaderNodeNewGeometry')
+    def noise(sc,det,mp=None):
+        n=N.new('ShaderNodeTexNoise'); n.inputs['Scale'].default_value=sc; n.inputs['Detail'].default_value=det; src=g.outputs['Position']
+        if mp: q=N.new('ShaderNodeMapping'); q.inputs['Scale'].default_value=mp; L.new(src,q.inputs[0]); src=q.outputs[0]
+        L.new(src,n.inputs['Vector']); return n.outputs['Fac']
+    def ma(a,k,c): q=N.new('ShaderNodeMath'); q.operation='MULTIPLY_ADD'; L.new(a,q.inputs[0]); q.inputs[1].default_value=k; L.new(c,q.inputs[2]); return q.outputs[0]
+    lo,ru,hi=noise(.62,3),noise(1.,3,(2.6,.16,1)),noise(9,9); h=ma(ru,.8,lo); w=N.new('ShaderNodeMapRange'); w.interpolation_type='SMOOTHSTEP'; L.new(h,w.inputs['Value']); w.inputs['From Min'].default_value=.76; w.inputs['From Max'].default_value=.83     # 0 water, 1 earth
+    r=N.new('ShaderNodeMapRange'); L.new(w.outputs[0],r.inputs['Value']); r.inputs['To Min'].default_value=.03; r.inputs['To Max'].default_value=.50; L.new(r.outputs[0],p.inputs['Roughness'])
+    c=N.new('ShaderNodeValToRGB'); e=c.color_ramp.elements; e[0].position=.3; e[0].color=(.030,.019,.011,1); e[1].position=.7; e[1].color=(.105,.070,.042,1); L.new(hi,c.inputs[0]); x=N.new('ShaderNodeMix'); x.data_type='RGBA'; L.new(w.outputs[0],x.inputs[0]); x.inputs[6].default_value=(.018,.012,.008,1); L.new(c.outputs[0],x.inputs[7]); L.new(x.outputs[2],p.inputs['Base Color'])
+    k=N.new('ShaderNodeMath'); k.operation='MULTIPLY'; L.new(w.outputs[0],k.inputs[0]); k.inputs[1].default_value=.9; b=N.new('ShaderNodeBump'); b.inputs['Distance'].default_value=.06; L.new(k.outputs[0],b.inputs['Strength']); L.new(ma(hi,.5,h),b.inputs['Height']); L.new(b.outputs[0],p.inputs['Normal']); return m
 def materials2():
     W.IMG['puff.png']=I2('puff2.png'); W.IMG['puff.png'].colorspace_settings.name='Non-Color'; W.materials(); w_=M['water'].node_tree.nodes; [setattr(n.inputs['Scale'],'default_value',1.3) for n in w_ if n.type=='TEX_NOISE']; [(setattr(n.inputs['Strength'],'default_value',.5),setattr(n.inputs['Distance'],'default_value',.13)) for n in w_ if n.type=='BUMP']; W.IMG['road.png']=I2('road2.png'); M['road2']=W.road_mat('road2'); q_=[n for n in M['road2'].node_tree.nodes if n.type=='MAP_RANGE']; q_[1].inputs['To Min'].default_value=.80; q_[1].inputs['To Max'].default_value=.60; q_[0].inputs['From Min'].default_value=.50; q_[0].inputs['From Max'].default_value=.74
+    M['mud0']=wetdirt()
     ZN[:]=[zinc('zn%d'%i,c,r) for i,(c,r) in enumerate((((.20,.075,.04),(.10,.03,.015)),((.17,.16,.15),(.16,.07,.035)),((.10,.06,.045),(.20,.08,.04)),((.26,.25,.24),(.17,.10,.06)),((.05,.09,.13),(.12,.06,.04))))]
     M.update(kw=mat('kw',(.78,.78,.74),.45,bump=.35,scale=3),kb=mat('kb',(.012,.012,.013),.4,bump=.3,scale=3),lampW=lampmat('lampW',(.90,1,.86),260),lampO=lampmat('lampO',(1,.56,.22),150),beam=beammat(),mud=mat('mud',(.055,.042,.028),.55,bump=.9,scale=1.2),
       grass=mat('grass',(.022,.042,.014),.8,bump=1,scale=5),plaster=mat('plaster',(.30,.24,.17),.8,bump=.6,scale=1.5),plaster2=mat('plaster2',(.16,.20,.20),.8,bump=.6,scale=1.5),wood=mat('wood',(.085,.05,.03),.8,bump=.7,scale=6),
@@ -145,7 +158,7 @@ def oshodi(col,cars_col):
         roadstrip(b,O,-420,700,c-7,c+7,28)
         kerb(b,O,-260,620,c+7,c+7.35,.22); kerb(b,O,-260,620,c-7.35,c-7,.22)
     b.box(-8.25,-420,0,-7.35,700,.2,M['conc']); b.box(-7.98,-420,.2,-7.62,700,.95,M['conc'])     # median and barrier
-    b.quad((7.3,-420,.1),(40,-420,.1),(40,700,.1),(7.3,700,.1),M['mud']); b.quad((-55,-420,.1),(-22.9,-420,.1),(-22.9,700,.1),(-55,700,.1),M['mud']); b.quad((-900,-900,-.05),(900,-900,-.05),(900,1500,-.05),(-900,1500,-.05),M['mud'])
+    b.quad((7.3,-420,.1),(40,-420,.1),(40,700,.1),(7.3,700,.1),M['mud0']); b.quad((-55,-420,.1),(-22.9,-420,.1),(-22.9,700,.1),(-55,700,.1),M['mud']); b.quad((-900,-900,-.05),(900,-900,-.05),(900,1500,-.05),(-900,1500,-.05),M['mud'])
     for _ in range(420): x=R.choice((R.uniform(8,13),R.uniform(-30,-23.5))); y=R.uniform(-250,600); w=R.uniform(.3,1.3); b.at(x,y,.1,R.random()*3); b.quad((-w,-w,.0),(w,-w,.0),(w*.7,w,.10),(-w*.7,w,.12),M['grass'] if R.random()<.6 else M['tarp'])
     b.X=None
     # footbridge: truss deck over both carriageways, lattice towers with cables, climbing ramps
@@ -195,9 +208,10 @@ def oshodi(col,cars_col):
             house(b,R,x,y,R.choice((0,math.pi/2))+R.uniform(-.12,.12),R.uniform(6,11),R.uniform(8,14),R.uniform(2.9,4.2)+(3.2 if R.random()<.14 else 0),lit=.42)
     for _ in range(230): x=R.choice((-1,1))*R.uniform(60,400); y=R.uniform(-250,800); light('POINT',(x,y,6.5),R.choice((900,1500,2600)),R.choice(((1,.58,.25),(1,.62,.3),(.8,.95,1))),size=.3,col_=col)
     # market life
-    for i in range(46): stall(b,R,R.uniform(9.6,13.0),-120+i*8.6+R.uniform(-2,2),math.pi/2+R.uniform(-.3,.3),bl)
+    nb=TB(); clear=lambda x,y: x>0 and x<14.2 and ROAD[0]<y<ROAD[1]     # keep the featured roadside free of random stalls and people
+    for i in range(46): x,y,a=R.uniform(9.6,13.0),-120+i*8.6+R.uniform(-2,2),math.pi/2+R.uniform(-.3,.3); stall(nb if clear(x,y) else b,R,x,y,a,[] if clear(x,y) else bl)
     for i in range(34): stall(b,R,R.uniform(-29,-25.5),-140+i*11+R.uniform(-3,3),-math.pi/2+R.uniform(-.3,.3),bl)
-    for i in range(190): x=R.choice((R.uniform(8.4,13.8),R.uniform(17,33),R.uniform(-30,-24))); person(b,R,x,R.uniform(-130,380),.1)
+    for i in range(190): x=R.choice((R.uniform(8.4,13.8),R.uniform(17,33),R.uniform(-30,-24))); y=R.uniform(-130,380); person(nb if clear(x,y) else b,R,x,y,.1)
     for (x,y,z) in bl[::2]: light('POINT',(x,y,z),55,(1,.74,.42),size=.08,col_=col)
     for x,ys in ((18.6,range(-120,60,3)),(23.5,range(66,215,3)),(28.5,range(66,215,3)),(-34.5,range(-110,260,3))):
         for y in ys:
@@ -216,7 +230,7 @@ def oshodi(col,cars_col):
             for k in range(13):
                 u=k/12; p=(15.4-39.6*u,y+(y1-y)*u+c*.35,h0+(h1-h0)*u-sg*4*u*(1-u)); pr and b.cyl(pr,p,.02,.02,M['dark'],3); pr=p
                 if c==0 and k%2==0 and (y//38)%2: b.box(p[0]-.07,p[1]-.07,p[2]-.2,p[0]+.07,p[1]+.07,p[2]-.04,M['bulb'])
-    b.obj('oshodi',col); po,he=lamp('O',2,11.)
+    b.obj('oshodi',col); roadside(col); po,he=lamp('O',2,11.)
     for i,y in enumerate(range(-300,620,30)):
         inst(po,(-7.8,y,.9),0,col); g=inst(he,(-7.8,y,.9),0,col); g.color=(1,1,1,1); L=[light('SPOT',(-7.8+s*2.45,y,12.1),9500,(1,.60,.27),size=.14,spot=2.45,blend=.7,col_=col) for s in (-1,1)]; LAMPS.append(dict(set='oshodi',s=y,L=L,g=g,e=9500))
     horizon(col,0,200,900,2600,1300,R)
@@ -285,6 +299,65 @@ def bridge(col):
     for i in range(103): s=-690+i*35; put(G.B,s,7.75,G.Byaw(s),'a'); put(P2,s,-7.75,G.Byaw(s)+math.pi,'b')
     for u in range(-230,250,33): put(RP,u,5.05,math.radians(52)+u/190.,'r',11000)
     horizon(col,G.BX-300,900,1700,3300,2300,R,0,towers=30)
+ROAD=(8.,36.); SUYA=(10.55,18.2)
+def cap(b,p,q,r0,r1,m,n=12):
+    """limb with round ends"""
+    p,q=Vector(p),Vector(q); d=(q-p).normalized(); b.cyl(p,q,r0,r1,m,n)
+    for c,r,e in ((p,r0,-d),(q,r1,d)):
+        for k in range(4): a0,a1=k*math.pi/8,(k+1)*math.pi/8; b.cyl(c+e*r*math.sin(a0),c+e*r*math.sin(a1),r*math.cos(a0),max(.0005,r*math.cos(a1)),m,n)
+def body(col,x,y,z,yaw,cloth,robe=False,arm=(0,0),capm=None,basin=False,name='man'):
+    """A person good enough for five metres, at night, from behind or in shadow. No face."""
+    from keke import weld
+    b=TB(); S=M['skin']; t=M['cl2']
+    if robe:
+        L=[(.16,.24,.17),(.60,.215,.15),(.95,.205,.145),(1.25,.215,.135),(1.42,.17,.10),(1.49,.07,.065)]; n=22
+        for (z0,w0,d0),(z1,w1,d1) in zip(L,L[1:]):
+            for i in range(n): f=lambda q,w,d,zz:(w*(1+.05*math.sin(q*7)*(zz<1))*math.cos(q),d*(1+.07*math.sin(q*7+1)*(zz<1))*math.sin(q),zz); a,c=i*2*math.pi/n,(i+1)*2*math.pi/n; b.quad(f(a,w0,d0,z0),f(c,w0,d0,z0),f(c,w1,d1,z1),f(a,w1,d1,z1),cloth)
+        for s in (-1,1): cap(b,(s*.09,.0,.18),(s*.09,.02,.05),.045,.04,S); b.box(s*.05,-.06,0,s*.14,.16,.045,M['bark'])
+    else:
+        for s in (-1,1): cap(b,(s*.10,0,.86),(s*.105,.03,.47),.085,.062,t); cap(b,(s*.105,.03,.47),(s*.11,-.02,.10),.058,.042,t); b.box(s*.06,-.07,0,s*.155,.17,.07,M['kw'])
+        cap(b,(0,0,.90),(0,.0,1.12),.150,.145,cloth,16); cap(b,(-.07,0,1.28),(.07,0,1.28),.135,.135,cloth,14); b.cyl((0,0,1.05),(0,0,1.33),.150,.150,cloth,16)
+    for s,h in ((-1,arm[0]),(1,arm[1])):     # h: 0 hanging, 1 reaching forward, 2 up to the head
+        sh_=(s*.20,0,1.36); el,ha={0:((s*.255,-.03,1.08),(s*.26,.05,.84)),1:((s*.25,.10,1.12),(s*.17,.36,1.10)),2:((s*.36,.05,1.55),(s*.25,.05,1.84))}[h]; cap(b,sh_,el,.055,.046,cloth); cap(b,el,ha,.040,.030,S); cap(b,ha,tuple(Vector(ha)+(Vector(ha)-Vector(el)).normalized()*.08),.036,.026,S)
+    b.cyl((0,0,1.45),(0,.01,1.56),.052,.050,S,12)
+    H=[(1.52,.03),(1.545,.062),(1.59,.083),(1.65,.095),(1.70,.096),(1.75,.085),(1.785,.058),(1.80,.0)]
+    for (z0,r0),(z1,r1) in zip(H,H[1:]): b.cyl((0,.02,z0),(0,.02,z1),r0,r1,S if z0<1.69 or not capm else capm,16)
+    if capm: b.cyl((0,.02,1.70),(0,.02,1.80),.102,.092,capm,16); b.cyl((0,.02,1.80),(0,.02,1.805),.092,0,capm,16)
+    if basin:   # sachet water in a wide basin on the head
+        R=random.Random(9); b.cyl((0,.02,1.81),(0,.02,1.97),.20,.31,M['blueP'],22); b.cyl((0,.02,1.95),(0,.02,1.955),.30,.0,M['blueP'],22)
+        for _ in range(34): a,r_=R.random()*6.28,R.random()**.5*.25; h=1.96+.10*(1-r_/.28)+R.uniform(0,.03); w=R.uniform(.05,.07); b.box(r_*math.cos(a)-w,.02+r_*math.sin(a)-w*.7,h-.02,r_*math.cos(a)+w,.02+r_*math.sin(a)+w*.7,h+.02,M['pure'])
+    o=weld(b.obj(name,col)); o.location=(x,y,z); o.rotation_euler=(0,0,yaw); return o
+def roadside(col):
+    """Shot 1-2: suya grill, hawker, bulbs on a wire, small generator, bench. x 8 to 14, y 8 to 36."""
+    from keke import tube
+    M.update(coal=mat('coal',(.03,.02,.02),.9,emit=(1,.20,.02),es=16,bump=1,scale=30),meat=mat('meat',(.11,.030,.012),.38,coat=.5,bump=.8,scale=40),paper=mat('paper',(.50,.48,.42),.8,bump=.2,scale=5),pure=mat('pure',(.55,.68,.75),.12,coat=1),robe=mat('robe',(.42,.40,.35),.8,bump=.5,scale=9),onion=mat('onion',(.34,.03,.10),.35),tom=mat('tom',(.55,.03,.01),.25,coat=.6),wbulb=mat('wbulb',(1,1,1),.5,emit=(1,.70,.36),es=130))
+    b=TB(); sx,sy=SUYA; b.at(sx,sy,.1,.25)
+    for i in range(14):    # half drum
+        a,c=math.pi+math.pi*i/14,math.pi+math.pi*(i+1)/14; f=lambda q,y,r=.30:(r*math.cos(q)*1.15,y,.92+r*math.sin(q)*.9); b.quad(f(a,-.62),f(a,.62),f(c,.62),f(c,-.62),M['bark']); b.quad(f(c,-.62,.285),f(c,.62,.285),f(a,.62,.285),f(a,-.62,.285),M['dark'])
+        for y in (-.62,.62): b.quad((0,y,.92),(0,y,.92),f(a,y),f(c,y),M['bark'])
+    b.quad((-.31,-.6,.86),(.31,-.6,.86),(.31,.6,.86),(-.31,.6,.86),M['coal'])
+    for x in (-.28,.28):
+        for y in (-.5,.5): b.cyl((x*1.1,y*1.05,0),(x*.8,y,.80),.017,.017,M['steel'],6)
+    R=random.Random(12)
+    for i in range(26):    # sticks leaning round the fire
+        y=-.56+i*.045; s=1 if i%2 else -1; p=Vector((s*.34,y,.95)); q=Vector((s*.05,y+R.uniform(-.01,.01),1.10)); b.cyl(p,q+(q-p)*.25,.004,.004,M['wood'],4); [cap(b,p+(q-p)*u,p+(q-p)*(u+.12),.026,.024,M['meat'],7) for u in (.18,.38,.58,.78)]
+    b.at(sx-.15,sy+1.45,.1,.25); b.box(-.45,-.55,.72,.45,.55,.76,M['wood']); [b.cyl((x,y,0),(x,y,.72),.025,.025,M['wood'],5) for x in (-.4,.4) for y in (-.5,.5)]; b.quad((-.38,-.45,.765),(.30,-.48,.765),(.34,.40,.765),(-.36,.44,.765),M['paper'])
+    for i in range(18): cap(b,(R.uniform(-.3,.25),R.uniform(-.4,.4),.81),(R.uniform(-.3,.25)*.98,R.uniform(-.4,.4),.812),.001,.001,M['paper'],4) if 0 else b.cyl((lambda u,v:((u,v,.77)))(*(q:=(R.uniform(-.32,.28),R.uniform(-.42,.42)))),(q[0],q[1],.77+R.uniform(.045,.07)),R.uniform(.032,.045),.018,M[R.choice(['onion','tom','tom'])],9)
+    b.at(12.6,24.4,.1,.5); b.box(-.32,-.22,.10,.32,.22,.46,M['redw']); b.box(-.25,-.24,.16,.05,-.22,.38,M['dark']); tube(b,[(-.36,-.24,.05),(-.36,-.24,.52),(.36,-.24,.52),(.36,-.24,.05)],.016,M['black']); tube(b,[(-.36,.24,.05),(-.36,.24,.52),(.36,.24,.52),(.36,.24,.05)],.016,M['black']); b.cyl((.32,.1,.3),(.46,.1,.3),.05,.05,M['steel'],10)
+    b.at(12.2,14.6,.1,.3); b.box(-.75,-.16,.42,.75,.16,.47,M['wood']); [b.box(x-.04,-.14,0,x+.04,.14,.42,M['wood']) for x in (-.6,.6)]
+    b.X=None; P=[(9.0,13.5,3.1),(12.9,17.6,2.9),(12.9,24.6,3.0),(9.4,33.5,3.2)]; [b.cyl((x,y,.1),(x,y,z),.035,.03,M['wood'],7) for x,y,z in P]; bulbs=[]
+    for p,q in zip(P,P[1:]):
+        n=9; pr=None
+        for k in range(n*3+1):
+            u=k/(n*3); w=Vector(p).lerp(Vector(q),u)-Vector((0,0,.55*4*u*(1-u)*.75)); pr is not None and b.cyl(pr,w,.006,.006,M['dark'],4); pr=w
+            if k%3==1: b.cyl(w,w-Vector((0,0,.05)),.012,.016,M['dark'],6); [b.cyl(w-Vector((0,0,z0)),w-Vector((0,0,z1)),r0,r1,M['wbulb'],10) for z0,z1,r0,r1 in ((.05,.08,.014,.030),(.08,.115,.030,.030),(.115,.14,.030,.0))]; bulbs.append(w-Vector((0,0,.12)))
+    for x,y,s in ((9.2,20.2,.2),(8.6,25.2,.5),(10.2,27.6,.3)): b.at(x,y,.105,s*9); b.quad((-.12,-.05,0),(.1,-.06,0),(.12,.06,.012),(-.1,.05,.004),M[R.choice(['pure','paper'])])   # litter
+    for _ in range(420): x=R.uniform(7.5,14); y=R.uniform(6,36); w=R.uniform(.012,.05); b.at(x,y,.1,R.random()*3); b.cyl((0,0,-.01),(0,0,w*.7),w,w*.5,M['conc2' if R.random()<.5 else 'mud'],6)     # stones
+    for _ in range(46): x=R.uniform(7.7,13.5); y=R.uniform(8,34); w=R.uniform(.04,.10); b.at(x,y,.104,R.random()*6); b.quad((-w,-w*.6,0),(w,-w*.5,.004),(w*.9,w*.6,.018),(-w,w*.5,.002),M[R.choice(['pure','pure','paper','cl3','dark'])])
+    b.X=None; from keke import weld; weld(b.obj('roadside',col))
+    for w in bulbs[::3]: light('POINT',w-Vector((0,0,.05)),34,(1,.70,.38),size=.04,col_=col)
+    light('POINT',(sx,sy,1.25),26,(1,.30,.07),size=.22,col_=col)
+    body(col,sx+.62,sy-.05,.1,math.pi*.5+.25,M['robe'],True,(1,1),M['kw'],name='mallam'); body(col,8.35,15.6,.1,math.pi*.93,M['cl3'],False,(0,2),None,True,name='hawker'); body(col,sx-.75,sy-.75,.1,-math.pi*.42,M['um4'],False,(1,0),None,name='buyer'); body(col,sx+.1,sy-1.15,.1,-math.pi*.05,M['cl1'],False,(0,1),M['dark'],name='buyer2')
 def helicopter(col):
     root=bpy.data.objects.new('heli',None); col.objects.link(root); b=MB(); n=18; pr=[(-2.6,.32),(-2.0,.85),(-1.0,1.12),(.3,1.18),(1.4,1.02),(2.2,.62),(2.6,.05)]; dk=mat('heliP',(.008,.012,.022),.25,coat=1)
     for (y0,r0),(y1,r1) in zip(pr,pr[1:]):
