@@ -1,3 +1,31 @@
 # Credits
 - Marcellus typeface (film/Marcellus-Regular.ttf): Astigmatic, SIL Open Font License 1.1, from google/fonts
 - Bottle, ground, water, light: made in code for this project. Voice: Gemini text to speech.
+
+## Sounds (all Creative Commons 0, from Freesound)
+- Ukulele Whoosh 2 .wav by saturdaysoundguy: https://freesound.org/people/saturdaysoundguy/sounds/391445/
+- country day rural drippy after rain +birds and distant thunder far Canada.flac by kyles: https://freesound.org/people/kyles/sounds/453852/
+- Cinematic_Boom_Rhapsodize.wav by rhapsodize: https://freesound.org/people/rhapsodize/sounds/255111/
+- djembe_doublehit.wav by Infinita08: https://freesound.org/people/Infinita08/sounds/460944/
+- djembe_doublehit8.wav by Infinita08: https://freesound.org/people/Infinita08/sounds/460945/
+- djembe_doublehit6.wav by Infinita08: https://freesound.org/people/Infinita08/sounds/460947/
+- Water_drop_6.wav by deleted_user_2104797: https://freesound.org/people/deleted_user_2104797/sounds/166320/
+- Water_drop_9.wav by deleted_user_2104797: https://freesound.org/people/deleted_user_2104797/sounds/166325/
+- water drop 3.aif by beskhu: https://freesound.org/people/beskhu/sounds/273868/
+- water drop 1.aif by beskhu: https://freesound.org/people/beskhu/sounds/273870/
+- Water drop / Splash by bxyorna: https://freesound.org/people/bxyorna/sounds/410335/
+- desertwind1FINAL.wav by slugzilla: https://freesound.org/people/slugzilla/sounds/112296/
+- Rain heavy 2 (rural) by jmbphilmes: https://freesound.org/people/jmbphilmes/sounds/200272/
+- Heavy rain.wav by BonnyOrbit: https://freesound.org/people/BonnyOrbit/sounds/380153/
+- distant storm 4.WAV by Soojay: https://freesound.org/people/Soojay/sounds/319565/
+- Distant Thunder Clap_Gentle.wav by mikala_oidua: https://freesound.org/people/mikala_oidua/sounds/347562/
+- Distant Thunder 3 by Fission9: https://freesound.org/people/Fission9/sounds/581124/
+- Shekere Hit by Sassaby: https://freesound.org/people/Sassaby/sounds/506383/
+- shekehit.wav by memexikon: https://freesound.org/people/memexikon/sounds/640/
+- Gravel Stone Dirt Debris Falling Small 1 4 by Sheyvan: https://freesound.org/people/Sheyvan/sounds/569737/
+- Gravel Stone Dirt Debris Falling Small 1 12 by Sheyvan: https://freesound.org/people/Sheyvan/sounds/569745/
+- water splash 2 by swordofkings128: https://freesound.org/people/swordofkings128/sounds/398039/
+- Thunder 1 by Yoyodaman234: https://freesound.org/people/Yoyodaman234/sounds/253953/
+- Thunder, Close by Fission9: https://freesound.org/people/Fission9/sounds/505113/
+- Closeup Thunder Strike 01 by loganzsound: https://freesound.org/people/loganzsound/sounds/840628/
+- Talking drum, bass drum, kora-like plucks, drone, sub hit: made in code (film/sound.py)

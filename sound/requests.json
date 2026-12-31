@@ -388,5 +388,65 @@
   0.2,
   8,
   4
+ ],
+ "q_braam": [
+  "braam",
+  1,
+  12,
+  5
+ ],
+ "q_riser": [
+  "cinematic riser",
+  2,
+  12,
+  6
+ ],
+ "q_taiko": [
+  "taiko",
+  0.4,
+  12,
+  6
+ ],
+ "q_whoosh": [
+  "cinematic whoosh",
+  0.5,
+  6,
+  6
+ ],
+ "q_choir": [
+  "choir pad",
+  4,
+  60,
+  5
+ ],
+ "q_subdrop": [
+  "sub drop",
+  0.8,
+  8,
+  4
+ ],
+ "q_reverse": [
+  "reverse cymbal",
+  1,
+  10,
+  5
+ ],
+ "q_crash": [
+  "orchestral cymbal",
+  1,
+  12,
+  4
+ ],
+ "q_glass": [
+  "wine glass resonance",
+  1,
+  20,
+  4
+ ],
+ "q_trailer": [
+  "trailer hit",
+  1,
+  12,
+  6
  ]
 }
