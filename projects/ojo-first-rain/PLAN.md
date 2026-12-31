@@ -43,3 +43,16 @@ Step 1 done, waiting for Precious to approve the bottle and splash and to pick a
 - Fix: film/name_join.py matches C to the line (vowel tone, pitch, loudness, short pause, shared room) without changing the vowels. Never shift throat size or push the tone match past 5 dB, it bends the name.
 - Waiting for his pick, files in voice/: OJO-line-1-film-voice (C + round 1 line), OJO-line-2-smooth (C + line in the same smooth tone), OJO-line-3-one-breath (round4 c-line2, a single untouched take).
 - Next job: small rough version of the whole 18 seconds with the chosen voice; cut away from the splash earlier.
+
+## VOICE LOCKED, 31 Dec 2026
+Precious chose OJO-line-1. The finished voiceover is voice/OJO-voiceover-final.mp3 (rebuild: film/name_join.py <out folder>). Use it as it is; do not regenerate.
+The film is now 21.5 s, not 18: at 18 s the words had to be rushed. This clock replaces the table at the top:
+| Time | Picture | Voice starts |
+|---|---|---|
+| 0-4.2 | Dry cracked earth, dusty bottle, heat shimmer | 0.40 "For months, the earth holds its breath." |
+| 4.2-6.6 | One raindrop, bottle upside down inside it, silence | none |
+| 6.6-8.4 | The approved splash (film/splash.py), hit near 7.0, cut before it floats; streak on the glass | none |
+| 8.4-11.3 | Storm, lightning through the amber | 8.45 "Then the sky gives in." |
+| 11.3-16.5 | Soaked bottle, camera circles; one picture for each phrase, green shoot on the last | 11.42 "Red earth." 12.76 "Warm amber." 14.62 "Green leaves." |
+| 16.5-21.5 | Bottle, name, line, last drip | 16.99 "Òjò" 17.85 "Remember the scent of the first rain." |
+NEXT JOB: small rough version of the whole film with this voiceover (every third frame, small), then sound, then the full render with film-farm.

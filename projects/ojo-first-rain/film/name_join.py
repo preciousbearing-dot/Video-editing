@@ -42,3 +42,11 @@ L=rd('round3-algenib-one-lead'); own=cut(L,4.88,5.42); line2=fade(cut(L,6.13,8.6
 finish([lead,sil(.65),n2,sil(.42),line2b,sil(.4)],'OJO-line-2-smooth')
 # third: one untouched breath, C's own recipe with the line added
 B=rd('round4-algenib-c-line2'); own=fade(cut(B,3.08,6.45),.02,.05); finish([lead,sil(.65),own*loud(line)/loud(own),sil(.4)],'OJO-line-3-one-breath')
+
+# FINAL: Precious chose line 1. Whole voiceover through one chain; every line placed on the film clock (seconds)
+f1=lambda a,b:fade(cut(r1,a,b),.015,.05)
+CUES=[(.40,f1(.0,3.72)),(8.45,f1(4.84,7.68)),(11.42,f1(8.98,10.20)),(12.76,f1(10.57,12.32)),(14.62,f1(12.90,14.62)),(16.99,n),(17.85,line)]
+T=np.zeros(int(21.5*SR)); end=0
+for t,x in CUES:
+    i=int(t*SR); assert t>=end-.02,(t,end); T[i:i+len(x)]+=x; end=t+len(x)/SR; print('%.2f - %.2f'%(t,end))
+finish([T],'OJO-voiceover-final')
