@@ -37,3 +37,9 @@ Step 1 done, waiting for Precious to approve the bottle and splash and to pick a
 - A tall clear crown needs hard or damp ground. On loose dust a drop digs a crater, so the landing spot is hard clay.
 - Brand name: voices said "Ojo" the English way. Fix: Algenib speaking Yoruba (round 2, yo- takes), name cut out and placed into the round 1 closing line with film/name_splice.py. Options A, B (yo-thrice), C (yo-rain), D (yo-sentence); waiting for his pick. If none is right, ask for a 2-second phone recording of him saying it, as a pronunciation guide only.
 - Gemini free limit: 3 requests a minute and 10 a day on the best voice model.
+
+## Update, 31 Dec 2026, third session
+- Precious approved the new splash, and name option C (its pronunciation is "very perfect"). Problem: name and line sounded like two people.
+- Fix: film/name_join.py matches C to the line (vowel tone, pitch, loudness, short pause, shared room) without changing the vowels. Never shift throat size or push the tone match past 5 dB, it bends the name.
+- Waiting for his pick, files in voice/: OJO-line-1-film-voice (C + round 1 line), OJO-line-2-smooth (C + line in the same smooth tone), OJO-line-3-one-breath (round4 c-line2, a single untouched take).
+- Next job: small rough version of the whole 18 seconds with the chosen voice; cut away from the splash earlier.

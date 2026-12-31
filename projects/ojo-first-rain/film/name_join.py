@@ -40,5 +40,5 @@ finish([lead,sil(.65),n,sil(.42),line,sil(.4)],'OJO-line-1-film-voice')
 # second: C with a line spoken in the same smooth tone, matched to how that take itself says the name
 L=rd('round3-algenib-one-lead'); own=cut(L,4.88,5.42); line2=fade(cut(L,6.13,8.6),.01,.05); n2=match(C,np.concatenate([own,cut(L,0,.5)]),'to smooth take'); n2=pitch(n2,1.03); n2=fade(n2*loud(own)/loud(n2),.012,.09); line2b=line2*loud(line)/loud(line2); n2*=loud(line)/loud(line2)
 finish([lead,sil(.65),n2,sil(.42),line2b,sil(.4)],'OJO-line-2-smooth')
-# third: untouched single breath, for reference
-own=fade(cut(L,4.86,8.6),.02,.05); finish([lead,sil(.65),own*loud(line)/loud(line2),sil(.4)],'OJO-line-3-one-breath')
+# third: one untouched breath, C's own recipe with the line added
+B=rd('round4-algenib-c-line2'); own=fade(cut(B,3.08,6.45),.02,.05); finish([lead,sil(.65),own*loud(line)/loud(own),sil(.4)],'OJO-line-3-one-breath')
