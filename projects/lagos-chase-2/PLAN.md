@@ -1,6 +1,9 @@
 # Lagos chase 2: shot plan
-STATUS 31 Dec 2026: plan approved by Precious (full blackout and GitHub render included). All sets built, one frame of all 12 shots seen, test stills of 1, 7, 10, 12 sent. Waiting for his word on the look. Read REFERENCES.md for the look.
-Motion check done on GitHub (580 small frames, 7 min). Fixed: police car through the camera, cars through a danfo, dark shots 6, 8, 11. Run check.py before any full render. Sound done (sound.py). Full render started: farm.json, frames land on branch render/lagos2-final. Then: post.py --w 1080 on every frame, join with sound.py output at 24 fps, check, send, delete the render branches.
+STATUS 31 Dec 2026: film finished and sent to Precious, waiting for his reaction (sound has only been measured, not heard). Read REFERENCES.md for the look.
+Film: film.mp4 on branch render/lagos2-final. Raw frames: artifacts of GitHub run 52959171870, kept 3 days.
+Change only colour or sound: edit post.py or sound.py, then touch finish.json and push (about 10 min). Change picture: run check.py, edit farm.json, push, then put the new run id in finish.json.
+Caption must credit the car model: "Car Concept" by Khronos Group / Unity Fan, CC BY 4.0.
+Full render: 20 runners, 19 to 35 min each, 580 frames at --scale 60 --samples 24. One runner crashed at random; the farm now retries. Raw frames were 2.8 GB, too big to push, so finishing also runs on GitHub.
 
 ## Code
 geo.py road shapes (no Blender) | tex2.py extra textures (run ../lagos-chase/tex.py first, then this) | world2.py sets | shots.py the 12 shots | render.py | post.py | sheet.sh quick contact sheet.
