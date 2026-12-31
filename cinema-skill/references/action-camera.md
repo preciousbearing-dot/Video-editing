@@ -23,3 +23,6 @@ At the hit: both bodies move apart in opposite directions, shake for 0.1 seconds
 
 ## Drift
 Path is an arc; the nose points 25 to 35 degrees inside it; front wheels steer outward; smoke from the rear tyres stays behind and is lit by the pursuer.
+
+## Luxury product camera (from the OJO ad)
+Open on a top view and dive to eye level. Every move starts fast and lands slowly (1-(1-t)^3). One idea a shot: dive, slide, zoom in, push on the hit, top view, orbit, crane up, pull back for the name. Motion blur 0.45. Cut on musical beats.

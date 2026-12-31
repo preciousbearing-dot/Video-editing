@@ -56,3 +56,11 @@ The film is now 21.5 s, not 18: at 18 s the words had to be rushed. This clock r
 | 11.3-16.5 | Soaked bottle, camera circles; one picture for each phrase, green shoot on the last | 11.42 "Red earth." 12.76 "Warm amber." 14.62 "Green leaves." |
 | 16.5-21.5 | Bottle, name, line, last drip | 16.99 "Òjò" 17.85 "Remember the scent of the first rain." |
 NEXT JOB: small rough version of the whole film with this voiceover (every third frame, small), then sound, then the full render with film-farm.
+
+## FILM FINISHED, 31 Dec 2026 (waiting for Precious to approve)
+23 s, 1080x1920, 24 fps. Precious found the first mix dull and asked for a more cinematic, luxury feel: orchestral score and designed camera moves were added.
+- Shots and camera: film/film.py (SHOTS and CAM), splash with film camera: film/splash.py --film. Everything for the render farm: film/all.py.
+- Score and sound: film/sound.py plays a recorded CC0 orchestra (film/orchestra.py, needs the VSCO-2-CE library), D minor to D major, one beat = 0.585 s from 8.42 s, cuts on beats. Finished track: soundtrack-final.mp3
+- Finish and titles: film/assemble.py <frames> <frames> <out.mp4> <mix.wav>. Raw frames: branch render/ojo-final. Delete render/ojo-splash, render/ojo-preview and render/ojo-final once approved.
+- To change one shot: render only its frames with film.py --frames a-b, copy them over the old ones, run assemble.py again.
+- Lessons: fast start with a long soft landing feels expensive; motion blur on every move; music from real instrument recordings, not synthetic tones; voice needs its own space (key_ in sound.py).
