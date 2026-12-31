@@ -32,8 +32,17 @@ i=int(np.argmin(d)); tp=i/SR; put(L('d_whoosh/877977')[:int(1.6*SR)],tp-.62,-5,p
 for n,db,off,f in (('cop1',-9,3.,'c_siren/70936'),('cop2',-12,9.,'c_siren/70939')):
     d2,do2,p2=geo(n); si=L(f,off,off+12); ps=np.cumsum(do2); x=np.interp(ps%(len(si)-2),np.arange(len(si)),si); nr=np.clip(25/d2,0,1); put((F(x,300,1300)*(1-nr)*1.2+F(x,300,6500)*nr)*np.clip(12/d2,.05,1)*np.clip(t/2,0,1),0,db,p2); put(F(np.tile(L('d_wetroad/399822',12,34),1)[:N],250,8000)*np.clip(8/d2,0,1.2),0,-9,p2)
     e2=np.interp((np.cumsum(.86*do2)+SR*2)%(len(raw)-2),np.arange(len(raw)),raw); put(F(e2,60,3500)*np.clip(7/d2,0,1),0,-7,p2)
+d3,_,_=geo('cop1'); t3=int(np.argmin(d3[:int((X.OFF+.2)*SR)]))/SR
+# --- the blast: pressure thump, air torn open, then the gust hits the microphone and everything loose rattles
+def blast(at,g,pan):
+    n=int(.5*SR); u=np.arange(n)/SR; th=np.sin(2*np.pi*np.cumsum(34+62*np.exp(-u*16))/SR)*np.exp(-u*7.5); wh=F(Rn.randn(n),60,520)*np.exp(-u*11)*np.minimum(1,u/.012); put(np.tanh(th*2.6)+.55*wh,at-.03,-2+g,pan*.4,.004,.1)
+    n=int(1.0*SR); u=np.arange(n)/SR; x=Rn.randn(n); e=np.exp(-((u-.42)/np.where(u<.42,.17,.24))**2); hi=F(x,1300,8500)*np.exp(-np.maximum(0,u-.36)*8); md=F(x,350,1900); put((hi*.55+md*1.05)*e,at-.42,-2+g,np.linspace(-.5,.8,20)*1.)
+    n=int(2.3*SR); u=np.arange(n)/SR; e=np.minimum(1,u/.10)*np.exp(-np.maximum(0,u-.18)*1.25); am=.62+.38*np.sin(2*np.pi*np.cumsum(8.5+3*np.sin(2*np.pi*.9*u))/SR); gst=F(Rn.randn(n),110,1500)*e*am; gst2=F(Rn.randn(n),110,1500)*e*am[::-1]; put(gst,at+.06,5+g,-.55,.02,.4); put(gst2,at+.09,5+g,.55,.02,.4)
+    bf=F(Rn.randn(n),18,95); bf=np.tanh(bf/bf.std()*1.5)*e**1.4*(am>.45); put(bf,at+.10,-2+g,0,.03,.4)                 # wind thumping on a bare microphone
+    for i in range(26): m=int(R_(.03,.09)*SR); v=np.arange(m)/SR; f=R_(900,4200); put((np.sin(2*np.pi*f*v)+.6*np.sin(2*np.pi*f*1.51*v))*np.exp(-v*R_(50,110)),at+.12+abs(Rn.randn())*.42,-25+g+R_(-5,3),R_(-.8,.4),.001,.01)     # skewers, bulbs, loose zinc
+R_=Rn.uniform; blast(tp,0,.3); blast(t3,-3.5,.3)
 # --- water off the kerb, then the air arriving
-put(F(L('d_splash/469608'),200,9000),tp-.42,-7,.35); d3,_,_=geo('cop1'); t3=int(np.argmin(d3[:int((X.OFF+.2)*SR)]))/SR; put(F(L('d_splash/316744'),200,9000),t3-.35,-9,.35); put(L('d_whoosh/877977')[:int(1.6*SR)],t3-.62,-5,.3); put(sb*.8,t3-.05,-8)
+put(F(L('d_splash/469608'),200,9000),tp-.42,-7,.35); put(F(L('d_splash/316744'),200,9000),t3-.35,-9,.35); put(L('d_whoosh/877977')[:int(1.6*SR)],t3-.62,-5,.3); put(sb*.8,t3-.05,-8)
 air=np.interp(t,k,[X.fly(u)*min(1,X.P(u)[2]/5) for u in k]); put(F(Rn.randn(N),120,900)*air*(.7+.3*np.sin(2*np.pi*.8*t)),0,-24); put(F(L('d_wind/565140',20,20+T+.5)[:N],90,1200)*air,0,-10)     # drone: rushing air, no propeller toy noise
 
 w=np.interp(t,k,[math.hypot(*(lambda v:(v[0]+.7,v[1]-.25))(X.W.at(X.CX,X.CY,1.1,u)[:2]))*(1-X.fly(u)) for u in k]); gu=L('d_wind/565140',6,6+T+.5)[:N]; put((F(gu,90,1400)*.9+F(Rn.randn(N),200,1100)*.16)*np.clip(w/8,0,1.2),0,-5)
@@ -42,6 +51,6 @@ for _ in range(900):     # nylon and paper crackling in the gust
     i=Rn.randint(0,N-2600)
     if Rn.rand()<rate[i]: n=Rn.randint(300,2500); rus[i:i+n]+=Rn.randn(n)*np.exp(-np.arange(n)/(n/4))*Rn.rand()
 put(F(rus,1700,11000),0,-22,-.2)
-o=o[:N]; ev=np.sqrt(np.convolve((o**2).mean(1),np.ones(9600)/9600,'same'))+1e-6; o*=((ev/ev.max())**-.38)[:,None]     # quiet street stays audible on a phone, the pass still hits hard
-o/=abs(o).max(); o=np.tanh(o*1.25); o*=.84/abs(o).max(); o[-int(.12*SR):]*=np.linspace(1,0,int(.12*SR))[:,None]; subprocess.run(['ffmpeg','-v','error','-y','-f','f32le','-ar',str(SR),'-ac','2','-i','-',sys.argv[1]],input=o.astype(np.float32).tobytes(),check=True)
+o=o[:N]; ev=np.sqrt(np.convolve((o**2).mean(1),np.ones(9600)/9600,'same'))+1e-6; o*=((ev/ev.max())**-.26)[:,None]     # quiet street stays audible on a phone, the pass still hits hard
+o/=abs(o).max(); o=np.tanh(o*1.9); o*=.84/abs(o).max(); o[-int(.12*SR):]*=np.linspace(1,0,int(.12*SR))[:,None]; subprocess.run(['ffmpeg','-v','error','-y','-f','f32le','-ar',str(SR),'-ac','2','-i','-',sys.argv[1]],input=o.astype(np.float32).tobytes(),check=True)
 if __name__=='__main__': print('pass heard at',round(tp,2),'loudness each half second',[round(20*np.log10(np.sqrt((o[int(a*SR):int((a+.5)*SR)]**2).mean())+1e-6)) for a in np.arange(0,T-.5,.5)])

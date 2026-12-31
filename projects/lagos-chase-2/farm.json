@@ -1,1 +1,1 @@
-{"args": "--scale 50 --samples 44", "jobs": 20, "branch": "render/lagos2-open2", "shots": "open_shot"}
+{"args": "--scale 34 --samples 26", "jobs": 20, "branch": "render/lagos2-preview", "shots": "film2"}

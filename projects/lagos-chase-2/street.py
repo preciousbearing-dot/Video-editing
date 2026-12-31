@@ -30,7 +30,7 @@ class Street:
                 for i in range(n):
                     for l in range(n): b.quad(P(i,l),P(i+1,l),P(i+1,l+1),P(i,l+1),m)
                 o=keke.weld(b.obj('lit',col)); s.lm.setdefault(k,[]).append(o.data); bpy.data.objects.remove(o)
-        s.lit=[bpy.data.objects.new('lit',s.lm['leaf'][0]) for _ in range(190)]; [col.objects.link(o) for o in s.lit]
+        s.lit=[bpy.data.objects.new('lit',s.lm['leaf'][0]) for _ in range(460)]; [col.objects.link(o) for o in s.lit]
         s.wires=[o for o in bpy.data.objects if o.name.startswith('bulbspan')]
         # slack nylon over the back of a stall and kaftan hem use the same idea: a sheet pushed by the gust
         s.kaf=s.kaftan(s.mallam)

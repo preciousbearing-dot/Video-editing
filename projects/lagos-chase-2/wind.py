@@ -17,15 +17,15 @@ class Wind:
         for cx,cy,dx,dy,v,w in s.state(t):
             if v<8: continue
             rx,ry=x-cx,y-cy; b=-(rx*dx+ry*dy); q=rx*dy-ry*dx     # b metres behind the car, q metres to its right
-            if b<-7 or b>90 or abs(q)>16: continue
+            if b<-7 or b>170 or abs(q)>16: continue
             sd=1 if q>0 else -1; ox,oy=dy*sd,-dx*sd; f=w*max(.25,1-z/7.)
-            push=v*.20*math.exp(-((b+1.0)/2.4)**2)/(1+(q/2.6)**2)*f; wake=v*.60*ss(-1,4,b)*math.exp(-max(0,b)/(v*.62))/(1+(q/3.1)**2)*f
+            push=v*.32*math.exp(-((b+1.0)/2.4)**2)/(1+(q/2.6)**2)*f; wake=v*.86*ss(-1,4,b)*math.exp(-max(0,b)/(v*1.25))/(1+(q/3.1)**2)*f
             n=.55*wake; k=t*13+y*1.1+x*.7; gx+=ox*push+dx*wake-ox*.22*wake+n*.7*math.sin(k*1.3+z*2); gy+=oy*push+dy*wake+n*.6*math.sin(k+2.1); gz+=.10*push+n*.55*(math.sin(k*.9+1)+.35)
         return gx,gy,gz
 class Litter:
     """nylon bags, sachets, paper, leaves: lie still until the gust is strong enough, then lift, tumble, and settle somewhere else"""
     KIND=dict(nylon=(1.25,2.0,.13),paper=(2.0,3.2,.095),sachet=(2.8,4.4,.07),leaf=(1.7,2.6,.045),dust=(1.0,1.8,.012))     # falling speed, wind needed to lift, size
-    def __init__(s,wind,T,area=(7.6,13.2,9.,33.),n=150,seed=5,road=True,ground=lambda x:.1 if x>7.35 else .22 if x>7 else 0.):
+    def __init__(s,wind,T,area=(7.5,13.2,-34.,42.),n=150,seed=5,road=True,ground=lambda x:.1 if x>7.35 else .22 if x>7 else 0.):
         R=random.Random(seed); s.P=[]; dt=1/96; s.dt=dt; s.ground=ground
         for i in range(n):
             k=R.choices(('nylon','paper','sachet','leaf','dust'),(10,16,24,34,30))[0]; x,y=(R.uniform(area[0],area[1]),R.uniform(area[2],area[3])) if (not road or R.random()<.72) else (R.uniform(4.6,7.),R.uniform(area[2]-6,area[3])); s.P.append(dict(k=k,x=x,y=y,z=ground(x)+.006,v=[0,0,0],r=[0,0,R.uniform(0,6.28)],w=[R.uniform(-1,1) for _ in range(3)],size=s.KIND[k][2]*R.uniform(.7,1.3),m=R.randrange(4),up=0,L=[],s=R.random()))

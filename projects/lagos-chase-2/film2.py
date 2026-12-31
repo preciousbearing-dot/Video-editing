@@ -76,7 +76,7 @@ shot('ram',n,C,cam,world='bridge',sparks=SP,debris=DB,dmg=lambda t:dict(hero=2 i
 n=bars(1); T=n/FPS
 c=dict(hero=body('hero',4.6,505,37,lane((.3,4.6),(1.5,3.4))),cop1=body('cop',1.8,491,37.4),cop2=body('cop',4.6,480,37.6)); F.simulate(c,T); C=track(c,B); C['danfo_1']=bo(600,13,1.8); h=C['hero']['sim']; hp=C['hero']['p']
 air,_=chopper(T,lambda t:(-17+3*t,470+37*t,17),lambda t:(h(t)[1]-1+1.5*math.sin(t*3),h(t)[2]-7+4*t),B,5,.06,.7)
-shot('lagoon',n,C,lambda t,hp=hp:dict(p=B(517+29*t,18.5,5.2-.9*t),q=mv(hp(t+.04),B(520+34*t,0,0),.10)[:2]+(10.6,),lens=33,shake=.12,focus='hero'),world='bridge',dip=.25,moon=1.1,ev=1.3,dmg=dict(hero=2,cop1=1),shaft=.16,**air)
+shot('lagoon',n,C,lambda t,hp=hp:dict(p=B(517+29*t,18.5,5.2-.9*t),q=hp(t+.012)[:2]+(10.4,),lens=29,shake=.12,focus='hero'),world='bridge',dip=.25,moon=1.1,ev=1.3,dmg=dict(hero=2,cop1=1),shaft=.16,**air)
 # 10 ------------------------------------------------- found: whole curve, light locks on, roadblock ahead
 n=bars(2); T=n/FPS
 c=dict(hero=body('hero',1.8,330,36,lane((0,1.8),(1.2,-1.8),(2.6,1.2)))

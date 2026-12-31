@@ -22,8 +22,22 @@ def clean(z,p,k=0.):
     """depth is only noisy where spray or smoke drifts in front (pass 'puff'): smooth it there, keep everything else sharp"""
     m=cv2.medianBlur(z.astype(np.float32),5); m=cv2.GaussianBlur(cv2.medianBlur(m,5),(0,0),5*z.shape[0]/1920+1); w=np.clip(cv2.GaussianBlur(cv2.dilate(p,np.ones((3,3))),(0,0),2.)*45,0,1); w=np.maximum(w,k); return z*(1-w)+m*w
 GRADE=dict(exp=1.0)
+def drops(c,t,t0,t1):
+    """road water that lands on the glass: each drop is a tiny out-of-focus lens showing the scene upside down; they creep down and dry off"""
+    if not t0<=t<=t1: return c
+    h,w=c.shape[:2]; R=np.random.RandomState(5); y,x=np.mgrid[0:h,0:w].astype(np.float32); o=c.copy(); lo=cv2.GaussianBlur(np.minimum(c,30),(0,0),h*.006)
+    for i in range(17):
+        a=t0+R.uniform(0,.22)**1; r=h*R.choice([.0045,.006,.008,.012,.017],p=[.3,.28,.22,.14,.06]); cx,cy=R.uniform(.03,.97)*w,(R.uniform(.12,.95))*h; life=R.uniform(.9,2.6); sp=h*.012*r/(h*.01); q=R.uniform(.8,1.0)
+        if t<a or t>a+life: continue
+        u=t-a; cy+=sp*u*u*.5; k=1-np.clip((u-life*.6)/(life*.4),0,1); dx,dy=(x-cx)/(r*q),(y-cy)/r; d=np.sqrt(np.maximum(0,dx*dx+dy*dy+.12*dx*dx*dy)); m=np.clip((1-d)*r/1.6/(h/1920*2+.6),0,1)*k
+        if m.max()<=0: continue
+        y0,y1,x0,x1=max(0,int(cy-r*1.3)),min(h,int(cy+r*1.3)+1),max(0,int(cx-r*1.3)),min(w,int(cx+r*1.3)+1)
+        if y1<=y0 or x1<=x0: continue
+        g=np.s_[y0:y1,x0:x1]; sx=np.clip(cx-dx[g]*r*7,0,w-1).astype(np.float32); sy=np.clip(cy-dy[g]*r*7,0,h-1).astype(np.float32); im=cv2.remap(lo,sx,sy,cv2.INTER_LINEAR)*(1.12-.55*np.clip(d[g],0,1)**4)[...,None]; o[g]=o[g]*(1-m[g][...,None]*.86)+im*m[g][...,None]*.86
+    return o
 def finish(c,z,f):
     h,w=c.shape[:2]; s=h/1920; sh=next(q for q in X.S if q['f0']<=f<q['f0']+q['n']); br=sh.get('world')=='bridge'
+    if sh.get('lensdrops'): c=drops(c,(f-sh['f0'])/24,*sh['lensdrops'])
     c=np.clip(c,0,400)
     d=np.clip(z,0,1)*4000; k=sh.get('fog',{'hunt':.0016,'found':.00055,'gone':.0007,'ramps':.0011,'lagoon':.0011}.get(sh['name'],.0022 if br else .0052)); fog=1-np.exp(-d*k)
     lp=cv2.GaussianBlur(cv2.resize(np.minimum(c,6),(w//8,h//8),interpolation=cv2.INTER_AREA),(0,0),26*s); lp=cv2.resize(lp,(w,h),interpolation=cv2.INTER_CUBIC)
