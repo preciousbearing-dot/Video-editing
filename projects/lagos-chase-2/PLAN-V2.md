@@ -1,10 +1,14 @@
 # Lagos chase, version 2: START HERE
-STATUS 31 Dec 2026, evening. Approved by Precious: the 45 s story, the keke ending, our own music at 148 BPM, physics and operator camera for the whole film. He tests Google Flow himself: do not wait for it.
-- Step 1 BUILT, stills sent, waiting for his yes: keke.py (kinds 'keke_N', add p = 'keke_2p' for no driver), damage.py (hero levels 0/1/2, cop1 0/1; per shot dmg=dict(hero=2,cop1=1) or a function of t), heli.py (new helicopter), roadside() in world2.py (suya grill, hawker, bulbs, generator, puddles), smokes= per shot. Stills: SHOTS=stills1.
-- He stops the work at only three points: the stills, the music sample, the moving preview with sound.
-- NEXT after his yes: step 2, all 13 shots through physics.py, with new bodies for keke and helicopter.
-Weak spots to fix in step 2: footbridge lattice goes blotchy at small size (thin bars, too few samples), people are simple shapes so keep them small or in shadow, police car damage is built but not yet seen in a night still, rotor is hard to see against the dark sky.
-Step 1 notes: opening frame = stills1 'calm' (camera on the shoulder at x 8.3, y 30.4; keke in the road by the kerb at x 6.2, y 21.7; billboard mirrored in the puddle). Render needs: pip install bpy==5.3.1 OpenEXR, then run ../lagos-chase/tex.py and tex2.py.
+STATUS 31 Dec 2026, night. Approved by Precious: the 45 s story, the keke ending, our own music at 148 BPM, physics and operator camera for the whole film. He tests Google Flow himself: do not wait for it.
+GOAL he set: people rewatch it to work out whether it was filmed. "Real story", people who look human, no visible faults.
+- Step 1 done: keke.py (keke_N, add p for no built-in driver), damage.py (hero 0/1/2, cop1 0/1), heli.py.
+- Step 1b (realism round) built: people.py + people_fetch.py (Microsoft Rocketbox people, MIT; our own skinning), wind.py (one air model for everything), street.py (cast and props of the roadside), open_shot.py + open_sound.py.
+- CHANGE: shots 1 and 2 are now ONE unbroken 6.5 s shot (156 frames), SHOTS=open_shot. It mirrors the unbroken ending.
+- He stops the work at only three points: stills (now this opening test), the music sample, the moving preview with sound.
+- NEXT after his yes: step 2, the other shots through physics.py, with new bodies for keke and helicopter; use people and wind in every street shot.
+How people work: people_fetch.py downloads, `python3 people.py` prepares once, then Person(who,col,clip).place().pose(t, hands=, look=, add=). Seller = water seller with wrapper and basin. crowd() = background. 14 recorded movements are listed in people_files.txt; about 400 more exist in the library.
+Traps: never call view_layer.update() while rendering (Blender 5.3 memory bug, random crashes). Only ONE render process at a time in Claude's workspace (memory). Fog reads the depth pass: anything see-through must write the 'puff' AOV, or it speckles.
+Ideas agreed or offered for the other shots: driver's hands and sleeve in shot 8; officer's silhouette in cop1 at the ram; faces lit by phones at the bus stop as traffic slows; a passenger pulling back inside the danfo in shot 4; the seller seen again, tiny, in the helicopter shot.
 Written 31 Dec 2026 at the end of the planning chat. Read this, then REFERENCES.md, then the "Code" and "Learned" parts of PLAN.md. Branch: lagos-chase-2-plan. Use the cinematic-realism-director skill.
 
 ## What Precious said (settled)

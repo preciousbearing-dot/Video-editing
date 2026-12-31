@@ -40,5 +40,6 @@ for _ in range(900):     # nylon and paper crackling in the gust
     if Rn.rand()<rate[i]: n=Rn.randint(300,2500); rus[i:i+n]+=Rn.randn(n)*np.exp(-np.arange(n)/(n/4))*Rn.rand()
 put(F(rus,1700,11000),0,-22,-.2)
 for a in (4.55,4.85,5.35,5.9): n=int(.09*SR); put(np.sin(2*np.pi*np.cumsum(np.linspace(900,1700,n)*(1+.2*Rn.rand()))/SR)*np.exp(-np.arange(n)/SR*45),a,-33,.5*Rn.rand())     # last drops
-o=o[:N]; o=np.tanh(o*1.25); o*=.84/abs(o).max(); o[-int(.12*SR):]*=np.linspace(1,0,int(.12*SR))[:,None]; subprocess.run(['ffmpeg','-v','error','-y','-f','f32le','-ar',str(SR),'-ac','2','-i','-',sys.argv[1]],input=o.astype(np.float32).tobytes(),check=True)
+o=o[:N]; ev=np.sqrt(np.convolve((o**2).mean(1),np.ones(9600)/9600,'same'))+1e-6; o*=((ev/ev.max())**-.38)[:,None]     # quiet street stays audible on a phone, the pass still hits hard
+o/=abs(o).max(); o=np.tanh(o*1.25); o*=.84/abs(o).max(); o[-int(.12*SR):]*=np.linspace(1,0,int(.12*SR))[:,None]; subprocess.run(['ffmpeg','-v','error','-y','-f','f32le','-ar',str(SR),'-ac','2','-i','-',sys.argv[1]],input=o.astype(np.float32).tobytes(),check=True)
 if __name__=='__main__': print('pass heard at',round(tp,2),'loudness each half second',[round(20*np.log10(np.sqrt((o[int(a*SR):int((a+.5)*SR)]**2).mean())+1e-6)) for a in np.arange(0,6.4,.5)])
