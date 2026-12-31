@@ -17,7 +17,7 @@ def titles(y,f):
     if f<405: return y
     if not T: T.update(n=text('\u00d2J\u00d2',190,34,395),l=text('Remember the scent of the first rain',44,3,520),c=text('Concept ad. Fictional brand.',25,3,588)); T['sh']=[gaussian_filter(T[z],22*Wd/1080) for z in 'nl']
     t=f/FPS; col=np.array([1.,.93,.82]); out=1-ss(22.45,22.95,t)
-    n=ss(16.95,17.75,t)*out; l=ss(17.85,18.8,t)*out; c=ss(19.4,20.4,t)*out*.62; bl=(1-ss(16.95,17.75,t))*9*Wd/1080; m=gaussian_filter(T['n'],bl) if bl>.4 else T['n']
+    n=ss(17.35,18.05,t)*out; l=ss(18.2,19.0,t)*out; c=ss(19.4,20.4,t)*out*.62; bl=(1-ss(17.35,18.05,t))*9*Wd/1080; m=gaussian_filter(T['n'],bl) if bl>.4 else T['n']
     y=y*(1-(.42*(n*T['sh'][0]+l*T['sh'][1])).clip(0,.6)[...,None])
     for q,k in((m,n),(T['l'],l),(T['c'],c)): y=y*(1-(q*k)[...,None])+col*(q*k)[...,None]
     return y
