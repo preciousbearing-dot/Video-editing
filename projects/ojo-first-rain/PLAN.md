@@ -30,3 +30,10 @@ Step 1 done, waiting for Precious to approve the bottle and splash and to pick a
 - Voice: round 1 has algenib, charon, gacrux in voice/. All words correct by automatic transcription; median pitch 91, 94, 96 Hz. The name was heard as "Ojo" in algenib and gacrux, "O Jao" in charon. Takes run 19-20 s, so cut the pauses to fit the 18 s picture.
 - Traps met: *.wav is ignored by git, so the voice job needs git add -f. Many overlapping dust layers turn black unless transparent bounces are raised (160 used).
 - Next: motion check of the whole film. Still to build: clean streak on the glass, storm and rain, lightning, green shoot, end title.
+
+## Update, 31 Dec 2026, second session
+- Precious: bottle and scenery approved. Voice chosen: Algenib (round 1). He was unsure of the first splash and wants everything to follow real physics.
+- Splash rebuilt. sim.py is a real physics solver (water plus loose soil); crown.py uses launch speeds measured from it, true gravity, rim pulled back by surface tension, jets that snap into drops. 5 mm drop at 6 m/s, about 85x slow motion. New splash waits for his approval.
+- A tall clear crown needs hard or damp ground. On loose dust a drop digs a crater, so the landing spot is hard clay.
+- Brand name: voices said "Ojo" the English way. Fix: Algenib speaking Yoruba (round 2, yo- takes), name cut out and placed into the round 1 closing line with film/name_splice.py. Options A, B (yo-thrice), C (yo-rain), D (yo-sentence); waiting for his pick. If none is right, ask for a 2-second phone recording of him saying it, as a pronunciation guide only.
+- Gemini free limit: 3 requests a minute and 10 a day on the best voice model.
