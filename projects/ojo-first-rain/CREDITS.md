@@ -3,12 +3,9 @@
 - Bottle, ground, water, light: made in code for this project. Voice: Gemini text to speech.
 
 ## Sounds (all Creative Commons 0, from Freesound)
-- Ukulele Whoosh 2 .wav by saturdaysoundguy: https://freesound.org/people/saturdaysoundguy/sounds/391445/
+- SUB OCEANO C.wav by uzerx: https://freesound.org/people/uzerx/sounds/81147/
 - country day rural drippy after rain +birds and distant thunder far Canada.flac by kyles: https://freesound.org/people/kyles/sounds/453852/
 - Cinematic_Boom_Rhapsodize.wav by rhapsodize: https://freesound.org/people/rhapsodize/sounds/255111/
-- djembe_doublehit.wav by Infinita08: https://freesound.org/people/Infinita08/sounds/460944/
-- djembe_doublehit8.wav by Infinita08: https://freesound.org/people/Infinita08/sounds/460945/
-- djembe_doublehit6.wav by Infinita08: https://freesound.org/people/Infinita08/sounds/460947/
 - Water_drop_6.wav by deleted_user_2104797: https://freesound.org/people/deleted_user_2104797/sounds/166320/
 - Water_drop_9.wav by deleted_user_2104797: https://freesound.org/people/deleted_user_2104797/sounds/166325/
 - water drop 3.aif by beskhu: https://freesound.org/people/beskhu/sounds/273868/
@@ -20,12 +17,18 @@
 - distant storm 4.WAV by Soojay: https://freesound.org/people/Soojay/sounds/319565/
 - Distant Thunder Clap_Gentle.wav by mikala_oidua: https://freesound.org/people/mikala_oidua/sounds/347562/
 - Distant Thunder 3 by Fission9: https://freesound.org/people/Fission9/sounds/581124/
-- Shekere Hit by Sassaby: https://freesound.org/people/Sassaby/sounds/506383/
-- shekehit.wav by memexikon: https://freesound.org/people/memexikon/sounds/640/
 - Gravel Stone Dirt Debris Falling Small 1 4 by Sheyvan: https://freesound.org/people/Sheyvan/sounds/569737/
 - Gravel Stone Dirt Debris Falling Small 1 12 by Sheyvan: https://freesound.org/people/Sheyvan/sounds/569745/
 - water splash 2 by swordofkings128: https://freesound.org/people/swordofkings128/sounds/398039/
 - Thunder 1 by Yoyodaman234: https://freesound.org/people/Yoyodaman234/sounds/253953/
 - Thunder, Close by Fission9: https://freesound.org/people/Fission9/sounds/505113/
 - Closeup Thunder Strike 01 by loganzsound: https://freesound.org/people/loganzsound/sounds/840628/
-- Talking drum, bass drum, kora-like plucks, drone, sub hit: made in code (film/sound.py)
+- WHOOSH-HIT-BRAAM 1 by vykroft: https://freesound.org/people/vykroft/sounds/428576/
+- WineGlass 05.wav by Department64: https://freesound.org/people/Department64/sounds/544402/
+- Reverse Crash Cymbal Projection by deleted_user_7146007: https://freesound.org/people/deleted_user_7146007/sounds/383903/
+- BASIC RISER ONE by johnjohnfm: https://freesound.org/people/johnjohnfm/sounds/806664/
+- Cinematic Riser #3 subtle by BeaconStudio: https://freesound.org/people/BeaconStudio/sounds/859482/
+- taiko.wav by Anuj_Shrestha1: https://freesound.org/people/Anuj_Shrestha1/sounds/486140/
+- taiko2.wav by Anuj_Shrestha1: https://freesound.org/people/Anuj_Shrestha1/sounds/486141/
+- Score composed for this film in film/sound.py; talking drum, sub hits and camera air made in code
+- Orchestra (strings, brass, harp, timpani, gong, cymbals, bass drum): VSCO 2 Community Edition by Versilian Studios, Creative Commons 0, https://github.com/sgossner/VSCO-2-CE

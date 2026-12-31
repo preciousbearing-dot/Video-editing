@@ -21,7 +21,7 @@ def loop(x,d,xf=1.):
     return o[:n]
 def rv(x,sec=1.8,lo=180,hi=5000,seed=1):
     q=np.random.RandomState(seed); t=T(sec); ir=q.randn(len(t),2)*np.exp(-t/(sec/5))[:,None]; ir=f(ir,lo,hi); ir/=np.sqrt((ir**2).sum(0)); return np.stack([fftconvolve(x[:,k],ir[:,k])[:len(x)] for k in(0,1)],1)
-HIT=7.0; STORM=8.42; END=16.625
+MS,MB=1.5,-1.0; HIT=7.0; STORM=8.42; END=16.625
 # ---- instruments made here
 def drum(p0,p1,d=.9,bend=.10,tone=1.,slap=.35):
     """talking drum: the cords squeeze the skin, so the note glides from p0 to p1"""
@@ -43,10 +43,8 @@ B['amb']+=np.roll(loop(f(smp('o_rain/380153',3),160,11000),DUR),0)*env([(0,-70),
 B['amb']+=loop(f(smp('o_rain/200272',8),220,9000),DUR)[::-1]*env([(0,-70),(8.1,-70),(8.6,-15),(12,-14),(14.3,-17),(16.6,-24),(19,-42),(23,-60)])
 B['amb']+=loop(f(smp('o_birds/453852',20,30),300,9000),DUR)*env([(0,-70),(15.6,-70),(17.2,-25),(19,-21),(21.6,-21),(23,-40)])
 # ---- the drop: near silence, then the hit
-t=T(2.55); fall=np.sin(2*np.pi*np.cumsum(1250-330*(t/2.55)**2)/SR)*(t/2.55)**2.2*.5+.25*f(R.randn(len(t)),2500,7000)*(t/2.55)**3; fall[-int(.02*SR):]*=np.linspace(1,0,int(.02*SR)); put('fx',rv(np.stack([fall,fall],1),1.2)*.6+fall[:,None]*.4,HIT-2.58,-25)
-rs=smp('d_whoosh/'+sorted(os.listdir(SF+'d_whoosh'))[0][:-4])
-t=T(3.4); sub=np.sin(2*np.pi*np.cumsum(34+52*np.exp(-t/.10))/SR)*np.exp(-t*1.55); put('fx',np.tanh(1.8*sub),HIT-.01,-4.5)
-x=f(smp('o_boom/255111'),None,2600); put('fx',x,HIT-onset(x),-8)
+t=T(3.4); sub=np.sin(2*np.pi*np.cumsum(34+52*np.exp(-t/.10))/SR)*np.exp(-t*1.55); put('fx',np.tanh(1.8*sub),HIT-.01,-9)
+x=f(smp('o_boom/255111'),None,2600); put('fx',x,HIT-onset(x),-14)
 x=smp('o_splash/398039'); y=x[int(max(0,onset(x)-.02)*SR):]; n_=len(y); slow=np.stack([np.interp(np.arange(0,n_,.42),np.arange(n_),y[:,k]) for k in(0,1)],1); put('fx',f(slow,90),HIT,-7); put('fx',f(y,900),HIT,-15)
 x=smp('o_soil/569745'); put('fx',f(x[int(onset(x)*SR):],250,7000)*np.exp(-T(len(x)/SR)[:len(x)-int(onset(x)*SR)]*1.6)[:,None],HIT+.05,-17)
 for k,(tt,g) in enumerate([(7.42,-24),(7.66,-27),(7.83,-25),(8.05,-28)]): put('fx',smp('o_drip/'+['273870','273868','166325','166320'][k]),tt,g,[-.5,.4,.1,-.3][k])
@@ -57,42 +55,119 @@ for tt in np.arange(9.0,16.3,.21)+R.uniform(-.07,.07,35): put('fx',smp('o_drip/'
 # shoot: soil gives way, then a soft stretch upwards
 x=smp('o_soil/569737'); put('fx',f(x,500,6500)[:int(1.4*SR)]*np.exp(-T(1.4)*2.2)[:,None],14.30,-22)
 t=T(1.7); st=f(R.randn(len(t)),1400,5200)*(np.sin(np.pi*t/1.7)**2)*(.5+.5*np.sin(2*np.pi*(9+13*t)*t)); put('fx',st,14.45,-31)
-# ---- drums, 0.585 s a beat from the storm; build, peak, stop dead on END
-bt=.585; g0=lambda t:-13+5.5*np.clip((t-STORM)/(END-STORM),0,1)
-dj=[smp('o_djembe/'+k) for k in('460944','460947','460945')]; sh=[smp('o_shekere/'+k) for k in('506383','640')]
+# ================= SCORE: D minor drought, storm, then D major. One beat = .585 s from the storm; cuts at beats 0,2,5,7,10,14
+import orchestra as O
+bt=.585; b_=lambda k:STORM+k*bt; B['str']=np.zeros((N,2)); B['brs']=np.zeros((N,2)); B['prc']=np.zeros((N,2))
+def P(i,m,t,d,v=.7,g=0,**k): put('brs' if i in('hn','tbn','tuba') else 'str',O.note(i,m,d,v,**k),t,g)
+BD='VSCO 1 Percussion/drums/bass/'; ET='VSCO 1 Percussion/drums/other/ethnic/giant/mallet/EthnicLargeMallet_hit_'; CY='VSCO 1 Percussion/varMetal/Cymbals/susp/susp_hit_softmall_'; GG='VSCO 1 Percussion/varMetal/Gong/'
+def H_(p,t,g=0,semi=0,pan=0.,d=None):
+    x=O.hit(p,semi); 
+    if d: n=int(d*SR); x=x[:n].copy(); k=min(int(.35*SR*min(1,d)),len(x)); x[-k:]*=np.linspace(1,0,k)[:,None]**1.5
+    put('prc',x,t,g,pan)
+def tk(t,g=0,k=0): put('prc',f(tka[k%2],35),t,g,(-.25,.25)[k%2])
+def ons(x,t=.4): return x[max(0,int(onset(x,t)*SR)-int(.004*SR)):]
+tka=[ons(smp('q_taiko/486140')),ons(smp('q_taiko/486141'))]
+def ending_at(x,t,g,d,b='fx',pan=0.):   # sample whose peak must arrive exactly at t
+    e=np.convolve(np.abs(x).max(1)[::48],np.ones(20)/20,'same'); k=int(e.argmax()*48); a=max(0,k-int(d*SR)); y=x[a:k].copy(); n=min(len(y)//3,int(.5*SR)); y[:n]*=np.linspace(0,1,n)[:,None]**2; m=int(.012*SR); y[-m:]*=np.linspace(1,0,m)[:,None]; put(b,y,t-len(y)/SR,g,pan)
+def timp(m,t,g=0,d=1.6): H_('Percussion/Timpani/Timpani%d_Hit_v%d_rr1_Sum.wav'%((1,3) if m<43 else (2,4)),t,g,m-(41.46 if m<43 else 47.44),d=d)
+def strike(t,g=0,low=38):   # the big trailer hit: drums, gong, sub, all exactly together
+    H_(BD+'bdrum_fff_1.wav',t,g); tk(t,g-1,0); tk(t+.012,g-3,1); H_(ET+'ff_1.wav',t,g-4); timp(low,t,g-5)
+    q=T(2.2); put('prc',np.tanh(1.6*np.sin(2*np.pi*np.cumsum(36.7+38*np.exp(-q/.07))/SR)*np.exp(-q*2.0)),t,g-7)
+# --- 0-4.2 drought: a held breath
+strike(0.02,-9); H_(GG+'gong_hit_mf.wav',0.02,-17,d=5)
+for m,i,g in((26,'cb',-3),(38,'vc',-5),(45,'vc',-8)): P(i,m,0,4.0,.55,g,att=.25,rel=.5,shape=[(0,.7),(.45,1),(.55,.75),(1,1.05)])
+for m in(69,74): P('vlnT',m,0.05,2.1,.5,-9,att=.7,rel=.25,shape=[(0,.25),(1,1.2)])
+P('vla',65,.3,1.85,.6,-8,att=.8,rel=.25,shape=[(0,.3),(1,1.1)]); P('vlnT',77,.6,1.55,.45,-11,att=.6,rel=.2,shape=[(0,.2),(1,1.2)])
+for m,i in((58,'vla'),(62,'vla'),(65,'vln'),(69,'vln')): P(i,m,2.2,1.95,.5,-10,att=.35,rel=.35)
+for k,m in enumerate((62,69,74,77,81)): P('harp',m,2.24+k*.13,2.5,.6,-8-k)
+P('harp',89,3.35,2.,.5,-12)
+ending_at(O.load(O.V+CY+'roll2_cresc.wav')/.5,4.2,-19,1.8,'prc')
+# --- 4.2-7 the drop: almost nothing, stretched tight
+P('vln',86,4.25,2.55,.35,-17,att=.9,rel=.08,shape=[(0,.5),(1,1.3)]); P('vln',81,4.6,2.2,.3,-19,att=.9,rel=.08,shape=[(0,.4),(1,1.3)])
+for t_,g in((4.62,-14),(5.42,-13),(6.02,-12),(6.42,-11),(6.68,-11)): H_(BD+'bdrum_muted_mp_1.wav',t_,g,-3,d=.5)
+for m,s_ in((74,5.7),(75,5.95),(77,6.15),(80,6.35)): P('vlnT',m,s_,6.86-s_,.6,-15,att=.25,rel=.04,shape=[(0,.2),(1,1.5)])
+P('vcT',38,5.5,1.36,.6,-10,att=.7,rel=.04,shape=[(0,.2),(1,1.5)])
+ending_at(smp('q_reverse/383903'),6.88,-13,1.9); ending_at(smp('q_riser/806664'),6.88,-19,2.2)
+# --- 7.0 impact, then the crown from above: time hangs
+strike(HIT,0); H_(GG+'gong_hit_ff.wav',HIT,-9,-3,d=5.5)
+x=ons(smp('q_braam/428576'),.6); put('brs',f(x[:int(2.2*SR)],30,5200)*np.exp(-T(2.2)*1.1)[:len(x[:int(2.2*SR)]),None],HIT,-9)
+for m,i,g in((26,'tuba',-1),(38,'tbn',-2),(45,'tbn',-3),(50,'hn',-3),(53,'hn',-4),(57,'hn',-4)): P(i,m,HIT,.95,.95,g,rel=.6,shape=[(0,1.2),(.4,.8),(1,.4)])
+for m,i in((26,'cb'),(38,'vc'),(50,'vc'),(57,'vla'),(62,'vla'),(69,'vln'),(74,'vln')): P(i,m,HIT,.7,.9,-4,rel=.5,shape=[(0,1.2),(1,.5)])
+for k,m in enumerate((58,62,65,69,70,74,77,81,82,86,89,93)): P('harp',m,7.72+k*.045,1.8,.55,-11+k*.25)
+for m,i in((46,'vc'),(65,'vla'),(74,'vln'),(81,'vln')): P(i,m,7.74,.62,.45,-9,att=.2,rel=.12,shape=[(0,.5),(1,1.3)])
+ending_at(O.load(O.V+CY+'roll2_cresc.wav')/.5,STORM,-15,.8,'prc')
+# --- 8.42-16.62 the storm
+CH=[(0,2,38,(50,57,62,65)),(2,2,34,(50,58,62,65)),(4,1,36,(52,55,60,64)),(5,2,41,(53,57,62,65)),(7,3,34,(53,58,62,69)),(10,2,31,(50,55,58,62)),(12,2,33,(52,57,61,64))]
+for n_,(b0,l,root,ch) in enumerate(CH):
+    t0=b_(b0); d=l*bt; up=n_/6; g=-4+2.5*up
+    strike(t0,-6+3.0*up,38 if root in(38,41,34,31) else 45) if b0 in(0,2,5,7,10) else timp(45 if root==33 else 43,t0,-9)
+    for m,i,q in((root,'tuba',-6),(root+12,'tbn',-5),(root+19 if root!=36 else 55,'tbn',-8)): P(i,m,t0,d*.92,.55+.35*up,g+q,rel=.2,shape=[(0,1.25),(.25,.8),(1,1)])
+    P('cb',root if root>28 else root+12,t0,d,.8,g-5,rel=.15)
+    for m in ch[:2]: P('hn',m,t0,d*.95,.5+.3*up,g-9,rel=.25)
+    for m in (ch[1],ch[2]): P('vla',m,t0,d,.6,g-9,att=.06,rel=.2)
+    for s16 in range(l*4):   # driving strings
+        t=t0+s16*bt/4+R.uniform(-.005,.005); ac=1. if s16%4==0 else .72 if s16%2==0 else .56; o=(0,12,0,7,0,12,15 if root in(38,31) else 16,12)[s16%8]
+        if s16%2==0 or b0>=2: P('vcS',root+12+(o if o<=12 else 12),t,.2,ac,g-2,rel=.06)
+        if s16%2==0: P('cbS',root+(0 if root>28 else 12),t,.2,ac,g-5,rel=.06)
+        if b0>=2: P('vlaS',ch[(0,2,1,2)[s16%4]],t,.18,ac,g-6,rel=.05)
+        if b0>=5: P('vlnS',ch[(3,1,2,1)[s16%4]]+12,t,.18,ac,g-7,rel=.05)
+# the theme climbs one step for each line: red earth, warm amber, green leaves
+for t,m,l in((5,57,2),(7,62,1.5),(8.5,65,1.5),(10,67,2),(12,69,1.95)): P('hn',m,b_(t),l*bt,.85,-1,rel=.18,shape=[(0,.9),(.6,1),(1,1.1)]); P('hn',m-12,b_(t),l*bt,.7,-6,rel=.18)
+for t,m,l in((7,74,1.5),(8.5,77,1.5),(10,79,2),(12,81,1),(13,85,.95)): P('vln',m,b_(t),l*bt,.85,-2.5,att=.03,rel=.16,shape=[(0,.85),(1,1.15)]); P('vln',m-12,b_(t),l*bt,.8,-5,att=.03,rel=.16)
+# drums: taiko and bass drums with the talking drum answering inside them
 for b in range(14):
-    t0=STORM+b*bt; lv=g0(t0)
-    if b%2==0 or b>=10: put('drum',dundun(55 if b%4 else 49),t0,lv+1)
-    if b>=3: put('drum',dundun(66,.8),t0+.75*bt,lv-6)
-    if b>=2:
-        for q in ((0,.5) if b<7 else (0,.25,.5,.75)): put('drum',f(sh[int(q*4)%2],900),t0+q*bt+R.uniform(-.006,.006),lv-15-(q%.5>0)*4,.35)
-    if b>=5: d_=dj[b%3]; put('drum',f(d_,90),t0+(.5 if b%2 else .25)*bt-onset(d_),lv-7,-.35)
-lo,mi,hi=98,131,175   # low, mid, high: the three Yoruba tones
-phr=[(1,.5,mi,lo),(1.5,0,lo,lo),(3,.5,hi,mi),(4,0,mi,lo),(4.5,0,lo,lo),(6,.25,mi,hi),(6.75,0,hi,mi),(7.5,0,lo,lo),(8,.5,mi,hi),(9,.0,hi,hi),(9.5,0,hi,mi),(10,.25,mi,lo),(10.75,0,mi,hi),(11.25,0,hi,mi),(11.75,0,mi,mi),(12,0,lo,mi),(12.25,0,mi,hi),(12.5,0,hi,hi),(12.75,0,hi,hi),(13,0,mi,hi),(13.25,0,hi,hi),(13.5,0,hi,hi),(13.75,0,hi,mi)]
-for b,o,p,q in phr: tt=STORM+(b+o*0)*bt; put('drum',drum(p,q,.75,.085),tt+R.uniform(-.005,.005),g0(tt)-3,.12)
-x=np.concatenate([dundun(46,2.6)]); put('drum',x,END,-1.5); put('drum',drum(mi,lo,1.4,.12),END,-6)
-B['drum'][int((END+.02)*SR):int((END+3)*SR)]*=1; B['drum']+=rv(B['drum'],1.6,150,4200,3)*db(-13)
-# the drum says the name: two low notes
-put('drum',drum(104,97,1.3,.05,.8,.22),21.62,-8); put('drum',drum(100,88,1.9,.09,.8,.20),21.95,-7)
-# ---- music: low earth drone, tension under the storm, then a warm open chord with kora-like plucks
-D=73.42
-B['music'][:int(4.5*SR)]+=pad([D/2,D,D*1.5],4.5,1.3,1)*db(-19)
-put('music',pad([D/2,D*.5946*2,D],8.4,1.0,2),STORM-.1,-22)
-put('music',pad([D,D*1.5,D*2,D*2.5198,D*3],6.6,1.1,3),END-.15,-17)
-for k,(tt,h) in enumerate([(16.66,4),(17.02,6),(17.38,8),(18.02,5.0397),(18.55,6),(19.10,9),(19.75,8),(20.35,6),(21.22,12)]): p=pluck(D*h/1.,3.4,k); put('music',p,tt,-21+(k==0)*3,[-.3,.25][k%2])
-B['music']+=rv(B['music'],2.6,250,6000,5)*db(-8)
+    g=-13+7*b/13
+    for o,q in(((0,0),(.75,-5)) if b<5 else ((0,0),(.5,-5),(.75,-3)) if b<10 else ((0,0),(.25,-6),(.5,-3),(.75,-3))): tk(b_(b+o),g+q,int(o*4)+b); H_(BD+('bdrum_f_1.wav' if o==0 else 'bdrum_mp_1.wav'),b_(b+o),g+q-2,d=1.)
+def drum(p0,p1,d=.9,bend=.10,tone=1.,slap=.35):
+    t=T(d); hz=p1+(p0-p1)*np.exp(-t/bend); ph=2*np.pi*np.cumsum(hz*(1+.35*np.exp(-t/.012)))/SR; x=sum(a*np.sin(ph*k)*np.exp(-t*q) for k,a,q in((1,1,5.2),(1.593,.42*tone,9),(2.136,.24*tone,13),(2.65,.13*tone,18))); return x*(1-np.exp(-t/.0015))+slap*f(R.randn(len(t)),700,5200)*np.exp(-t/.010)
+lo,mi,hi=110,146.8,196
+for b,p,q in((3,hi,mi),(3.5,mi,lo),(6,mi,hi),(6.5,hi,mi),(9,hi,hi),(9.5,hi,mi),(11,mi,hi),(11.5,hi,hi),(12.5,mi,hi),(13,hi,hi),(13.25,hi,hi),(13.5,hi,hi),(13.75,hi,mi)): put('prc',drum(p,q,.6,.08),b_(b),-15+5*b/14,.15)
+ending_at(O.load(O.V+CY+'roll2_cresc.wav')/.5,END-.07,-8,3.2,'prc'); ending_at(smp('q_riser/859482'),END-.07,-17,2.4)
+H_('Percussion/Timpani/Rolls/Timpani2_Roll_v5_rr1_Sum.wav',b_(12),-13,45-47.44,d=2*bt-.08)
+for q in('str','brs','prc'): i0,i1=int((END-.075)*SR),int((END-.002)*SR); B[q][i0:i1]*=np.linspace(1,0,i1-i0)[:,None]**.5   # one breath before the release
+# --- 16.62 D major: the rain has passed
+strike(END,-3); H_(GG+'gong_hit_mp.wav',END,-15,d=6); H_(CY+'mp.wav',END,-15,d=5)
+W1=[(0,1.95),(1.85,1.95),(3.7,2.75)]
+for (t_,l),(bs,vc_,va_,vn_) in zip(W1,(((26,38),(45,54),(57,62),(66,69,74)),((31,43),(50,55),(59,62),(67,71,74)),((26,38),(45,54),(57,62),(66,69,78)))):
+    a_=.03 if t_==0 else .35; sh=[(0,1.2),(.35,.85),(1,.8)] if t_==0 else [(0,.7),(.4,1),(1,.9)] if t_<3 else [(0,.75),(.35,1),(1,.35)]
+    for m in bs: P('cb' if m<36 else 'vc',m,END+t_,l,.7,-5,att=a_,rel=.7 if t_<3 else 1.2,shape=sh)
+    for m in vc_: P('vc',m,END+t_,l,.65,-7,att=a_,rel=.7 if t_<3 else 1.2,shape=sh)
+    for m in va_: P('vla',m,END+t_,l,.65,-8,att=a_,rel=.7 if t_<3 else 1.2,shape=sh)
+    for m in vn_: P('vln',m,END+t_,l,.65,-7,att=a_,rel=.7 if t_<3 else 1.2,shape=sh)
+for m,l in((50,3.2),(57,3.2),(62,3.0)): P('hn',m,END,l,.5,-9,att=.05,rel=.8,shape=[(0,1.1),(1,.4)])
+P('tuba',26,END,1.6,.7,-8,rel=.7,shape=[(0,1.2),(1,.4)])
+for k,m in enumerate((50,57,62,66,69,74,78,81,86)): P('harp',m,END+.02+k*.085,3.2,.7,-5-k*.35)
+for t_,m in((18.02,81),(18.5,79),(18.95,83),(19.5,86),(20.35,81),(20.75,78)): P('harp',m,t_,2.6,.55,-11)
+for k,m in enumerate((74,81,86,93)): P('harp',m,21.23+k*.07,2.2,.6,-9-k)
+put('prc',drum(104,97,1.3,.05,.8,.22),21.62,-9); put('prc',drum(100,88,1.9,.09,.8,.20),21.95,-8); H_(BD+'bdrum_p_1.wav' if os.path.exists(O.V+BD+'bdrum_p_1.wav') else BD+'bdrum_mp_1.wav',21.95,-12)
+# --- camera sounds: air for every fast move
+def air(t,d,pk,lo_,hi_,g,p0=-.6,p1=.6):
+    q=T(d); u=q/d; en=np.where(u<pk,(u/pk)**2.4,((1-u)/(1-pk))**1.8); n=R.randn(len(q)); y=np.zeros(len(q)); 
+    for k in range(6): c=lo_*(hi_/lo_)**(k/5); y+=f(n,c*.75,c*1.33)*np.exp(-((np.log(c/lo_)/np.log(hi_/lo_)-np.interp(u,[0,pk,1],[.1,.9,.3]))/.28)**2)
+    y=y/abs(y).max()*en; pn=np.linspace(p0,p1,len(y)); put('fx',np.stack([y*np.clip(1-pn,0,1),y*np.clip(1+pn,0,1)],1),t,g)
+air(0,1.5,.12,120,2400,-15,-.3,.3); air(2.05,.9,.2,200,3800,-21); air(4.0,1.0,.28,250,5200,-19,.6,-.4); air(7.45,.75,.42,300,6500,-18,-.5,.5); air(8.1,1.3,.3,140,3000,-15,.3,-.3); air(9.35,.95,.27,180,3600,-17,-.7,.6); air(11.1,.8,.3,220,4200,-19,.7,-.5); air(12.3,.8,.27,240,4600,-18,-.7,.5); air(14.05,.8,.3,300,4200,-23,.3,-.3); air(16.45,1.9,.12,110,2600,-16,-.2,.2)
+for t_,g in((2.2,-15),(4.2,-14),(11.345,-13),(14.29,-16)): put('fx',ons(smp('d_sub/81147'),.3)[:int(1.4*SR)]*np.exp(-T(1.4)*1.8)[:,None],t_,g)
+put('fx',smp('q_glass/544402'),7.76,-24); put('fx',smp('q_glass/544402'),21.2,-27)
+# concert hall around the orchestra
+def hall(x,sec,lo_,hi_,pre,seed): y=rv(x,sec,lo_,hi_,seed); k=int(pre*SR); return np.concatenate([np.zeros((k,2)),y[:-k]])
+B['str']=f(B['str'],38)+hall(B['str'],2.9,180,6500,.022,11)*db(-5.5); B['brs']=f(B['brs'],32)+hall(B['brs'],3.0,140,4800,.026,12)*db(-6.5); B['prc']+=hall(B['prc'],2.4,90,4200,.018,13)*db(-11); B['fx']+=hall(B['fx'],2.2,250,7000,.02,14)*db(-15)
+B['drum']=B.pop('prc'); B['music']=B.pop('str')*db(MS)+B.pop('brs')*db(MB)
 x=smp('o_drip/410335'); put('fx',x,509/24-onset(x),-9); put('fx',rv(np.concatenate([x,np.zeros((SR,2))]),2.0,400,8000,8),509/24-onset(x),-12)
 # ---- voice and mix
-v=np.frombuffer(subprocess.run(['ffmpeg','-v','error','-i',H+'/../voice/OJO-voiceover-final.mp3','-ac','2','-ar',str(SR),'-f','f32le','-'],capture_output=True).stdout,np.float32).reshape(-1,2).astype(float); put('voice',f(v,55),0,2.2)
+v=np.frombuffer(subprocess.run(['ffmpeg','-v','error','-i',H+'/../voice/OJO-voiceover-final.mp3','-ac','2','-ar',str(SR),'-f','f32le','-'],capture_output=True).stdout,np.float32).reshape(-1,2).astype(float); put('voice',f(v,55),0,2.9)
+hs=f(B['voice'],4600); he=np.convolve(np.abs(hs).max(1),np.ones(240)/240,'same')[:,None]; B['voice']=B['voice']-hs*(1-np.minimum(1,(.045/np.maximum(he,1e-6))**.7))   # soften hissy s and th
 e_=np.abs(B['voice']).max(1); k=int(.03*SR); m=np.maximum.reduceat(e_,np.arange(0,N,k)); q=np.zeros(len(m)); s=0
 for i,z in enumerate(m): s=max(min(1,z/.12),s-.03/.35); q[i]=s
 duck=np.interp(np.arange(N),np.arange(len(q))*k-int(.05*SR),q)[:,None]
-stem=dict(B); mix=B['voice']+(B['amb']*db(-10*duck)+B['music']*db(-5*duck)+B['fx']*db(-9*duck)+B['drum']*db(-11*duck))
+B['music']=B['music']-.52*duck*f(B['music'],550,4200,1)   # step out of the way of the words
+tt=np.arange(N)/SR; key_=1-.62*np.interp(tt,[16.70,16.93,17.50,17.75],[0,1,1,0])[:,None]-.36*np.interp(tt,[14.45,14.62,16.0,16.35],[0,1,1,0])[:,None]-.22*np.interp(tt,[11.3,11.42,14.3,14.5],[0,1,1,0])[:,None]   # the name, then the three phrases
+for q_ in('music','drum','amb','fx'): B[q_]=B[q_]*key_
+stem=dict(B); mix=B['voice']+(B['amb']*db(-10*duck)+B['music']*db(-6.5*duck)+B['fx']*db(-9*duck)+B['drum']*db(-11*duck))
 pk=np.abs(mix).max(1); lk=int(.004*SR); w=np.maximum.reduceat(pk,np.arange(0,N,lk)); g=np.minimum(1,.80/np.maximum(w,1e-6)); 
 for i in range(len(g)-2,-1,-1): g[i]=min(g[i],g[i+1]+.25)
 for i in range(1,len(g)): g[i]=min(g[i],g[i-1]+.012)
 mix*=np.interp(np.arange(N),np.arange(len(g))*lk,g)[:,None]; fo=int(.9*SR); mix[-fo:]*=np.linspace(1,0,fo)[:,None]**1.4
-if __name__=='__main__':
+if __name__=='__main__' or 0:
     subprocess.run(['ffmpeg','-v','error','-y','-f','f64le','-ar',str(SR),'-ac','2','-i','-','-c:a','pcm_s24le',sys.argv[1]],input=mix.tobytes(),check=True)
     L=lambda x,a_,b_:20*np.log10(np.sqrt((x[int(a_*SR):int(b_*SR)]**2).mean())+1e-9)
     act=np.repeat(q>.6,k)[:N]; act=np.pad(act,(0,N-len(act))); rest=mix-B['voice']
