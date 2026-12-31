@@ -80,3 +80,7 @@ Now in film.py: A 0-101 top view, dive, skim, look up, no bottle. D 101-272 fall
 - Name on bottle larger/bolder, carved dark with a thin gold edge (`world.py`). Film is now 574 frames / 23.92 s.
 - "Òjò" 16.99-17.43 s, lightning + thunderclap 17.50 s, closing line 18.77 s. The visible bolt is a separate sharp pass (`film.py --take S --frames 420-432`), blended in `assemble.py`; `all.py` renders it too.
 - After approval: farm.json `{"script":"all.py","args":"--scale 60 --samples 28","jobs":40,"branch":"render/ojo-final"}` with a new round, then `sound.py`, `assemble.py`.
+
+### 2026-12-31 (later): glass name (awaiting approval of the still, then full render as above)
+- Precious rejected the dark/gold letters ("looks pasted"). Name is now cut into the bottle's own glass (`world.py` `cut()`: polished shoulder + V facets, slight frost), no colour. Amber container widened 1.95 -> 2.32 so the whole name sits inside it.
+- Fixed: mud layer grid size (caused black comb stripes). NEVER mix old and new frames in one rough: the E dissolve frames (343-355) must be re-rendered with everything else.
