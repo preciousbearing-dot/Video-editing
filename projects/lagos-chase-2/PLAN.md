@@ -1,5 +1,11 @@
 # Lagos chase 2: shot plan
-STATUS 31 Dec 2026: film finished and sent to Precious, waiting for his reaction (sound has only been measured, not heard). Read REFERENCES.md for the look.
+NEXT VERSION (feedback from Precious, 31 Dec 2026): graphics are loved, but the driving and hits "look like a game, like toys". Measured cause: 9-11 g weaving and about 40 g in the ram (a real car on a wet road manages about 1), constant speed, camera glued to the car, and bodies leaning INTO bends (sign bug, fixed in render.py).
+Cure, tested: physics.py (mass, tyre grip, springs, collisions), test_shots.py (three shots, operator camera through spring()), debris and contact sparks in render.py, test_sound.py. Moving test sent, branch render/lagos2-physics. Waiting for his verdict.
+If approved: move every car in shots.py to physics.py, longer shots (3-5 s, fewer cuts), roadside long-lens shots, then full render with "shots" key in farm.json, --samples 44 (fewer samples give spotted spray).
+Still weak in the test: no dents or scratches left on the cars, spray a bit like cotton balls, car drifts to the frame edge at the end of shot A.
+He also wants a DAYTIME version later: needs more detailed danfos, buildings, road and people, sun and sky light.
+
+Earlier STATUS 31 Dec 2026: film finished and sent to Precious, waiting for his reaction (sound has only been measured, not heard). Read REFERENCES.md for the look.
 Film: film.mp4 on branch render/lagos2-final. Raw frames: artifacts of GitHub run 52959171870, kept 3 days.
 Change only colour or sound: edit post.py or sound.py, then touch finish.json and push (about 10 min). Change picture: run check.py, edit farm.json, push, then put the new run id in finish.json.
 Caption must credit the car model: "Car Concept" by Khronos Group / Unity Fan, CC BY 4.0.
