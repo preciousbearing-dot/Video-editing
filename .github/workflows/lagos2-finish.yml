@@ -12,20 +12,20 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - id: c
-        run: python3 -c "import json;c=json.load(open('projects/lagos-chase-2/finish.json'));print('run='+str(c['run']));print('branch='+c['branch'])" >> $GITHUB_OUTPUT
+        run: python3 -c "import json;c=json.load(open('projects/lagos-chase-2/finish.json'));print('run='+str(c['run']));print('branch='+c['branch']);print('shots='+c.get('shots','shots'));print('sound='+c.get('sound','sound'))" >> $GITHUB_OUTPUT
       - uses: actions/setup-python@v5
         with: {python-version: '3.13'}
       - run: sudo apt-get update -q; sudo apt-get install -y -q ffmpeg; pip install -q numpy scipy opencv-contrib-python-headless OpenEXR
       - uses: actions/download-artifact@v4
         with: {path: /tmp/frames, merge-multiple: true, run-id: '${{ steps.c.outputs.run }}', github-token: '${{ github.token }}'}
       - working-directory: projects/lagos-chase-2
-        env: {BRANCH: '${{ steps.c.outputs.branch }}'}
+        env: {BRANCH: '${{ steps.c.outputs.branch }}', SHOTS: '${{ steps.c.outputs.shots }}', SOUND: '${{ steps.c.outputs.sound }}'}
         run: |
           case "$BRANCH" in render/*) ;; *) echo "branch must start with render/"; exit 1;; esac
           ls /tmp/frames/*.exr | wc -l
           ls /tmp/frames/*.exr | xargs -P 4 -n 20 python3 post.py --w 1080 --out /tmp/png
-          test "$(ls /tmp/png | wc -l)" = "$(python3 -c 'import shots;print(shots.TOTAL)')"
-          python3 sound.py /tmp/sound.wav
+          test "$(ls /tmp/png | wc -l)" = "$(python3 -c 'print(__import__(__import__("os").environ["SHOTS"]).TOTAL)')"
+          case "$SOUND$SHOTS" in *[!a-z0-9_]*) exit 1;; esac; python3 $SOUND.py /tmp/sound.wav
           ffmpeg -v error -y -framerate 24 -i /tmp/png/%04d.png -i /tmp/sound.wav -c:v libx264 -preset slow -crf 16 -maxrate 22M -bufsize 44M -pix_fmt yuv420p -colorspace bt709 -color_primaries bt709 -color_trc bt709 -movflags +faststart -c:a aac -b:a 320k -shortest /tmp/film.mp4
           ls -la /tmp/film.mp4; cd "$GITHUB_WORKSPACE"
           git config user.name "render-bot"; git config user.email "render-bot@users.noreply.github.com"
