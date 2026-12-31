@@ -210,6 +210,12 @@ def oshodi(col,cars_col):
                 xx=x-1+c*.5; sg=R.uniform(.7,1.5); pr=None
                 for k in range(9): u=k/8; p=(xx,y+32*u,h-.5-(c%2)*.4-sg*4*u*(1-u)); pr and b.cyl(pr,p,.016,.016,M['dark'],3); pr=p
             for c in range(2): b.cyl((x,y,h-.8),(x+(12 if x>0 else -8),y+R.uniform(-9,9),R.uniform(6,8)),.014,.014,M['dark'],3)
+    for y in range(-245,610,38):    # service wires and bulb strings slung right across the road
+        for c in range(4):
+            pr=None; h0,h1,sg=R.uniform(8.2,9.4),R.uniform(8.2,9.4),R.uniform(.5,1.3); y1=y+R.uniform(-5,5)
+            for k in range(13):
+                u=k/12; p=(15.4-39.6*u,y+(y1-y)*u+c*.35,h0+(h1-h0)*u-sg*4*u*(1-u)); pr and b.cyl(pr,p,.02,.02,M['dark'],3); pr=p
+                if c==0 and k%2==0 and (y//38)%2: b.box(p[0]-.07,p[1]-.07,p[2]-.2,p[0]+.07,p[1]+.07,p[2]-.04,M['bulb'])
     b.obj('oshodi',col); po,he=lamp('O',2,11.)
     for i,y in enumerate(range(-300,620,30)):
         inst(po,(-7.8,y,.9),0,col); g=inst(he,(-7.8,y,.9),0,col); g.color=(1,1,1,1); L=[light('SPOT',(-7.8+s*2.45,y,12.1),9500,(1,.60,.27),size=.14,spot=2.45,blend=.7,col_=col) for s in (-1,1)]; LAMPS.append(dict(set='oshodi',s=y,L=L,g=g,e=9500))

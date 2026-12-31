@@ -34,7 +34,7 @@ shot('hook',40,dict(hero=h,cop1=c1,cop2=c2,danfo_1=od(-5.2,8,11),danfo_2=od(5.35
 # 2 behind it, threading danfos, sign overhead
 h=od(lane((0,1.9),(.12,1.9),(.60,-1.8),(.92,-1.8),(1.42,1.9)),-216,43)
 def cam(t,h=h): x,y,_=P(h,t-.10); return dict(p=(x*.72+.35,y-3.9+.3*t,1.0),q=(P(h,t)[0]*.9,y+11,2.6),lens=23,shake=.34,focus='hero')
-shot('weave',40,dict(hero=h,danfo_1=od(1.9,-216+30*.70,13),danfo_2=od(-1.75,-216+32*1.38,11),truck_1=od(5.3,-216+32*1.05,11),danfo_3=od(-5.3,-216+31*.5,12),sedan_1=oo(-14,-130,13),sedan_2=oo(-10.6,-100,14)),cam,world='oshodi',dip=1)
+shot('weave',40,dict(hero=h,danfo_1=od(1.9,-216+30*.70,13),danfo_2=od(-1.75,-216+32*1.38,11),truck_1=od(5.3,-216+32*1.05,11),danfo_3=od(-5.3,-216+31*.5,12),sedan_1=oo(-14,-130,13),sedan_2=oo(-10.6,-100,14)),cam,world='oshodi',dip=1,heli=1,shaft=.14,beam=lambda t:((-9+7*t,-128+38*t,33),(-16+15*t+4*math.sin(t*4),-108+40*t,0),.055,.5))
 # 3 the squeeze
 R3=.72; h=od(lane((0,.25),(.5,.02)),-52,37); d=15.
 def cam(t,h=h): return dict(p=(.75,-26.5+d*t+1.4*t,.80),q=(mix(.0,.25,t),-38+d*t,1.55),lens=30,shake=.18+.9*math.exp(-((t-.62)/.09)**2),focus='hero',fstop=2.8)
@@ -47,7 +47,7 @@ shot('hunt',45,dict(hero=h,cop1=c1,cop2=c2,danfo_1=od(5.3,40,12),danfo_2=od(-5.2
 # 5 running backwards in front
 h=od(lane((0,1.8),(.35,1.8),(.85,-1.6),(1.6,-1.0)),322,42); c1=od(lane((.2,-1.9),(.9,-4.6)),322-9,43.6); c2=od(lane((.4,4.4),(1.2,2.0)),322-13,43.4); c3=od(lane((.3,0),(1.2,.4)),322-19,43)
 def cam(t,h=h): x,y,_=P(h,t-.06); return dict(p=(-.9+.35*x,y+11-1.4*t,.62),q=(P(h,t)[0]*.8,P(h,t)[1]-1.5,2.2),lens=28,shake=.32,focus='hero')
-shot('front',35,dict(hero=h,cop1=c1,cop2=c2,cop3=c3,danfo_1=od(2.0,322+29*.60+1,13),truck_1=od(5.4,358,11),sedan_1=oo(-10.7,410,13),danfo_2=oo(-14.2,372,12)),cam,world='oshodi',dip=1)
+shot('front',35,dict(hero=h,cop1=c1,cop2=c2,cop3=c3,danfo_1=od(2.0,322+29*.60+1,13),truck_1=od(5.4,358,11),sedan_1=oo(-10.7,410,13),danfo_2=oo(-14.2,372,12)),cam,world='oshodi',dip=1,heli=1,shaft=.14,beam=lambda t:((5-4*t,283+43*t,25),(-7+8*t+3*math.sin(t*4),304+42*t,0),.055,.5))
 # 6 the ramps: police above, supercar underneath
 h=bd(-330-41*.92,41,lane((0,1.8),(1.5,-.5))); c1=rd(-41*.80,41,-1.2); c2=rd(-41*.80-12,41,1.4); c3=bd(-330-41*.92-24,42,-1.8)
 def cam(t,h=h): x,y,z=P(h,t); return dict(p=B(-262-5*t,30,33-4*t),q=mv(B(-330,0,5),(x,y,z+1),.45),lens=22,shake=.10,roll=-.05,focus='hero')

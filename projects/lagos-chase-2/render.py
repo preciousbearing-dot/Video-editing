@@ -132,7 +132,7 @@ def frame(f):
             q0,q1,ha,e=BM(t+(k-1)*dt); q0=Vector(q0); q1=Vector(q1); d=q1-q0; R0=(-d).to_track_quat('Z','Y').to_euler(); L_=d.length*1.0; key(BEAM,k,q0,R0,(L_*math.tan(ha),L_*math.tan(ha),L_)); key(BL,k,q0,R0)
             if k==1: BL.data.spot_size=2*ha; BL.data.energy=e*1.5e6*(d.length/60)**2; BEAM.color=(1,1,1,min(1,e*4)*sh.get('shaft',.075)); BEAM.hide_render=BEAM.hide_render or e<=0
             if sh.get('heli'):
-                u=t+(k-1)*dt; y=G.Byaw(hs); key(HELI,k,q0+Vector((0,0,1.4)),(math.radians(-7)+.01*nzz(u,3),.03*nzz(u*.6,8),y)); key(ROTOR,k,None,(0,0,u*41))
+                u=t+(k-1)*dt; y=G.Byaw(hs) if br else 0.; key(HELI,k,q0+Vector((0,0,1.4)),(math.radians(-7)+.01*nzz(u,3),.03*nzz(u*.6,8),y)); key(ROTOR,k,None,(0,0,u*41))
         MV.extend([BEAM,BL]+([HELI,ROTOR] if sh.get('heli') else []))
     BN.data.energy=sh.get('bounce',0)*(BM(t)[3] if BM else 0)
     if BN.data.energy: BN.location=G.B(hs+6.5,-3.2,2.6); BN.rotation_euler=(Vector(sh['cars']['hero']['p'](t))+Vector((0,0,.5))-BN.location).to_track_quat('-Z','Y').to_euler()
