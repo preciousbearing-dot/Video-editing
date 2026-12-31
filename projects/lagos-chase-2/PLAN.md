@@ -1,6 +1,6 @@
 # Lagos chase 2: shot plan
 STATUS 31 Dec 2026: plan approved by Precious (full blackout and GitHub render included). All sets built, one frame of all 12 shots seen, test stills of 1, 7, 10, 12 sent. Waiting for his word on the look. Read REFERENCES.md for the look.
-Next: motion check (every third frame, small), then sound, then the full render.
+Motion check done on GitHub (580 small frames, 7 min). Fixed: police car through the camera, cars through a danfo, dark shots 6, 8, 11. Run check.py before any full render. Sound done (sound.py). Full render started: farm.json, frames land on branch render/lagos2-final. Then: post.py --w 1080 on every frame, join with sound.py output at 24 fps, check, send, delete the render branches.
 
 ## Code
 geo.py road shapes (no Blender) | tex2.py extra textures (run ../lagos-chase/tex.py first, then this) | world2.py sets | shots.py the 12 shots | render.py | post.py | sheet.sh quick contact sheet.

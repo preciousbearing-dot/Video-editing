@@ -37,7 +37,7 @@ def beammat():
     e=N.new('ShaderNodeEmission'); e.inputs[0].default_value=(.78,.90,1,1); L.new(b.outputs[0],e.inputs[1]); t=N.new('ShaderNodeBsdfTransparent'); s=N.new('ShaderNodeAddShader'); L.new(e.outputs[0],s.inputs[0]); L.new(t.outputs[0],s.inputs[1]); L.new(s.outputs[0],o.inputs['Surface']); m.cycles.emission_sampling='NONE'; return m
 ZN=[];WALL=[]
 def materials2():
-    W.materials(); w_=M['water'].node_tree.nodes; [setattr(n.inputs['Scale'],'default_value',.55) for n in w_ if n.type=='TEX_NOISE']; [(setattr(n.inputs['Strength'],'default_value',.5),setattr(n.inputs['Distance'],'default_value',.22)) for n in w_ if n.type=='BUMP']; W.IMG['road.png']=I2('road2.png'); M['road2']=W.road_mat('road2'); q_=[n for n in M['road2'].node_tree.nodes if n.type=='MAP_RANGE']; q_[1].inputs['To Min'].default_value=.80; q_[1].inputs['To Max'].default_value=.60; q_[0].inputs['From Min'].default_value=.50; q_[0].inputs['From Max'].default_value=.74
+    W.materials(); w_=M['water'].node_tree.nodes; [setattr(n.inputs['Scale'],'default_value',1.3) for n in w_ if n.type=='TEX_NOISE']; [(setattr(n.inputs['Strength'],'default_value',.5),setattr(n.inputs['Distance'],'default_value',.13)) for n in w_ if n.type=='BUMP']; W.IMG['road.png']=I2('road2.png'); M['road2']=W.road_mat('road2'); q_=[n for n in M['road2'].node_tree.nodes if n.type=='MAP_RANGE']; q_[1].inputs['To Min'].default_value=.80; q_[1].inputs['To Max'].default_value=.60; q_[0].inputs['From Min'].default_value=.50; q_[0].inputs['From Max'].default_value=.74
     ZN[:]=[zinc('zn%d'%i,c,r) for i,(c,r) in enumerate((((.20,.075,.04),(.10,.03,.015)),((.17,.16,.15),(.16,.07,.035)),((.10,.06,.045),(.20,.08,.04)),((.26,.25,.24),(.17,.10,.06)),((.05,.09,.13),(.12,.06,.04))))]
     M.update(kw=mat('kw',(.78,.78,.74),.45,bump=.35,scale=3),kb=mat('kb',(.012,.012,.013),.4,bump=.3,scale=3),lampW=lampmat('lampW',(.90,1,.86),260),lampO=lampmat('lampO',(1,.56,.22),150),beam=beammat(),mud=mat('mud',(.055,.042,.028),.55,bump=.9,scale=1.2),
       grass=mat('grass',(.022,.042,.014),.8,bump=1,scale=5),plaster=mat('plaster',(.30,.24,.17),.8,bump=.6,scale=1.5),plaster2=mat('plaster2',(.16,.20,.20),.8,bump=.6,scale=1.5),wood=mat('wood',(.085,.05,.03),.8,bump=.7,scale=6),
@@ -250,9 +250,11 @@ def bridge(col):
         if -26<xx<9: continue
         b.cyl((x,y,-1),(x,y,z-.7),1.0,1.0,M['conc'],14); b.at(x,y,z,G.math.radians(52)+u/190.); b.box(-4.3,-.9,-.9,4.3,.9,0,M['conc']); b.X=None
     b.quad((G.BX-1800,-1600,0),(G.BX+1800,-1600,0),(G.BX+1800,3200,0),(G.BX-1800,3200,0),M['water'])
-    for _ in range(520):    # swamp islands and water weed by the ramps
-        x=G.BX+R.choice((R.uniform(9,170),R.uniform(-210,-27))); y=R.uniform(-720,-215); w=R.uniform(3,13); b.at(x,y,0,R.random()*3); b.quad((-w,-w*.7,-.12),(w,-w*.6,-.1),(w*.8,w*.8,-.1),(-w*.7,w,-.1),M['mud']); b.quad((-w*.7,-w*.5,.22),(w*.7,-w*.4,.18),(w*.6,w*.5,.25),(-w*.6,w*.6,.2),M['grass' if R.random()<.7 else 'mud']); 
-        for _ in range(5): q,h=R.uniform(-w,w)*.6,R.uniform(.5,1.7); r=R.uniform(-w,w)*.5; b.quad((q-.35,r,.1),(q+.35,r,.1),(q+.7,r+.3,h),(q-.6,r-.2,h),M['leaf'])
+    for _ in range(420):    # swamp islands with reeds by the ramps
+        x=G.BX+R.choice((R.uniform(11,170),R.uniform(-210,-29))); y=R.uniform(-720,-215); w=R.uniform(2,9); n=13; rr=[w*R.uniform(.55,1.1) for _ in range(n)]; b.at(x,y,0,R.random()*3); f=lambda k,q,z:(rr[k%n]*q*math.cos(k*2*math.pi/n),rr[k%n]*q*.7*math.sin(k*2*math.pi/n),z)
+        for k in range(n): b.quad((0,0,.16),(0,0,.16),f(k,1,-.12),f(k+1,1,-.12),M['mud'])
+        for _ in range(int(9*w)):
+            k,q=R.randrange(n),R.random()**.6*.9; c=f(k,q,0); h=R.uniform(.7,2.1); d=R.uniform(-.5,.5); e=R.uniform(-.5,.5); g=R.uniform(.03,.07); b.quad((c[0]-g,c[1]-g,-.05),(c[0]+g,c[1]+g,-.05),(c[0]+d,c[1]+e,h),(c[0]+d,c[1]+e,h),M['grass'])
     b.X=None
     lattice(b,G.BX+62,-300,58,5.5,.9,M['steel'],14,.20); [b.cyl((G.BX+62-q,-300,z),(G.BX+62+q,-300,z+.4),.16,.16,M['steel'],5) for z,q in ((40,9),(47,8),(54,6))]; b.box(G.BX+61.6,-300.4,58,G.BX+62.4,-299.6,59,M['red'])
     for z,q in ((40,9),(47,8),(54,6)):

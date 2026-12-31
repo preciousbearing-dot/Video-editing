@@ -36,7 +36,7 @@ PUFF=[bpy.data.objects.new('p',PM[k%4]) for k in range(620)]; [C['fx'].objects.l
 for o in PUFF: o.visible_shadow=False; o.visible_diffuse=False
 def ico(m,r):
     b=W.MB(); b.cyl((0,0,-r),(0,0,r),r*.8,r*.5,m,5); return b.obj('d',C['fx'])
-DROP=pool(620,lambda:ico(W.M['drop'],.015)); SPARK=pool(430,lambda:ico(W.M['spark'],.010))
+DROP=pool(620,lambda:ico(W.M['drop'],.015)); SPARK=pool(430,lambda:ico(W.M['spark'],.022))
 BN=W.light('AREA',(0,0,-60),0,(.85,.93,1),size=2.2,col_=C['fx']); BN.visible_camera=False; BN.visible_glossy=False; SUN=W.light('SUN',(0,0,50),.085,(.62,.75,1),(math.radians(28),math.radians(18),0),size=.3); SL=W.light('POINT',(0,0,-50),0,(1,.5,.15),size=.2,col_=C['fx'])
 # sky: dark blue above, sodium glow near the horizon, faint cloud
 w=bpy.data.worlds.new('w'); sc.world=w; w.use_nodes=True; N=w.node_tree.nodes; Lk=w.node_tree.links; bg=N['Background']; tc=N.new('ShaderNodeTexCoord'); sep=N.new('ShaderNodeSeparateXYZ'); Lk.new(tc.outputs['Generated'],sep.inputs[0]); rp=N.new('ShaderNodeValToRGB'); e=rp.color_ramp.elements; e[0].position=.0; e[0].color=(.060,.030,.016,1); e[1].position=.50; e[1].color=(.0012,.0028,.0085,1); m=e.new(.13); m.color=(.012,.010,.016,1); Lk.new(sep.outputs[2],rp.inputs[0])
