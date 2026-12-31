@@ -1,5 +1,17 @@
 # Lagos chase 2: shot plan
-STATUS: waiting for Precious to approve this plan. Nothing built or rendered yet. Read REFERENCES.md for the look.
+STATUS 31 Dec 2026: plan approved by Precious (full blackout and GitHub render included). All sets built, one frame of all 12 shots seen, test stills of 1, 7, 10, 12 sent. Waiting for his word on the look. Read REFERENCES.md for the look.
+Next: motion check (every third frame, small), then sound, then the full render.
+
+## Code
+geo.py road shapes (no Blender) | tex2.py extra textures (run ../lagos-chase/tex.py first, then this) | world2.py sets | shots.py the 12 shots | render.py | post.py | sheet.sh quick contact sheet.
+Cars, materials and mesh tools come from ../lagos-chase/world.py.
+## Learned
+- Speed here at --scale 55 --samples 18, two processes: 80-160 s a frame, so about 10 h for all 580. Too slow: use GitHub (point film-farm.yml at this folder and run both texture scripts first).
+- Modelled gloves looked fake, so shot 7 shows only wheel top, dials and mirror.
+- Shot 8 needs the helicopter in the sky, otherwise it is empty.
+- The light circle in shot 12 must stay on the deck and dim enough to show the tyre tracks.
+- Billboards carry only our own names: OJO perfume and StudyFolio.
+- Weak spots to watch in motion: soft water reflections, dark lower half in shot 8, empty sky in shots 2 and 5.
 Vertical 1080x1920, 24 fps, 144 BPM (10 frames a beat), 580 frames = 24.2 s. Night, after rain. No faces, no real brands, police force or number plates.
 
 Story: police and a helicopter hunt one supercar from Oshodi to Third Mainland Bridge. They trap it. The lights go out, and it is gone.

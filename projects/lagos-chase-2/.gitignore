@@ -1,0 +1,10 @@
+out/
+png/
+assets/tex/
+__pycache__/
+*.exr
+*.log
+*.jpg
+st/
+old/
+crop.png

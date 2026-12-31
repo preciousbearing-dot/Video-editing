@@ -1,0 +1,38 @@
+"""post.py in.exr... --out dir : lens and film finish. Fog from depth, bloom, streaks, filmic curve, grade, fringing, grain."""
+import OpenEXR, numpy as np, sys, os, cv2, argparse
+import shots as X
+def read(p):
+    with OpenEXR.File(p) as f:
+        ch={k:v for p in f.parts for k,v in p.channels.items()}; g=lambda *n:next(ch[k] for k in ch if any(k.endswith(x) for x in n)).pixels
+        k=next(k for k in ch if 'Combined' in k); c=ch[k].pixels; c=c[...,:3] if c.ndim==3 else np.stack([g('Combined.'+q) for q in 'RGB'],-1)
+        z=next(ch[k].pixels for k in ch if 'Mist' in k)
+    return np.nan_to_num(c.astype(np.float32),posinf=1e3),(z if z.ndim==2 else z[...,0]).astype(np.float32)
+GRADE=dict(exp=1.0)
+def finish(c,z,f):
+    h,w=c.shape[:2]; s=h/1920; sh=next(q for q in X.S if q['f0']<=f<q['f0']+q['n']); br=sh.get('world')=='bridge'
+    c=np.clip(c,0,400)
+    d=np.clip(z,0,1)*4000; k=sh.get('fog',{'hunt':.0016,'found':.00055,'gone':.0007,'ramps':.0011,'lagoon':.0011}.get(sh['name'],.0022 if br else .0052)); fog=1-np.exp(-d*k)
+    lp=cv2.GaussianBlur(cv2.resize(np.minimum(c,6),(w//8,h//8),interpolation=cv2.INTER_AREA),(0,0),26*s); lp=cv2.resize(lp,(w,h),interpolation=cv2.INTER_CUBIC)
+    fc=lp*.62+np.array([.020,.022,.030],np.float32); c=c*(1-fog[...,None]*.78)+fc*fog[...,None]*.78
+    hot=np.maximum(c-1.0,0); hot=hot/(1+hot*.012); bl=0
+    for sg,wt,dv in ((3,.10,1),(9,.055,2),(28,.032,4),(80,.022,8),(190,.012,16)):
+        q=cv2.resize(hot,(w//dv,h//dv),interpolation=cv2.INTER_AREA); q=cv2.GaussianBlur(q,(0,0),max(.6,sg*s/dv)); bl=bl+cv2.resize(q,(w,h),interpolation=cv2.INTER_LINEAR)*wt
+    st=cv2.resize(np.maximum(c-9,0),(w//4,h//4),interpolation=cv2.INTER_AREA); st=np.minimum(st,60); st=cv2.GaussianBlur(st,(0,0),sigmaX=95*s,sigmaY=.7); st=cv2.resize(st,(w,h))*np.array([.35,.6,1.2],np.float32)*.022*{'hunt':.15,'found':.22,'gone':.22,'ramps':.4}.get(sh['name'],1)
+    c=c+bl*np.array([1.08,1,.96],np.float32)+st
+    c*=1.55*GRADE['exp']*sh.get('ev',1)
+    # filmic curve (ACES fit, applied after a slight desaturating matrix so hot lights go to white like film)
+    A=np.array([[.76,.17,.07],[.08,.84,.08],[.05,.13,.82]],np.float32); c=c@A.T; c=c*(2.51*c+.03)/(c*(2.43*c+.59)+.14); B=np.linalg.inv(A).astype(np.float32); c=np.clip(c@(np.eye(3,dtype=np.float32)*.35+B*.65).T,0,1)
+    c=c**(1/2.2); l=c.mean(-1,keepdims=True)
+    c=c+(1-l)**3*np.array([-.012,.004,.020],np.float32)+l**2*np.array([.018,.004,-.016],np.float32); c=l+(c-l)*1.13
+    y,x=np.mgrid[0:h,0:w].astype(np.float32); u=(x-w/2)/(h/2); v=(y-h/2)/(h/2); r2=u*u+v*v
+    for ch,q in ((0,.0016),(2,-.0016)): c[...,ch]=cv2.remap(c[...,ch],x+(x-w/2)*q*r2,y+(y-h/2)*q*r2,cv2.INTER_LINEAR,borderMode=cv2.BORDER_REPLICATE)
+    c*=(1-.30*np.clip(r2-.15,0,2))[...,None]
+    sf=cv2.GaussianBlur(c,(0,0),1.1*s+.2); c=c+(c-sf)*.35
+    R=np.random.RandomState(f); g=cv2.GaussianBlur(R.randn(h,w).astype(np.float32),(0,0),.75)*1.5; l=np.clip(c.mean(-1),0,1); c=c+(g*.017*(.35+1.3*np.sqrt(l)*(1-l)))[...,None]
+    return (np.clip(c,0,1)*255+.5).astype(np.uint8)
+if __name__=='__main__':
+    a=argparse.ArgumentParser(); a.add_argument('i',nargs='+'); a.add_argument('--out',default='png'); a.add_argument('--w',type=int,default=0); a=a.parse_args(); os.makedirs(a.out,exist_ok=True)
+    for p in a.i:
+        f=int(os.path.basename(p)[:4]); c,z=read(p); z=cv2.GaussianBlur(cv2.medianBlur(z,5),(0,0),1.3)
+        if a.w: k=(a.w,a.w*16//9); c=np.maximum(cv2.resize(np.minimum(c,400),k,interpolation=cv2.INTER_CUBIC),0); z=cv2.resize(z,k,interpolation=cv2.INTER_LINEAR)
+        cv2.imwrite(f'{a.out}/{f:04d}.png',finish(c,z,f)[...,::-1])
