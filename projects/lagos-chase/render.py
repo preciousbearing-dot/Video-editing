@@ -5,6 +5,7 @@ sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
 from mathutils import Vector, Matrix, Euler, Quaternion
 import world as W, shots as X
 a=argparse.ArgumentParser(); a.add_argument('--frames'); a.add_argument('--list'); a.add_argument('--scale',type=int,default=100); a.add_argument('--samples',type=int,default=48); a.add_argument('--out',default='out'); a.add_argument('--every',default='0/1'); a=a.parse_args()
+a.out=os.path.abspath(a.out)   # Blender on Windows sends relative paths to the root of the drive
 fr=[int(x) for x in a.list.split(',')] if a.list else list(range(int(a.frames.split('-')[0]),int(a.frames.split('-')[1])+1)) if a.frames else list(range(X.TOTAL))
 i,n=map(int,a.every.split('/')); fr=fr[i::n]; os.makedirs(a.out,exist_ok=True); fr=[f for f in fr if not os.path.exists(f'{a.out}/{f:04d}.exr')]
 bpy.ops.wm.read_factory_settings(use_empty=True); sc=bpy.context.scene; W.materials(); W.load_car()
