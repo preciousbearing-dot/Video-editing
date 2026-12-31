@@ -1,1 +1,1 @@
-{"script": "film.py", "args": "--scale 60 --samples 28", "jobs": 38, "round": 4, "branch": "render/ojo-final"}
+{"script": "all.py", "args": "--scale 60 --samples 26", "jobs": 40, "round": 5, "branch": "render/ojo-final"}
