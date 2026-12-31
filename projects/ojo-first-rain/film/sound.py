@@ -58,7 +58,7 @@ for tt in np.arange(9.0,16.3,.21)+R.uniform(-.07,.07,35): put('fx',smp('o_drip/'
 x=smp('o_soil/569737'); put('fx',f(x,500,6500)[:int(1.4*SR)]*np.exp(-T(1.4)*2.2)[:,None],14.30,-22)
 t=T(1.7); st=f(R.randn(len(t)),1400,5200)*(np.sin(np.pi*t/1.7)**2)*(.5+.5*np.sin(2*np.pi*(9+13*t)*t)); put('fx',st,14.45,-31)
 # ---- drums, 0.585 s a beat from the storm; build, peak, stop dead on END
-bt=.585; g0=lambda t:-9+7*np.clip((t-STORM)/(END-STORM),0,1)
+bt=.585; g0=lambda t:-13+5.5*np.clip((t-STORM)/(END-STORM),0,1)
 dj=[smp('o_djembe/'+k) for k in('460944','460947','460945')]; sh=[smp('o_shekere/'+k) for k in('506383','640')]
 for b in range(14):
     t0=STORM+b*bt; lv=g0(t0)
@@ -83,11 +83,11 @@ for k,(tt,h) in enumerate([(16.66,4),(17.02,6),(17.38,8),(18.02,5.0397),(18.55,6
 B['music']+=rv(B['music'],2.6,250,6000,5)*db(-8)
 x=smp('o_drip/410335'); put('fx',x,509/24-onset(x),-9); put('fx',rv(np.concatenate([x,np.zeros((SR,2))]),2.0,400,8000,8),509/24-onset(x),-12)
 # ---- voice and mix
-v=np.frombuffer(subprocess.run(['ffmpeg','-v','error','-i',H+'/../voice/OJO-voiceover-final.mp3','-ac','2','-ar',str(SR),'-f','f32le','-'],capture_output=True).stdout,np.float32).reshape(-1,2).astype(float); put('voice',f(v,55),0,3.5)
+v=np.frombuffer(subprocess.run(['ffmpeg','-v','error','-i',H+'/../voice/OJO-voiceover-final.mp3','-ac','2','-ar',str(SR),'-f','f32le','-'],capture_output=True).stdout,np.float32).reshape(-1,2).astype(float); put('voice',f(v,55),0,2.2)
 e_=np.abs(B['voice']).max(1); k=int(.03*SR); m=np.maximum.reduceat(e_,np.arange(0,N,k)); q=np.zeros(len(m)); s=0
 for i,z in enumerate(m): s=max(min(1,z/.12),s-.03/.35); q[i]=s
 duck=np.interp(np.arange(N),np.arange(len(q))*k-int(.05*SR),q)[:,None]
-stem=dict(B); mix=B['voice']+(B['amb']*db(-6.5*duck)+B['music']*db(-3.5*duck)+B['fx']*db(-4.5*duck)+B['drum']*db(-6*duck))
+stem=dict(B); mix=B['voice']+(B['amb']*db(-10*duck)+B['music']*db(-5*duck)+B['fx']*db(-9*duck)+B['drum']*db(-11*duck))
 pk=np.abs(mix).max(1); lk=int(.004*SR); w=np.maximum.reduceat(pk,np.arange(0,N,lk)); g=np.minimum(1,.80/np.maximum(w,1e-6)); 
 for i in range(len(g)-2,-1,-1): g[i]=min(g[i],g[i+1]+.25)
 for i in range(1,len(g)): g[i]=min(g[i],g[i-1]+.012)
@@ -95,6 +95,9 @@ mix*=np.interp(np.arange(N),np.arange(len(g))*lk,g)[:,None]; fo=int(.9*SR); mix[
 if __name__=='__main__':
     subprocess.run(['ffmpeg','-v','error','-y','-f','f64le','-ar',str(SR),'-ac','2','-i','-','-c:a','pcm_s24le',sys.argv[1]],input=mix.tobytes(),check=True)
     L=lambda x,a_,b_:20*np.log10(np.sqrt((x[int(a_*SR):int(b_*SR)]**2).mean())+1e-9)
+    act=np.repeat(q>.6,k)[:N]; act=np.pad(act,(0,N-len(act))); rest=mix-B['voice']
+    for a_,b_ in((8.4,11.3),(11.4,12.6),(12.7,14.5),(14.6,16.4),(16.9,17.5),(17.8,21)):
+        z=np.zeros(N,bool); z[int(a_*SR):int(b_*SR)]=1; z&=act; print(f'words {a_}-{b_}: voice over background {10*np.log10((B["voice"][z]**2).mean()/(rest[z]**2).mean()):.1f} dB')
     print('sec   mix  voice  rest'); 
     for a_,b_ in((0,2),(2,4.1),(4.4,6.4),(6.98,7.5),(7.5,8.4),(8.5,9.9),(9.9,11.3),(11.4,12.5),(12.5,14.3),(14.3,16.5),(16.62,17),(17,17.45),(17.9,21),(21.1,21.5),(21.6,22.6)): print(f'{a_:5.1f} {L(mix,a_,b_):6.1f} {L(B["voice"],a_,b_):6.1f} {L(mix-B["voice"],a_,b_):6.1f}')
     open(H+'/used_sounds.txt','w').write('\n'.join(sorted(set(used))))

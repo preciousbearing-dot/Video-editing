@@ -159,13 +159,17 @@ def step(k,f):
     if k=='H':
         g=.98*e(min(1,max(0,(f-s0-2)/44.)))**.9; aim(lerp((-1.6,-27.2,3.2),(-.9,-26.0,4.2),t),lerp((SH[0]-.30,SH[1],1.35),(SH[0]-.25,SH[1],1.65),t),(SH[0],SH[1]-.1,1.3),0,.012,f); live(crumbs(g,M)); live(shoot(g,S['lm'],M['water'],.03*math.sin(f*.3))); live(rain(f,S['rm'],110,(-10,12,-12,24,16),v=40,L=.7,seed=11)); live(rivulets(f,M['water'],S['root'],6,rate=.5))
     if k=='I':
-        q=1-(1-t)**1.8; aim(lerp((-4.2,-50,7.0),(-2.6,-45,6.6),q),(0.35,0,7.0),(0,-1.7,4),0,.02,f); live(crumbs(1.,M)); live(shoot(1.,S['lm'],M['water'],.04*math.sin(f*.09))); live(rivulets(f,M['water'],S['root'],4,rate=.30))
-        # the last drip: swells under the cap, lets go, lands in the water in front
-        d0,d1=500,509; v,q_=W.ico(3); dx,dy=.55,-3.6
-        if 478<=f<d0: g=(f-478)/22; live(W.mesh('drip',v*np.array([.10,.10,.13])*(.3+.7*g)+[1.02,-1.12,6.95-.10*g],q_,[M['water']]))
-        elif d0<=f<d1: u=(f-d0)/(d1-d0); live(W.mesh('drip',v*np.array([.11,.11,.15])+[1.02+.1*u,-1.12-3.2*u,6.85-6.9*u*u],q_,[M['water']]))
-        elif d1<=f<d1+12:
-            vx=C.VX; C.VX=.03; v,q_=C.water(.0012+.0019*(f-d1)); C.VX=vx; g=f-d1; live(W.mesh('drip',v*[.42,.42,.42*(1 if g<8 else (12-g)/5)]+[1.12,-4.32,max(-.05,float(GH(np.array([1.12]),np.array([-4.32]))[0]))],q_,[M['water']]))
+        q=1-(1-t)**1.8; aim(lerp((-4.2,-50,7.0),(-2.6,-45,6.6),q),(0.35,0,7.0),(0,-1.7,4),0,.02,f); live(crumbs(1.,M)); live(shoot(1.,S['lm'],M['water'],.04*math.sin(f*.09)-.10*float(ss(420,498,f))*(f<500)+(f>=500)*.13*math.exp(-(f-500)/9)*math.sin((f-500)*.75-.9))); live(rivulets(f,M['water'],S['root'],4,rate=.30))
+        # the last drip: hangs from the leaf, lets go, the leaf springs back, the drop lands
+        global TIP
+        d0,d1=500,509; v,q_=W.ico(3); lv=next(o for o in S['live'] if o.name.startswith('leaves')); m_=lv.data; c=np.empty(len(m_.vertices)*3,np.float32); m_.vertices.foreach_get('co',c); c=np.array([lv.matrix_world@Vector(p) for p in c.reshape(-1,3)[[33*25+12,34*25+33*25+12]]]); tp=c[c[:,0].argmin()]
+        if f<d0: g=ss(400,498,f); TIP=tp; live(W.mesh('drip',v*np.array([.15,.15,.15+.05*g])*(.45+.55*g)+tp+[0,0,-.10*g],q_,[M['water']]))
+        else:
+            if TIP is None: TIP=tp
+            gz=float(GH(np.array([TIP[0]]),np.array([TIP[1]]))[0]); u=(f-d0)/(d1-d0)
+            if f<d1: live(W.mesh('drip',v*np.array([.135,.135,.175])+[TIP[0],TIP[1],TIP[2]-.12+(gz-TIP[2]+.12)*u*u],q_,[M['water']]))
+            elif f<d1+14: vx=C.VX; C.VX=.026; v,q_=C.water(.0012+.0017*(f-d1)); C.VX=vx; g=f-d1; live(W.mesh('drip',v*[.42,.42,.55*(1 if g<8 else (14-g)/7)]+[TIP[0],TIP[1],gz-.01],q_,[M['water']]))
+TIP=None
 cur=None
 for f in fr:
     p=f'{a.out}/{f:04d}.exr'
