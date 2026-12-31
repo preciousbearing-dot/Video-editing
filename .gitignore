@@ -3,3 +3,5 @@
 *.wav
 models/
 node_modules/
+__pycache__/
+*.exr
