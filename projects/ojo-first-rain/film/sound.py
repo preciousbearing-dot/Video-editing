@@ -39,7 +39,7 @@ def pad(fr,d,a=1.2,seed=0):
 # ---- ambience
 B['amb']+=loop(f(smp('o_drywind/112296'),70,5200),DUR)*env([(0,-15),(2.2,-13),(3.9,-16),(4.35,-60),(23,-60)])
 put('amb',f(smp('o_rumble/581124'),None,900),.9,-17)
-B['amb']+=np.roll(loop(f(smp('o_rain/380153',3),160,11000),DUR),0)*env([(0,-70),(7.9,-70),(8.42,-13),(9.6,-10.5),(11.3,-11),(14.2,-13),(16.6,-21),(18.5,-33),(21,-44),(23,-60)])
+B['amb']+=np.roll(loop(f(smp('o_rain/380153',3),160,11000),DUR),0)*env([(0,-70),(7.75,-70),(8.1,-34),(8.42,-17),(9.0,-12),(9.6,-10.5),(11.3,-11),(14.2,-13),(16.6,-21),(18.5,-33),(21,-44),(23,-60)])
 B['amb']+=loop(f(smp('o_rain/200272',8),220,9000),DUR)[::-1]*env([(0,-70),(8.1,-70),(8.6,-15),(12,-14),(14.3,-17),(16.6,-24),(19,-42),(23,-60)])
 B['amb']+=loop(f(smp('o_birds/453852',20,30),300,9000),DUR)*env([(0,-70),(15.6,-70),(17.2,-25),(19,-21),(21.6,-21),(23,-40)])
 # ---- the drop: near silence, then the hit
@@ -47,9 +47,8 @@ t=T(3.4); sub=np.sin(2*np.pi*np.cumsum(34+52*np.exp(-t/.10))/SR)*np.exp(-t*1.55)
 x=f(smp('o_boom/255111'),None,2600); put('fx',x,HIT-onset(x),-14)
 x=smp('o_splash/398039'); y=x[int(max(0,onset(x)-.02)*SR):]; n_=len(y); slow=np.stack([np.interp(np.arange(0,n_,.42),np.arange(n_),y[:,k]) for k in(0,1)],1); put('fx',f(slow,90),HIT,-7); put('fx',f(y,900),HIT,-15)
 x=smp('o_soil/569745'); put('fx',f(x[int(onset(x)*SR):],250,7000)*np.exp(-T(len(x)/SR)[:len(x)-int(onset(x)*SR)]*1.6)[:,None],HIT+.05,-17)
-for k,(tt,g) in enumerate([(7.42,-24),(7.66,-27),(7.83,-25),(8.05,-28)]): put('fx',smp('o_drip/'+['273870','273868','166325','166320'][k]),tt,g,[-.5,.4,.1,-.3][k])
 # ---- storm: thunder follows the lightning in film.py
-for tt,p,g,d,pan in((8.74,'o_thunder/840628',-6,3.2,.35),(9.97,'o_rumble/347562',-11,3.0,-.4),(10.63,'o_thunder/253953',-4.5,3.6,-.15),(13.37,'o_thunder/505113',-10,3.0,.3),(15.2,'o_rumble/319565',-19,6.5,-.2)):
+for tt,p,g,d,pan in((8.74,'o_thunder/840628',-6,3.2,.35),(9.97,'o_rumble/347562',-11,3.0,-.4),(10.63,'o_thunder/253953',-4.5,3.6,-.15),(11.57,'o_thunder/505113',-13,3.0,-.3),(13.37,'o_thunder/505113',-10,3.0,.3),(15.2,'o_rumble/319565',-19,6.5,-.2)):
     x=smp(p); o=onset(x,.5) if 'thunder' in p else 0; x=x[int(max(0,o-.03)*SR):][:int(d*SR)]; w=np.ones(len(x)); k=int(min(1.4,d*.5)*SR); w[-k:]=np.linspace(1,0,k)**1.5; put('fx',f(x,30,9500)*w[:,None],tt,g,pan)
 for tt in np.arange(9.0,16.3,.21)+R.uniform(-.07,.07,35): put('fx',smp('o_drip/'+R.choice(['273870','166325','166320'])),tt,R.uniform(-34,-26),R.uniform(-.7,.7))
 # shoot: soil gives way, then a soft stretch upwards
@@ -93,14 +92,13 @@ strike(HIT,0); H_(GG+'gong_hit_ff.wav',HIT,-9,-3,d=5.5)
 x=ons(smp('q_braam/428576'),.6); put('brs',f(x[:int(2.2*SR)],30,5200)*np.exp(-T(2.2)*1.1)[:len(x[:int(2.2*SR)]),None],HIT,-9)
 for m,i,g in((26,'tuba',-1),(38,'tbn',-2),(45,'tbn',-3),(50,'hn',-3),(53,'hn',-4),(57,'hn',-4)): P(i,m,HIT,.95,.95,g,rel=.6,shape=[(0,1.2),(.4,.8),(1,.4)])
 for m,i in((26,'cb'),(38,'vc'),(50,'vc'),(57,'vla'),(62,'vla'),(69,'vln'),(74,'vln')): P(i,m,HIT,.7,.9,-4,rel=.5,shape=[(0,1.2),(1,.5)])
-for k,m in enumerate((58,62,65,69,70,74,77,81,82,86,89,93)): P('harp',m,7.72+k*.045,1.8,.55,-11+k*.25)
 for m,i in((46,'vc'),(65,'vla'),(74,'vln'),(81,'vln')): P(i,m,7.74,.62,.45,-9,att=.2,rel=.12,shape=[(0,.5),(1,1.3)])
 ending_at(O.load(O.V+CY+'roll2_cresc.wav')/.5,STORM,-15,.8,'prc')
 # --- 8.42-16.62 the storm
 CH=[(0,2,38,(50,57,62,65)),(2,2,34,(50,58,62,65)),(4,1,36,(52,55,60,64)),(5,2,41,(53,57,62,65)),(7,3,34,(53,58,62,69)),(10,2,31,(50,55,58,62)),(12,2,33,(52,57,61,64))]
 for n_,(b0,l,root,ch) in enumerate(CH):
     t0=b_(b0); d=l*bt; up=n_/6; g=-4+2.5*up
-    strike(t0,-6.5+1.0*up,38 if root in(38,41,34,31) else 45) if b0 in(0,10) else timp(45 if root==33 else 43,t0,-9)
+    strike(t0,-6.5+1.0*up,38 if root in(38,41,34,31) else 45) if b0 in(0,5,10) else timp(45 if root==33 else 43,t0,-9)
     for m,i,q in((root,'tuba',-6),(root+12,'tbn',-5),(root+19 if root!=36 else 55,'tbn',-8)): P(i,m,t0,d*.92,.55+.35*up,g+q,rel=.2,shape=[(0,1.25),(.25,.8),(1,1)])
     P('cb',root if root>28 else root+12,t0,d,.8,g-5,rel=.15)
     for m in ch[:2]: P('hn',m,t0,d*.95,.5+.3*up,g-9,rel=.25)
@@ -145,7 +143,11 @@ def air(t,d,pk,lo_,hi_,g,p0=-.6,p1=.6):
     q=T(d); u=q/d; en=np.where(u<pk,(u/pk)**2.4,((1-u)/(1-pk))**1.8); n=R.randn(len(q)); y=np.zeros(len(q)); 
     for k in range(6): c=lo_*(hi_/lo_)**(k/5); y+=f(n,c*.75,c*1.33)*np.exp(-((np.log(c/lo_)/np.log(hi_/lo_)-np.interp(u,[0,pk,1],[.1,.9,.3]))/.28)**2)
     y=y/abs(y).max()*en; pn=np.linspace(p0,p1,len(y)); put('fx',np.stack([y*np.clip(1-pn,0,1),y*np.clip(1+pn,0,1)],1),t,g)
-air(0,4.0,.45,90,1100,-23,-.3,.3); air(8.0,1.6,.27,140,2600,-17,.3,-.3); air(13.7,1.6,.38,160,2200,-25,-.2,.2); air(16.1,2.6,.22,100,1800,-20,-.2,.2)   # only where the four takes breathe
+air(0,3.0,.42,110,1700,-18,-.4,.4); air(4.9,2.1,.80,140,2400,-24,-.2,.2); air(8.0,3.2,.35,120,2400,-18,.3,-.3); air(11.0,2.0,.28,150,3000,-17,-.5,.4); air(16.1,2.6,.22,100,1800,-20,-.2,.2)
+# after the first drop: silence, then one, two, and they come. Same frames as FIRST in film.py
+for k,(fr_,g) in enumerate(((184,-7),(190,-8),(194,-9),(196,-9),(198,-10),(200,-10),(201,-11),(203,-11),(204,-11),(205,-12))):
+    x=smp('o_drip/'+['410335','166325','273868','166320'][k%4]); put('fx',x,fr_/24-onset(x),g,(-.1,.3,-.4,.2,-.6,.5,.7,-.7,.4,-.3)[k]); put('prc',f(tka[k%2],60,900)[:int(.5*SR)]*np.exp(-T(.5)*7)[:,None],fr_/24,g-8,(-.1,.3,-.4,.2,-.6,.5,.7,-.7,.4,-.3)[k])
+    if k<4: P('harp',(74,77,81,86)[k],fr_/24,1.6,.5,-13)
 for t_,g in((4.2,-17),(14.29,-18)): put('fx',ons(smp('d_sub/81147'),.3)[:int(1.4*SR)]*np.exp(-T(1.4)*1.8)[:,None],t_,g)
 put('fx',smp('q_glass/544402'),7.76,-24); put('fx',smp('q_glass/544402'),21.2,-27)
 # concert hall around the orchestra

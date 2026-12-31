@@ -1,1 +1,1 @@
-{"script": "all.py", "args": "--scale 34 --samples 12", "jobs": 19, "round": 7, "branch": "render/ojo-preview"}
+{"script": "all.py", "args": "--scale 36 --samples 12", "jobs": 19, "round": 8, "branch": "render/ojo-preview"}

@@ -88,9 +88,9 @@ def ico(sub=1):
 def grains(pos,size,mat,name='grains',seed=1,sub=2,attrs=None,rough=.3):
     R=np.random.RandomState(seed); v,f=ico(sub); n=len(pos); B=np.stack([v*(1+rough*R.randn(len(v),1)*(.55 if sub>1 else .6)) for _ in range(12)]); k=R.randint(0,12,n); a=R.randn(n,3,3); q=np.linalg.qr(a)[0]; sc=size[:,None]*R.uniform(.6,1.25,(n,3)); V=np.einsum('nij,nvj->nvi',q,B[k]*sc[:,None])+pos[:,None]; F=(f[None]+(np.arange(n)*len(v))[:,None,None]).reshape(-1,3)
     A={'deep':np.zeros(n*len(v)),'wet':np.repeat(attrs,len(v)) if attrs is not None else np.zeros(n*len(v))}; return mesh(name,V.reshape(-1,3),F,[mat],attrs=A,smooth=False)
-def scatter(mat,n=26000,extra=None,calm=None):
+def scatter(mat,n=26000,extra=None,calm=None,far=None):
     # calm(x,y)->0..1 shrinks stones where something small must stay visible
-    R=np.random.RandomState(8); r=34*R.rand(n)**.8; a=R.uniform(0,6.283,n); x=r*np.cos(a); y=r*np.sin(a)-6; h,c=height(x,y); s=.018+.05*R.pareto(3.2,n); s=np.minimum(s,.34); w=np.zeros(n)
+    R=np.random.RandomState(8); fx_,fy_,fr_=far or (0,-6,34); r=fr_*R.rand(n)**.8; a=R.uniform(0,6.283,n); x=r*np.cos(a)+fx_; y=r*np.sin(a)+fy_; h,c=height(x,y); s=.018+.05*R.pareto(3.2,n); s=np.minimum(s,.34); w=np.zeros(n)
     if calm: s=np.minimum(s,.34*(1-calm(x,y))+.05)
     if extra: h,w=extra(x,y,h,w)
     return grains(np.stack([x,y,h+s*.3],1),s,mat,attrs=w)
@@ -179,3 +179,11 @@ def card(loc,to,rad,k,col=(1,.74,.42)):
     """hidden glow card: only seen through glass, the way product photographers light liquid"""
     t=NT('card'); e=t.n('Emission'); e.inputs[0].default_value=(*col,1); tc=t.n('TexCoord'); g=t.n('TexGradient',gradient_type='SPHERICAL'); t.l(tc.outputs['Object'],g.inputs[0]); p=t.n('Math',operation='POWER'); p.inputs[1].default_value=1.4; t.l(g.outputs[1],p.inputs[0]); m=t.n('Math',operation='MULTIPLY'); m.inputs[1].default_value=k; t.l(p.outputs[0],m.inputs[0]); t.l(m.outputs[0],e.inputs[1]); tr=t.n('BsdfTransparent'); a=t.n('AddShader'); t.l(e.outputs[0],a.inputs[0]); t.l(tr.outputs[0],a.inputs[1]); t.l(a.outputs[0],t.out.inputs[0])
     o=mesh('card',[(-1,-1,0),(1,-1,0),(1,1,0),(-1,1,0)],[(0,1,2,3)],[t.m]); o.scale=(rad,rad,rad); o.location=loc; o.rotation_euler=(Vector(to)-Vector(loc)).to_track_quat('-Z','Y').to_euler(); o.visible_camera=False; o.visible_diffuse=False; o.visible_glossy=False; o.visible_shadow=False; return o
+
+def mudsheet(root):
+    """red mud caked on the front of the glass, over the engraved name. Returns its 'wash' socket: 0 = covered, about 1.6 = clean"""
+    t=NT('mud'); tc=t.n('TexCoord'); am=t.n('Attribute',attribute_name='mud'); vw=t.n('Value'); mp=t.n('Mapping'); mp.inputs['Scale'].default_value=(1.35,1.,.55); mp.inputs['Location'].default_value=(3.1,0,1.7); t.l(tc.outputs['Object'],mp.inputs[0]); nm=t.n('TexNoise'); t.set(nm,Scale=1.05,Detail=8.,Roughness=.60); t.l(mp.outputs[0],nm.inputs['Vector']); n2=t.n('TexNoise'); t.set(n2,Scale=9.,Detail=8.,Roughness=.65); t.l(tc.outputs['Object'],n2.inputs['Vector'])
+    z1=t.n('Math',operation='MULTIPLY_ADD'); z1.inputs[1].default_value=3.6; z1.inputs[2].default_value=-1.8; t.l(nm.outputs[0],z1.inputs[0]); z2=t.n('Math',operation='ADD'); t.l(z1.outputs[0],z2.inputs[0]); t.l(am.outputs['Fac'],z2.inputs[1]); z3=t.n('Math',operation='SUBTRACT'); t.l(z2.outputs[0],z3.inputs[0]); t.l(vw.outputs[0],z3.inputs[1]); z4=t.n('Math',operation='MULTIPLY',use_clamp=True); z4.inputs[1].default_value=5.; t.l(z3.outputs[0],z4.inputs[0]); gt=t.n('Math',operation='GREATER_THAN'); gt.inputs[1].default_value=.03; t.l(am.outputs['Fac'],gt.inputs[0]); z5=t.n('Math',operation='MULTIPLY'); t.l(z4.outputs[0],z5.inputs[0]); t.l(gt.outputs[0],z5.inputs[1])
+    p=t.n('BsdfPrincipled'); t.set(p,Roughness=.40,Specular_IOR_Level=.5); rm=t.n('ValToRGB'); e=rm.color_ramp.elements; e[0].position=.32; e[0].color=(.13,.032,.012,1); e[1].position=.68; e[1].color=(.42,.135,.055,1); t.l(n2.outputs[0],rm.inputs[0]); t.l(rm.outputs[0],p.inputs['Base Color']); h=t.n('Math',operation='MULTIPLY_ADD'); h.inputs[1].default_value=.35; t.l(n2.outputs[0],h.inputs[0]); t.l(z4.outputs[0],h.inputs[2]); b=t.n('Bump'); t.set(b,Strength=.9,Distance=.14); t.l(h.outputs[0],b.inputs['Height']); t.l(b.outputs[0],p.inputs['Normal'])
+    tr=t.n('BsdfTransparent'); mx=t.n('MixShader'); t.l(z5.outputs[0],mx.inputs[0]); t.l(tr.outputs[0],mx.inputs[1]); t.l(p.outputs[0],mx.inputs[2]); t.l(mx.outputs[0],t.out.inputs[0])
+    x=np.linspace(-2.0,2.0,90); z=np.linspace(1.2,6.2,110); Z,X=np.meshgrid(z,x,indexing='ij'); A=np.exp(-(X/1.95)**4-((Z-3.45)/1.5)**4); o=mesh('mud',np.stack([X,np.full_like(X,-HD-.03),Z],-1).reshape(-1,3),gridfaces(110,90),[t.m],attrs={'mud':A}); o.parent=root; return vw.outputs[0]
