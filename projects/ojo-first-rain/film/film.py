@@ -4,18 +4,19 @@ import sys,os,time,math,argparse; sys.path.insert(0,os.path.dirname(os.path.absp
 import bpy, numpy as np, world as W, crown as C
 from world import fbm,ss
 from mathutils import Vector,Matrix
-a=argparse.ArgumentParser(); a.add_argument('--frames',default='0-551'); a.add_argument('--list'); a.add_argument('--step',type=int,default=1); a.add_argument('--scale',type=int,default=60); a.add_argument('--samples',type=int,default=28); a.add_argument('--out',default='out'); a.add_argument('--every',default='0/1'); a.add_argument('--take',default='',help='force a take past its end, for dissolves'); a=a.parse_args()
-FPS=24; SHOTS=[('A',0,101),('D',101,272),('E',272,343),('H',343,552)]
+a=argparse.ArgumentParser(); a.add_argument('--frames',default='0-573'); a.add_argument('--list'); a.add_argument('--step',type=int,default=1); a.add_argument('--scale',type=int,default=60); a.add_argument('--samples',type=int,default=28); a.add_argument('--out',default='out'); a.add_argument('--every',default='0/1'); a.add_argument('--take',default='',help='force a take past its end, for dissolves'); a=a.parse_args()
+FPS=24; SHOTS=[('A',0,101),('D',101,272),('E',272,343),('H',343,574)]
 fr=[int(x) for x in a.list.split(',')] if a.list else list(range(int(a.frames.split('-')[0]),int(a.frames.split('-')[1])+1,a.step)); shot=lambda f:next(s for s in SHOTS if (s[0]==a.take if a.take else s[1]<=f<s[2])); i,n=map(int,a.every.split('/')); fr=fr[i::n]; os.makedirs(a.out,exist_ok=True)
 sc=None; S={}   # S: things alive in the current shot
 e=lambda t:t*t*(3-2*t); lerp=lambda p,q,t:Vector(p).lerp(Vector(q),t)
 # lightning: (film second, strength). Every flash has a flicker and a tail; thunder in the sound follows these.
-BOLTS=[(8.72,.75),(9.95,.45),(10.62,1.),(11.55,.45),(13.35,.7),(14.95,.25)]
+BOLTS=[(8.72,.75),(9.95,.45),(10.62,1.),(11.55,.45),(13.35,.7),(14.95,.25),(17.50,1.)]
 def flash(f):
     t=f/FPS; v=0
     for b,s in BOLTS:
         q=t-b
         if q>=0: v+=s*(math.exp(-q*22)+.75*math.exp(-max(0,q-.12)*16)*(q>.12)+.22*math.exp(-q*3.2))
+    if t>=17.5: q=t-17.5; v+=.8*math.exp(-max(0,q-.29)*13)*(q>.29)+.30*math.exp(-q*2.2)
     return v
 # ---------- weather and light
 def weather(kind):
@@ -58,7 +59,7 @@ def splashlets(f,m,n,area_,level,seed=3,life=9,sc_=.34):
     if V: return W.mesh('spl',np.concatenate(V),np.concatenate(F),[m])
 GH=lambda x,y:W.height(x,y)[0]
 # ---------- water on the glass (bottle's own coordinates)
-def beads(m,root,n=1500,seed=5):
+def beads(m,root,n=1500,seed=5,clear=False):
     R=np.random.RandomState(seed); sv,sf=W.ico(3); V=[];F=[]; k=0
     for j in range(n):
         r=min(.013+.020*R.pareto(2.3),.15); q=R.rand()
@@ -66,18 +67,19 @@ def beads(m,root,n=1500,seed=5):
         elif q<.86: p=(R.choice([-1,1])*(W.HW+.002),R.uniform(-.5,.5),R.uniform(1.2,W.HT-.55)); s=(.42,1,1.12)
         else: p=(R.uniform(-2.7,2.7),R.uniform(-1.2,1.2),W.HT+.002); s=(1.15,1.15,.45)
         if q>=.86 and math.hypot(p[0],p[1])<1.35: continue
+        if clear and q<.74 and abs(p[0])<2.15 and 2.85<p[2]<5.05 and r>.022: continue
         V.append(sv*r*np.array(s)*(1+.10*R.randn(3))+p); F.append(sf+k); k+=len(sv)
     o=W.mesh('beads',np.concatenate(V),np.concatenate(F),[m]); o.parent=root; return o
-def rivulets(f,m,root,n=13,seed=9,rate=1.):
+def rivulets(f,m,root,n=13,seed=9,rate=1.,side=False):
     R=np.random.RandomState(seed); sv,sf=W.ico(3); V=[];F=[];k=0
     for j in range(n):
-        x0=R.uniform(-2.2,2.2); T=R.uniform(1.6,3.6); t=((f/FPS*rate+R.uniform(0,T))%T)/T; r=R.uniform(.07,.125); top=W.HT-.6; sl=t+.035*math.sin(t*31+j); z=top-(top-1.0)*max(0,min(1,sl))**1.35; wx=lambda zz:x0+.16*math.sin(zz*1.3+j*2)+.05*math.sin(zz*4.1+j)
+        x0=R.uniform(-2.2,2.2); x0=math.copysign(2.12+.12*abs(x0)/2.2,x0) if side else x0; T=R.uniform(1.6,3.6); t=((f/FPS*rate+R.uniform(0,T))%T)/T; r=R.uniform(.07,.125); top=W.HT-.6; sl=t+.035*math.sin(t*31+j); z=top-(top-1.0)*max(0,min(1,sl))**1.35; wx=lambda zz:x0+.16*math.sin(zz*1.3+j*2)+.05*math.sin(zz*4.1+j)
         V.append(sv*r*np.array([.95,.55,1.35])+[wx(z),-W.HD,z]); F.append(sf+k); k+=len(sv); zz=z+r
         while zz<min(top,z+3.2):
             u=(zz-z)/3.2; q=r*(.62*(1-u)**.8+.10)*(1+.35*math.sin(zz*13+j)); V.append(sv*np.array([q,q*.35,.085])+[wx(zz),-W.HD,zz]); F.append(sf+k); k+=len(sv); zz+=.075 if u<.55 else .075+.16*(u-.5)*4*(.4+.6*R.rand())
     o=W.mesh('riv',np.concatenate(V),np.concatenate(F),[m]); o.parent=root; return o
 # ---------- the green shoot
-SH=(1.75,-7.4)
+SH=(2.75,-7.6)
 def leafmat():
     t=W.NT('leaf'); p=t.n('BsdfPrincipled'); at=t.n('Attribute',attribute_name='vein'); mx=t.n('MixRGB'); mx.inputs[1].default_value=(.105,.30,.022,1); mx.inputs[2].default_value=(.30,.52,.10,1); t.l(at.outputs['Fac'],mx.inputs[0]); t.l(mx.outputs[0],p.inputs['Base Color']); t.set(p,Roughness=.30,Specular_IOR_Level=.55); tl=t.n('BsdfTranslucent'); tl.inputs[0].default_value=(.42,.78,.07,1); m=t.n('MixShader'); m.inputs[0].default_value=.46; t.l(p.outputs[0],m.inputs[1]); t.l(tl.outputs[0],m.inputs[2]); t.l(m.outputs[0],t.out.inputs[0]); return t.m
 def tube(P,r):
@@ -104,19 +106,19 @@ def puffmat(col=(.36,.115,.05),tr_=(.50,.17,.075)):
     t=W.NT('puff'); d=t.n('BsdfDiffuse'); d.inputs[0].default_value=(*col,1); tl=t.n('BsdfTranslucent'); tl.inputs[0].default_value=(*tr_,1); m=t.n('MixShader'); m.inputs[0].default_value=.65; t.l(d.outputs[0],m.inputs[1]); t.l(tl.outputs[0],m.inputs[2]); tr=t.n('BsdfTransparent'); o=t.n('MixShader'); t.l(tr.outputs[0],o.inputs[1]); t.l(m.outputs[0],o.inputs[2]); at=t.n('Attribute',attribute_name='al'); u=t.n('Attribute',attribute_name='rad'); g=t.n('NewGeometry'); n=t.n('TexNoise'); t.set(n,Scale=.32,Detail=7.,Roughness=.6); t.l(g.outputs['Position'],n.inputs['Vector']); r=t.n('MapRange'); r.interpolation_type='SMOOTHSTEP'; t.set(r,From_Min=1.,From_Max=0.); t.l(u.outputs['Fac'],r.inputs['Value']); c=t.n('MapRange'); t.set(c,From_Min=.38,From_Max=.70); t.l(n.outputs[0],c.inputs['Value']); p=t.n('Math',operation='MULTIPLY'); t.l(r.outputs[0],p.inputs[0]); t.l(c.outputs[0],p.inputs[1]); q=t.n('Math',operation='MULTIPLY'); t.l(p.outputs[0],q.inputs[0]); t.l(at.outputs['Fac'],q.inputs[1]); t.l(q.outputs[0],o.inputs[0]); t.l(o.outputs[0],t.out.inputs[0]); return t.m
 def drift(f,m,cam,n=46,al=.34,speed=5.,area_=(-34,34,-26,60),size=(3,8),z=(.4,2.6),seed=7):
     R=np.random.RandomState(seed); x0,x1,y0,y1=area_; w=x1-x0; x=x0+(R.uniform(0,w,n)+speed*R.uniform(.7,1.3,n)*f/FPS)%w; y=R.uniform(y0,y1,n); zz=R.uniform(*z,n); s=R.uniform(*size,n); ed=ss(0,.18,(x-x0)/w)*(1-ss(.82,1,(x-x0)/w)); c=cam.rotation_quaternion.to_matrix(); RX=np.array(c@Vector((1,0,0))); RY=np.array(c@Vector((0,1,0))); ring=np.linspace(0,2*np.pi,20,endpoint=False); q=np.array([[0,0]]+[[math.cos(t),math.sin(t)] for t in ring]); P=np.stack([x,y,zz],1); V=P[:,None]+s[:,None,None]*(q[None,:,:1]*RX*1.5+q[None,:,1:]*RY*.6); fc=np.array([[0,k+1,(k+1)%20+1] for k in range(20)]); o=W.mesh('drift',V.reshape(-1,3),(fc[None]+(np.arange(n)*21)[:,None,None]).reshape(-1,3),[m],attrs={'al':np.repeat(al*ed*R.uniform(.5,1,n),21),'rad':np.tile([0]+[1]*20,n)}); o.visible_shadow=False; o.visible_diffuse=False; return o
-def bolt(f,seed=2,x=34,y=300):
+def bolt(f,seed=2,x=34,y=300,top=None,w=.13,h=150,rough=.16,br=5):
     fl=flash(f)
     if fl<.12: return None
     if 'bm' not in S: t=W.NT('bolt'); m_=t.n('Emission'); m_.inputs[0].default_value=(.72,.82,1,1); t.l(m_.outputs[0],t.out.inputs[0]); S['bm']=t.m; S['bk']=m_.inputs[1]
     S['bk'].default_value=26*fl; R=np.random.RandomState(seed); V=[];F=[];k=0
     def arm(p,q,w,dep):
         nonlocal k
-        P=[np.array(p,float),np.array(q,float)]; amp=np.linalg.norm(P[1]-P[0])*.16
+        P=[np.array(p,float),np.array(q,float)]; amp=np.linalg.norm(P[1]-P[0])*rough
         for _ in range(6): P=[z for u,v in zip(P[:-1],P[1:]) for z in (u,(u+v)/2+R.normal(0,amp,3)*[1,.2,.5])]+[P[-1]]; amp*=.52
         P=np.array(P); v,q_=tube(P,w*np.linspace(1,.4,len(P))); V.append(v); F.append(q_+k); k+=len(v)
         if dep:
-            for j in R.choice(np.arange(8,50),5,replace=False): d=np.array([R.uniform(-1,1)*34,0,-R.uniform(14,40)])*(.6 if dep==1 else 1); arm(P[j],P[j]+d,w*.45,dep-1)
-    arm((x-9,y,120),(x,y,-6),.13,2); o=W.mesh('bolt',np.concatenate(V),np.concatenate(F),[S['bm']]); o.visible_diffuse=False; return o
+            for j in R.choice(np.arange(8,50),br,replace=False): d=np.array([R.uniform(-1,1)*34,0,-R.uniform(14,40)])*(.6 if dep==1 else 1); arm(P[j],P[j]+d,w*.45,dep-1)
+    arm((x-9 if top is None else top,y,120 if top is None else h),(x,y,-6),w,2); o=W.mesh('bolt',np.concatenate(V),np.concatenate(F),[S['bm']]); o.visible_diffuse=False; return o
 # ---------- the first drop and the start of the rain
 IX,IY=-.05,-13.2; H1=W.height
 def H2(x,y,extra=None): h,c=H1(x,y); k=1-ss(1.6,3.4,np.hypot(x-IX,(y-IY)*np.where(y<IY,.7,1))); return h,c*(1-k)
@@ -198,12 +200,12 @@ def CAM(k,f):
         x,y,z,tx,ty,tz=keys(f,[(268,(3.4,-50,6.4,1.2,-10,1.2)),(286,(2.7,-35,4.3,.8,-3,1.7)),(304,(1.7,-22,3.3,.45,-1.7,2.75)),(318,(.7,-17.2,3.2,.30,-1.7,3.25)),(343,(-1.3,-16.0,3.6,.10,-1.7,3.35)),(357,(-1.9,-15.7,3.7,.05,-1.7,3.4))]); fo=float(ss(290,308,f)); near=Vector((x,y,z))+(Vector((tx,ty,.2))-Vector((x,y,z))).normalized()*15
         return (x,y,z),(tx,ty,tz),tuple(near.lerp(Vector((tx,-1.85,tz)),fo)),math.radians(-3.5*(1-float(ss(276,312,f)))),.02+.05*(1-float(ss(290,315,f)))
     if k=='H':      # one rise and pull back: the shoot, then the bottle, then the name
-        p=keys(f,[(343,(SH[0]-4.6,SH[1]-15.8,2.0)),(380,(SH[0]-3.4,SH[1]-18.6,4.0)),(425,(-2.75,-44.5,6.6)),(551,(-2.3,-48.0,6.8))]); q=keys(f,[(343,(SH[0]-.35,SH[1],.75)),(380,(SH[0]-.45,SH[1]+1.5,1.85)),(425,(.33,0,6.9)),(551,(.35,0,7.05))]); o=keys(f,[(343,(SH[0],SH[1],.5)),(380,(SH[0],SH[1]-.1,1.6)),(414,(0,-1.7,3.6)),(551,(0,-1.7,4))]); return p,q,o,0,.010
+        p=keys(f,[(343,(SH[0]-4.6,SH[1]-15.8,2.0)),(380,(SH[0]-3.4,SH[1]-18.6,4.0)),(425,(-2.75,-44.5,6.6)),(573,(-2.3,-48.0,6.8))]); q=keys(f,[(343,(SH[0]-.35,SH[1],.75)),(380,(SH[0]-.45,SH[1]+1.5,1.85)),(425,(.33,0,6.9)),(573,(.35,0,7.05))]); o=keys(f,[(343,(SH[0],SH[1],.5)),(380,(SH[0],SH[1]-.1,1.6)),(414,(0,-1.7,3.6)),(573,(0,-1.7,4))]); return p,q,o,0,.010
 def DZ(f): t=min(1.05,max(0,(f-101)/56)); return 7.3-3.2*(t**1.15*.9+t*.1)-1.0*max(0,(f-150.5)/6.5)**2
 def shoot_cam(k,f):
     c=S['cam']; c.animation_data_clear(); c.rotation_mode='QUATERNION'; pq=None
     for i_ in (0,2,1):
-        g=f+(i_-1); g=min(max(g,next(x[1] for x in SHOTS if x[0]==k)-.0),551); aim(*CAM(k,g),g); q=c.rotation_quaternion.copy()
+        g=f+(i_-1); g=min(max(g,next(x[1] for x in SHOTS if x[0]==k)-.0),573); aim(*CAM(k,g),g); q=c.rotation_quaternion.copy()
         if pq is not None and q.dot(pq)<0: c.rotation_quaternion=-q
         pq=c.rotation_quaternion.copy(); c.keyframe_insert('location',frame=i_); c.keyframe_insert('rotation_quaternion',frame=i_)
     bpy.context.scene.frame_set(1); bpy.context.scene.render.use_motion_blur=True; bpy.context.scene.render.motion_blur_shutter=.45
@@ -235,13 +237,14 @@ def begin(k):
     if k=='E':
         for q_ in WL: q_.visible_transmission=False; q_.visible_glossy=False; q_.visible_camera=False
     if wet:
-        S['level']=-.30; S['po']=pool(M,-.30); S['rm']=rainmat(); beads(M['water'],root,2300 if k=='E' else 1500)
+        S['level']=-.30; S['po']=pool(M,-.30); S['rm']=rainmat(); beads(M['water'],root,2300 if k=='E' else 1500,clear=k=='H')
     if k in 'ABD': S['pm']=puffmat()
     if k=='D':
         S['st']=[m((-7,-9,7),(0,-13.2,6),(1.0,7),420,(1,.8,.6)),m((7,-10,6),(0,-13.2,5),(1.0,7),360,(.8,.88,1))]; S['fl']=m((-26,40,90),(0,0,0),(40,40),1,(.72,.84,1)); S['ff']=m((26,-30,110),(0,0,0),(40,40),1,(.72,.84,1)); S['fl'].visible_glossy=S['ff'].visible_glossy=False; S['level']=-.30; S['po']=pool(M,-3.); S['rm']=rainmat(); S['pm2']=puffmat()
         L_=bpy.data.lights.new('g','POINT'); L_.energy=0; L_.color=(1,.50,.16); L_.shadow_soft_size=1.; o_=bpy.data.objects.new('g',L_); bpy.context.scene.collection.objects.link(o_); o_.location=(0,-3.4,2.2); o_.visible_glossy=False; S['amb']=o_
         S['sun0']=bpy.data.objects['sun'].data.energy; S['bg1']=S['bg'].default_value; w_=bpy.context.scene.world.node_tree; S['ramp']=list([x for x in w_.nodes if x.type=='VALTORGB'][0].color_ramp.elements); S['rc']=[tuple(x.color) for x in S['ramp']]; S['gl']=[x for x in w_.nodes if x.type=='VECT_MATH' and x.operation=='SCALE']; S['gc']=[tuple(x.inputs[0].default_value) for x in S['gl']]
     if k in 'HI': S['lm']=leafmat()
+    if k=='H': S['fl']=m((30,60,45),(0,0,3),(20,20),1,(.72,.84,1)); S['ff']=m((-18,-26,26),(0,0,3),(16,16),1,(.72,.84,1)); S['fl'].visible_camera=S['ff'].visible_camera=False; w_=bpy.context.scene.world.node_tree; S['ramp']=list([x for x in w_.nodes if x.type=='VALTORGB'][0].color_ramp.elements); S['rc']=[tuple(x.color) for x in S['ramp']]; S['gl']=[x for x in w_.nodes if x.type=='VECT_MATH' and x.operation=='SCALE']; S['gc']=[tuple(x.inputs[0].default_value) for x in S['gl']]; S['sun0']=bpy.data.objects['sun'].data.energy
     if k=='H': m((SH[0]-4,SH[1]+3,5),(SH[0],SH[1],1.5),(1.5,4),420,(1,.88,.6))
 def live(o):
     for q in (o if isinstance(o,list) else [o]):
@@ -256,7 +259,13 @@ def step(k,f):
     S['live']=[]; fl=flash(f)
     if k=='E': S['po'].location.z=-1.5*(1-float(ss(262,300,f)))
     if S['root']: S['wash'].default_value={'D':.62,'E':.36+.54*float(ss(300,352,f)),'H':.90+1.05*float(ss(394,420,f))}.get(k,2.)
-    if 'fl' in S and k!='D': S['fl'].data.energy=1+105000*fl; S['ff'].data.energy=1+13000*fl; S['bg'].default_value=S['bg0']*(1+3.2*fl); S['cardk'].default_value=W.GLOW*(1+1.1*fl); S['rainglow'].default_value=.10+.55*fl
+    if k=='H':
+        fl=fl if f>=418 else 0.; cl=float(ss(392,416,f)*(1-ss(446,500,f)))   # the sky darkens for the name, strikes, then the gold light returns
+        for x,c0,c1 in zip(S['ramp'],S['rc'],((.115,.075,.062),(.050,.044,.050),(.022,.026,.037),(.009,.013,.022))): x.color=[p*(1-cl)+q*cl for p,q in zip(c0[:3],c1)]+[1]
+        for x,c0 in zip(S['gl'],S['gc']): x.inputs[0].default_value=[q*(1-.93*cl) for q in c0]
+        bpy.data.objects['sun'].data.energy=S['sun0']*(1-.72*cl)
+        S['fl'].data.energy=1+210000*fl; S['ff'].data.energy=1+9000*fl; S['bg'].default_value=S['bg0']*(1+2.6*fl); S['cardk'].default_value=W.GLOW*(1+.75*fl); S['cam'].data.dof.aperture_fstop=(11+31*float(ss(398,417,f))-24*float(ss(436,466,f)))/100.
+    if 'fl' in S and k not in 'DH': S['fl'].data.energy=1+105000*fl; S['ff'].data.energy=1+13000*fl; S['bg'].default_value=S['bg0']*(1+3.2*fl); S['cardk'].default_value=W.GLOW*(1+1.1*fl); S['rainglow'].default_value=.10+.55*fl
     if 'pool' in S: S['pool'].inputs[1].default_value=(f*.035,f*.05,f*.11)
     if k=='A': live(drift(f,S['pm'],S['cam']))
     if k=='B': live(drift(f,S['pm'],S['cam'],14,.16,2.2,(-9,9,-9,-3),(1,2.4),(1,5)))
@@ -271,13 +280,14 @@ def step(k,f):
     if k=='F': live(rain(f,S['rm'],900,(-16,20,-26,30,18),seed=4)); live(splashlets(f,M['water'],230,(-7,14,-24,6),S['level'],seed=8,sc_=.40)); live(rivulets(f,M['water'],S['root'],9))
     if k=='G': live(rain(f,S['rm'],260,(-12,12,-6,5,18),rad=.009,L=1.6,seed=6)); live(rivulets(f,M['water'],S['root'],17,rate=.8))
     if k=='H':
-        g=.98*e(min(1,max(0,(f-s0-2)/44.)))**.9; live(crumbs(g,M)); live(shoot(g if f<392 else 1.,S['lm'],M['water'],(.03*math.sin(f*.3) if f<392 else .03*math.sin(392*.3)*math.exp(-(f-392)/30.)+.03*math.sin((f-392)*.08))-.10*float(ss(430,498,f))*(f<500)+(f>=500)*.13*math.exp(-(f-500)/9)*math.sin((f-500)*.75-.9))); live(rain(f,S['rm'],110,(-10,12,-12,24,16),v=40,L=.7,seed=11,amount=float(1-ss(362,412,f)))); live(rivulets(f,M['water'],S['root'],5,rate=.35))
+        g=.98*e(min(1,max(0,(f-s0-2)/44.)))**.9; live(crumbs(g,M)); live(shoot(g if f<392 else 1.,S['lm'],M['water'],(.03*math.sin(f*.3) if f<392 else .03*math.sin(392*.3)*math.exp(-(f-392)/30.)+.03*math.sin((f-392)*.08))-.10*float(ss(452,520,f))*(f<522)+(f>=522)*.13*math.exp(-(f-522)/9)*math.sin((f-522)*.75-.9))); live(rain(f,S['rm'],110,(-10,12,-12,24,16),v=40,L=.7,seed=11,amount=float(1-ss(362,412,f)))); live(rivulets(f,M['water'],S['root'],5,rate=.35,side=True))
         k='I'
+        if 418<=f<450: live(bolt(f,int(os.environ.get('SEED','8')),45,300,top=54,w=.25,h=104,rough=.075,br=3))
     if k=='I' and f>=399:
         # the last drip: hangs from the leaf, lets go, the leaf springs back, the drop lands
         global TIP
-        d0,d1=500,509; v,q_=W.ico(3); lv=next(o for o in S['live'] if o.name.startswith('leaves')); m_=lv.data; c=np.empty(len(m_.vertices)*3,np.float32); m_.vertices.foreach_get('co',c); c=np.array([lv.matrix_world@Vector(p) for p in c.reshape(-1,3)[[33*25+12,34*25+33*25+12]]]); tp=c[c[:,0].argmin()]
-        if f<d0: g=ss(400,498,f); TIP=tp; live(W.mesh('drip',v*np.array([.15,.15,.15+.05*g])*(.45+.55*g)+tp+[0,0,-.10*g],q_,[M['water']]))
+        d0,d1=522,531; v,q_=W.ico(3); lv=next(o for o in S['live'] if o.name.startswith('leaves')); m_=lv.data; c=np.empty(len(m_.vertices)*3,np.float32); m_.vertices.foreach_get('co',c); c=np.array([lv.matrix_world@Vector(p) for p in c.reshape(-1,3)[[33*25+12,34*25+33*25+12]]]); tp=c[c[:,0].argmin()]
+        if f<d0: g=ss(420,520,f); TIP=tp; live(W.mesh('drip',v*np.array([.15,.15,.15+.05*g])*(.45+.55*g)+tp+[0,0,-.10*g],q_,[M['water']]))
         else:
             if TIP is None: TIP=tp
             gz=float(GH(np.array([TIP[0]]),np.array([TIP[1]]))[0]); u=(f-d0)/(d1-d0)

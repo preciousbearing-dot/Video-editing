@@ -60,6 +60,13 @@ def m_glass(name,ior,shadow=(.93,.95,.93),dust=False,rough=0.,vol=None,bump=0.):
         k=t.n('Math',operation='MULTIPLY'); t.l(r1.outputs[0],k.inputs[0]); t.l(r2.outputs[0],k.inputs[1]); k2=t.n('Math',operation='MULTIPLY',use_clamp=True); t.l(k.outputs[0],k2.inputs[0]); t.l(a.outputs['Fac'],k2.inputs[1])
         a2=t.n('Attribute',attribute_name='letter'); k3=t.n('Math',operation='MULTIPLY'); k3.inputs[1].default_value=.86; t.l(a2.outputs['Fac'],k3.inputs[0]); k4=t.n('Math',operation='MAXIMUM'); t.l(k2.outputs[0],k4.inputs[0]); t.l(k3.outputs[0],k4.inputs[1])
         fin=t.n('MixShader'); t.l(k4.outputs[0],fin.inputs[0]); t.l(mx.outputs[0],fin.inputs[1]); t.l(md.outputs[0],fin.inputs[2]); last=fin
+        ink=t.n('Attribute',attribute_name='ink'); pi_=t.n('BsdfPrincipled'); kind=os.environ.get('INK','carved')
+        if kind=='gold': t.set(pi_,Metallic=1.,Roughness=.30); pi_.inputs['Base Color'].default_value=(1.,.72,.36,1); pi_.inputs['Emission Color'].default_value=(1.,.62,.26,1); pi_.inputs['Emission Strength'].default_value=.18
+        elif kind=='dark': t.set(pi_,Roughness=.38); pi_.inputs['Base Color'].default_value=(.045,.012,.004,1)
+        else: t.set(pi_,Roughness=.55); pi_.inputs['Base Color'].default_value=(.95,.86,.70,1); pi_.inputs['Emission Color'].default_value=(1.,.86,.62,1); pi_.inputs['Emission Strength'].default_value=.55
+        if kind=='carved':   # dark carved letters with a fine polished gold edge
+            t.set(pi_,Roughness=.42,Metallic=0.); pi_.inputs['Base Color'].default_value=(.050,.013,.004,1); pi_.inputs['Emission Strength'].default_value=0.; rmA=t.n('Attribute',attribute_name='rim'); gd=t.n('BsdfPrincipled'); t.set(gd,Metallic=1.,Roughness=.20); gd.inputs['Base Color'].default_value=(1.,.76,.40,1); gd.inputs['Emission Color'].default_value=(1.,.70,.32,1); gd.inputs['Emission Strength'].default_value=.20; fr=t.n('MixShader'); t.l(rmA.outputs['Fac'],fr.inputs[0]); t.l(last.outputs[0],fr.inputs[1]); t.l(gd.outputs[0],fr.inputs[2]); last=fr
+        fi=t.n('MixShader'); t.l(ink.outputs['Fac'],fi.inputs[0]); t.l(last.outputs[0],fi.inputs[1]); t.l(pi_.outputs[0],fi.inputs[2]); last=fi
     t.l(last.outputs[0],t.out.inputs[0])
     if vol: v=t.n('VolumeAbsorption'); v.inputs[0].default_value=(*vol[0],1); v.inputs[1].default_value=vol[1]; t.l(v.outputs[0],t.out.inputs[1])
     return t.m
@@ -99,8 +106,8 @@ HW,HD,HT=3.25,1.75,8.3
 def textmask():
     f=ImageFont.truetype(f'{HERE}/Marcellus-Regular.ttf',360); im=Image.new('L',(1400,800)); d=ImageDraw.Draw(im); x=0; b=[]
     word='\u00d2J\u00d2'; tr=46; W=sum(d.textlength(c,font=f) for c in word)+tr*2; x=700-W/2
-    for c in word: d.text((x,690),c,font=f,fill=255,anchor='ls'); x+=d.textlength(c,font=f)+tr
-    return gaussian_filter(np.asarray(im,np.float32)/255,4.5)
+    for c in word: d.text((x,690),c,font=f,fill=255,anchor='ls',stroke_width=6,stroke_fill=255); x+=d.textlength(c,font=f)+tr
+    return gaussian_filter(np.asarray(im,np.float32)/255,3.4)
 def bottle(mats,letters=True,dustk=1.):
     glass,liq_side,liq_top,air,clay,brass=mats; root=bpy.data.objects.new('bottle',None); bpy.context.scene.collection.objects.link(root); parts=[]
     # outline: rounded rectangle walked by perimeter, dense on the front
@@ -110,12 +117,12 @@ def bottle(mats,letters=True,dustk=1.):
         xs=np.linspace(-(HW-rc),HW-rc,n_front); a+=[(x,-HD) for x in xs[:-1]]
         arc=lambda cx,cy,t0,m:[(cx+rc*math.cos(t),cy+rc*math.sin(t)) for t in np.linspace(t0,t0+math.pi/2,m)[:-1]]
         a+=arc(HW-rc,-HD+rc,-math.pi/2,70); a+=[(HW,y) for y in np.linspace(-HD+rc,HD-rc,n_side)[:-1]]; a+=arc(HW-rc,HD-rc,0,70); a+=[(x,HD) for x in np.linspace(HW-rc,-(HW-rc),110)[:-1]]; a+=arc(-(HW-rc),HD-rc,math.pi/2,70); a+=[(-HW,y) for y in np.linspace(HD-rc,-HD+rc,n_side)[:-1]]; a+=arc(-(HW-rc),-HD+rc,math.pi,70); return np.array(a)
-    O=outline(420,24); n=len(O); ang=np.arctan2(O[:,1],O[:,0]); circ=np.stack([np.cos(ang),np.sin(ang)],1); be=.55; rows=[]
+    O=outline(560,24); n=len(O); ang=np.arctan2(O[:,1],O[:,0]); circ=np.stack([np.cos(ang),np.sin(ang)],1); be=.55; rows=[]
     def inset(d):  # shrink outline towards centre by d
         s=np.array([(HW-d)/HW,(HD-d)/HD]); return O*s
     for t in np.linspace(0,1,8): rows.append((inset(be+(1-t)*1.0),0.))
     for t in np.linspace(0,math.pi/2,18)[1:]: rows.append((inset(be*(1-math.sin(t))),be*(1-math.cos(t))))
-    for z in np.linspace(be,HT-be,360)[1:-1]: rows.append((O,z))
+    for z in np.unique(np.concatenate([np.linspace(be,HT-be,200),np.linspace(2.9,5.1,330)]))[1:-1]: rows.append((O,z))
     for t in np.linspace(math.pi/2,0,22): rows.append((inset(be*(1-math.sin(t))),HT-be*(1-math.cos(t))))
     rn=.92; A=rows[-1][0]
     for t in np.linspace(0,1,26)[1:]: k=t; rows.append((A*(1-k)+circ*(rn+.25)*k,HT+.05*t))
@@ -124,8 +131,8 @@ def bottle(mats,letters=True,dustk=1.):
     for k in (.6,.3,.02): rows.append((circ*rn*k,HT+.9))
     V=np.concatenate([np.concatenate([r,np.full((n,1),z)],1) for r,z in rows]); L=np.zeros(len(V))
     if letters:
-        M=textmask(); sc=1400/4.5; front=(V[:,1]<-HD+.02)&(abs(V[:,0])<2.2); cx=700+V[:,0]*sc; cy=690-(V[:,2]-3.25)*sc; L=np.where(front,map_coordinates(M,[cy,cx],order=1,mode='constant'),0); V[:,1]+=.16*ss(.1,.9,L)
-    up=ss(HT-1.4,HT,V[:,2]); low=1-ss(1.4,5.2,V[:,2]); D=dustk*np.clip(.24+.75*up+.95*low,0,1.5); F=gridfaces(len(rows),n,True); parts.append(mesh('glass',V,F,[glass],attrs={'dust':D,'letter':dustk*ss(.35,.8,L)}))
+        M=textmask(); sc=1400/6.75; front=(V[:,1]<-HD+.02)&(abs(V[:,0])<2.15); cx=700+V[:,0]*sc; cy=690-(V[:,2]-3.12)*sc; L=np.where(front,map_coordinates(M,[cy,cx],order=1,mode='constant'),0); V[:,1]+=.24*ss(.12,.88,L)
+    up=ss(HT-1.4,HT,V[:,2]); low=1-ss(1.4,5.2,V[:,2]); D=dustk*np.clip(.24+.75*up+.95*low,0,1.5); F=gridfaces(len(rows),n,True); parts.append(mesh('glass',V,F,[glass],attrs={'dust':D,'letter':0*L,'ink':ss(.60,.78,L),'rim':ss(.24,.42,L)}))
     # raindrop heart
     zb,ztip=2.15,7.55; th=np.linspace(0,math.pi,500); m=1.4; px=np.sin(th)*np.sin(th/2)**m; px=px/px.max()*1.95; pz=zb+(ztip-zb)*(np.cos(th)+1)/2; pz=pz[::-1]; px=px[::-1]; bore=.17
     prof=lambda z:np.maximum(np.interp(z,pz,px),np.where(z>5.5,bore,0)); SQ=1.12/1.95; nph=200; ph=np.linspace(0,2*math.pi,nph,endpoint=False)
@@ -186,4 +193,4 @@ def mudsheet(root):
     z1=t.n('Math',operation='MULTIPLY_ADD'); z1.inputs[1].default_value=3.6; z1.inputs[2].default_value=-1.8; t.l(nm.outputs[0],z1.inputs[0]); z2=t.n('Math',operation='ADD'); t.l(z1.outputs[0],z2.inputs[0]); t.l(am.outputs['Fac'],z2.inputs[1]); z3=t.n('Math',operation='SUBTRACT'); t.l(z2.outputs[0],z3.inputs[0]); t.l(vw.outputs[0],z3.inputs[1]); z4=t.n('Math',operation='MULTIPLY',use_clamp=True); z4.inputs[1].default_value=5.; t.l(z3.outputs[0],z4.inputs[0]); gt=t.n('Math',operation='GREATER_THAN'); gt.inputs[1].default_value=.03; t.l(am.outputs['Fac'],gt.inputs[0]); z5=t.n('Math',operation='MULTIPLY'); t.l(z4.outputs[0],z5.inputs[0]); t.l(gt.outputs[0],z5.inputs[1])
     p=t.n('BsdfPrincipled'); t.set(p,Roughness=.40,Specular_IOR_Level=.5); rm=t.n('ValToRGB'); e=rm.color_ramp.elements; e[0].position=.32; e[0].color=(.13,.032,.012,1); e[1].position=.68; e[1].color=(.42,.135,.055,1); t.l(n2.outputs[0],rm.inputs[0]); t.l(rm.outputs[0],p.inputs['Base Color']); h=t.n('Math',operation='MULTIPLY_ADD'); h.inputs[1].default_value=.35; t.l(n2.outputs[0],h.inputs[0]); t.l(z4.outputs[0],h.inputs[2]); b=t.n('Bump'); t.set(b,Strength=.9,Distance=.14); t.l(h.outputs[0],b.inputs['Height']); t.l(b.outputs[0],p.inputs['Normal'])
     tr=t.n('BsdfTransparent'); mx=t.n('MixShader'); t.l(z5.outputs[0],mx.inputs[0]); t.l(tr.outputs[0],mx.inputs[1]); t.l(p.outputs[0],mx.inputs[2]); t.l(mx.outputs[0],t.out.inputs[0])
-    x=np.linspace(-2.0,2.0,90); z=np.linspace(1.2,6.2,110); Z,X=np.meshgrid(z,x,indexing='ij'); A=np.exp(-(X/1.95)**4-((Z-3.45)/1.5)**4); o=mesh('mud',np.stack([X,np.full_like(X,-HD-.03),Z],-1).reshape(-1,3),gridfaces(110,90),[t.m],attrs={'mud':A}); o.parent=root; return vw.outputs[0]
+    x=np.linspace(-2.15,2.15,95); z=np.linspace(1.2,6.6,115); Z,X=np.meshgrid(z,x,indexing='ij'); A=np.exp(-(X/2.12)**6-((Z-3.65)/1.7)**4); o=mesh('mud',np.stack([X,np.full_like(X,-HD-.03),Z],-1).reshape(-1,3),gridfaces(110,90),[t.m],attrs={'mud':A}); o.parent=root; return vw.outputs[0]

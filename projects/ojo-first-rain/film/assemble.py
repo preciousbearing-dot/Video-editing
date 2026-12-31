@@ -1,9 +1,9 @@
 """assemble.py film_exr_dir splash_exr_dir out.mp4 mix.wav [--size 1080x1920] [--step 1] : finish, heat shimmer, titles, mux"""
-import sys,os,argparse,subprocess,numpy as np; sys.path.insert(0,os.path.dirname(os.path.abspath(__file__))); import post
+import sys,os,math,argparse,subprocess,numpy as np; sys.path.insert(0,os.path.dirname(os.path.abspath(__file__))); import post
 from PIL import Image,ImageDraw,ImageFont,ImageFilter
 from scipy.ndimage import map_coordinates,gaussian_filter
 from multiprocessing import Pool
-H=os.path.dirname(os.path.abspath(__file__)); a=argparse.ArgumentParser(); a.add_argument('film'); a.add_argument('splash'); a.add_argument('out'); a.add_argument('wav'); a.add_argument('--size',default='1080x1920'); a.add_argument('--step',type=int,default=1); a.add_argument('--first',type=int,default=0); a.add_argument('--last',type=int,default=9999); a=a.parse_args(); Wd,Ht=map(int,a.size.split('x')); FPS=24; N=552
+H=os.path.dirname(os.path.abspath(__file__)); a=argparse.ArgumentParser(); a.add_argument('film'); a.add_argument('splash'); a.add_argument('out'); a.add_argument('wav'); a.add_argument('--size',default='1080x1920'); a.add_argument('--step',type=int,default=1); a.add_argument('--first',type=int,default=0); a.add_argument('--last',type=int,default=9999); a=a.parse_args(); Wd,Ht=map(int,a.size.split('x')); FPS=24; N=574
 EXP=lambda f: float(np.interp(f,[0,34,62,101,101.5,150,170,200,216,236,271.5,272,300,342.5,343,552],[2.1,1.9,1.5,1.4,1.45,1.8,1.8,1.55,1.4,1.12,1.10,1.40,1.6,1.7,1.4,1.4]))
 ss=lambda x,y,t:(lambda q:q*q*(3-2*q))(np.clip((t-x)/(y-x),0,1))
 def font(px): return ImageFont.truetype(H+'/Marcellus-Regular.ttf',int(px*Wd/1080))
@@ -16,9 +16,12 @@ T={}
 def titles(y,f):
     if f<405: return y
     if not T: T.update(n=text('\u00d2J\u00d2',190,34,395),l=text('Remember the scent of the first rain',44,3,520),c=text('Concept ad. Fictional brand.',25,3,588)); T['sh']=[gaussian_filter(T[z],22*Wd/1080) for z in 'nl']
-    t=f/FPS; col=np.array([1.,.93,.82]); out=1-ss(22.45,22.95,t)
-    n=ss(17.35,18.05,t)*out; l=ss(18.2,19.0,t)*out; c=ss(19.4,20.4,t)*out*.62; bl=(1-ss(17.35,18.05,t))*9*Wd/1080; m=gaussian_filter(T['n'],bl) if bl>.4 else T['n']
+    t=f/FPS; col=np.array([1.,.93,.82]); out=1-ss(23.37,23.87,t)
+    n=ss(17.50,17.66,t)*out; l=ss(18.75,19.6,t)*out; c=ss(20.3,21.3,t)*out*.62; bl=(1-ss(17.50,17.75,t))*7*Wd/1080; m=gaussian_filter(T['n'],bl) if bl>.4 else T['n']
     y=y*(1-(.42*(n*T['sh'][0]+l*T['sh'][1])).clip(0,.6)[...,None])
+    hot=math.exp(-max(0,t-17.55)*2.6) if t>17.5 else 0   # the name is lit by the strike, then cools to cream
+    if hot>.02: y=np.minimum(1.,y+(gaussian_filter(T['n'],16*Wd/1080)*hot*.75*n)[...,None]*np.array([.80,.90,1.]))
+    col=col*(1-hot)+np.array([1.,1.,1.])*hot
     for q,k in((m,n),(T['l'],l),(T['c'],c)): y=y*(1-(q*k)[...,None])+col*(q*k)[...,None]
     return y
 def shimmer(y,f,amt):
@@ -32,9 +35,9 @@ def one(f):
         pt=f'{a.film}/{tk_}_{f:04d}.exr'
         if s_<=f<=e_ and os.path.exists(pt): w_=float(ss(s_-1,e_+1,f)); y=post.finish(post.load(pt),f,1.4 if tk_=='A' else 1.7,(Wd,Ht)).astype(np.float32)/255*(1-w_)+y*w_
     if False: y=shimmer(y,f,2.6*float(ss(30,44,f)))
-    y=titles(y,f); y=y*(1-ss(22.55,22.98,f/FPS)); Image.fromarray((np.clip(y,0,1)*255+.5).astype(np.uint8)).save(f'{TMP}/{f:04d}.png',compress_level=1); return f,True
+    y=titles(y,f); y=y*(1-ss(23.47,23.9,f/FPS)); Image.fromarray((np.clip(y,0,1)*255+.5).astype(np.uint8)).save(f'{TMP}/{f:04d}.png',compress_level=1); return f,True
 TMP=a.out+'_png'
 if __name__=='__main__':
     os.makedirs(TMP,exist_ok=True); F=list(range(0,N,a.step)); miss=[f for f,ok in Pool(2).imap(one,[f for f in F if a.first<=f<=a.last],4) if not ok]; print('missing',miss)
     for j,f in enumerate(F): os.replace(f'{TMP}/{f:04d}.png',f'{TMP}/s{j:04d}.png') if a.first<=f<=a.last and f not in miss else None if not a.first<=f<=a.last else os.link(f'{TMP}/s{j-1:04d}.png',f'{TMP}/s{j:04d}.png')
-    subprocess.run(['ffmpeg','-v','error','-y','-framerate',f'{FPS}/{a.step}','-i',f'{TMP}/s%04d.png','-i',a.wav,'-c:v','libx264','-b:v','14M','-maxrate','22M','-bufsize','28M','-preset','slow','-pix_fmt','yuv420p','-color_primaries','bt709','-color_trc','bt709','-colorspace','bt709','-af','alimiter=limit=0.84:level=false','-c:a','aac','-b:a','256k','-t','23','-movflags','+faststart',a.out],check=True)
+    subprocess.run(['ffmpeg','-v','error','-y','-framerate',f'{FPS}/{a.step}','-i',f'{TMP}/s%04d.png','-i',a.wav,'-c:v','libx264','-b:v','14M','-maxrate','22M','-bufsize','28M','-preset','slow','-pix_fmt','yuv420p','-color_primaries','bt709','-color_trc','bt709','-colorspace','bt709','-af','alimiter=limit=0.84:level=false','-c:a','aac','-b:a','256k','-t','23.9167','-movflags','+faststart',a.out],check=True)

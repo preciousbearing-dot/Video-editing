@@ -1,7 +1,7 @@
 """Whole soundtrack of the OJO film from the shot clock. sound.py out.wav   (samples: sound/files, CC0; drums, drone, plucks: made here)"""
 import numpy as np,subprocess,os,sys
 from scipy.signal import butter,sosfilt,fftconvolve
-H=os.path.dirname(os.path.abspath(__file__)); SF=H+'/../../../sound/files/'; SR=48000; DUR=23.0; N=int(DUR*SR); R=np.random.RandomState(7)
+H=os.path.dirname(os.path.abspath(__file__)); SF=H+'/../../../sound/files/'; SR=48000; DUR=23.0+22/24; SH=22/24; N=int(DUR*SR); R=np.random.RandomState(7)
 used=[]
 def smp(p,a=0,d=None):
     used.append(p); x=np.frombuffer(subprocess.run(['ffmpeg','-v','error','-ss',str(a)]+(['-t',str(d)] if d else [])+['-i',SF+p+'.mp3','-ac','2','-ar',str(SR),'-f','f32le','-'],capture_output=True,check=True).stdout,np.float32).reshape(-1,2).astype(float); return x/(abs(x).max()+1e-9)
@@ -41,7 +41,7 @@ B['amb']+=loop(f(smp('o_drywind/112296'),70,5200),DUR)*env([(0,-15),(2.2,-13),(3
 put('amb',f(smp('o_rumble/581124'),None,900),.9,-17)
 B['amb']+=np.roll(loop(f(smp('o_rain/380153',3),160,11000),DUR),0)*env([(0,-70),(7.75,-70),(8.1,-34),(8.42,-17),(9.0,-12),(9.6,-10.5),(11.3,-11),(14.2,-13),(16.6,-21),(18.5,-33),(21,-44),(23,-60)])
 B['amb']+=loop(f(smp('o_rain/200272',8),220,9000),DUR)[::-1]*env([(0,-70),(8.1,-70),(8.6,-15),(12,-14),(14.3,-17),(16.6,-24),(19,-42),(23,-60)])
-B['amb']+=loop(f(smp('o_birds/453852',20,30),300,9000),DUR)*env([(0,-70),(15.6,-70),(17.2,-25),(19,-21),(21.6,-21),(23,-40)])
+B['amb']+=loop(f(smp('o_birds/453852',20,30),300,9000),DUR)*env([(0,-70),(15.6,-70),(17.0,-32),(17.4,-60),(18.6,-45),(20,-23),(22.5,-21),(23.9,-40)])
 # ---- the drop: near silence, then the hit
 t=T(3.4); sub=np.sin(2*np.pi*np.cumsum(34+52*np.exp(-t/.10))/SR)*np.exp(-t*1.55); put('fx',np.tanh(1.8*sub),HIT-.01,-9)
 x=f(smp('o_boom/255111'),None,2600); put('fx',x,HIT-onset(x),-14)
@@ -124,20 +124,29 @@ ending_at(O.load(O.V+CY+'roll2_cresc.wav')/.5,END-.07,-8,3.2,'prc'); ending_at(s
 H_('Percussion/Timpani/Rolls/Timpani2_Roll_v5_rr1_Sum.wav',b_(12),-13,45-47.44,d=2*bt-.08)
 for q in('str','brs','prc'): i0,i1=int((END-.075)*SR),int((END-.002)*SR); B[q][i0:i1]*=np.linspace(1,0,i1-i0)[:,None]**.5   # one breath before the release
 # --- 16.62 D major: the rain has passed
-strike(END,-3); H_(GG+'gong_hit_mp.wav',END,-15,d=6); H_(CY+'mp.wav',END,-15,d=5)
-W1=[(0,1.95),(1.85,1.95),(3.7,2.75)]
-for (t_,l),(bs,vc_,va_,vn_) in zip(W1,(((26,38),(45,54),(57,62),(66,69,74)),((31,43),(50,55),(59,62),(67,71,74)),((26,38),(45,54),(57,62),(66,69,78)))):
-    a_=.03 if t_==0 else .35; sh=[(0,1.2),(.35,.85),(1,.8)] if t_==0 else [(0,.7),(.4,1),(1,.9)] if t_<3 else [(0,.75),(.35,1),(1,.35)]
-    for m in bs: P('cb' if m<36 else 'vc',m,END+t_,l,.7,-5,att=a_,rel=.7 if t_<3 else 1.2,shape=sh)
-    for m in vc_: P('vc',m,END+t_,l,.65,-7,att=a_,rel=.7 if t_<3 else 1.2,shape=sh)
-    for m in va_: P('vla',m,END+t_,l,.65,-8,att=a_,rel=.7 if t_<3 else 1.2,shape=sh)
-    for m in vn_: P('vln',m,END+t_,l,.65,-7,att=a_,rel=.7 if t_<3 else 1.2,shape=sh)
-for m,l in((50,3.2),(57,3.2),(62,3.0)): P('hn',m,END,l,.5,-9,att=.05,rel=.8,shape=[(0,1.1),(1,.4)])
-P('tuba',26,END,1.6,.7,-8,rel=.7,shape=[(0,1.2),(1,.4)])
-for k,m in enumerate((50,57,62,66,69,74,78,81,86)): P('harp',m,END+.02+k*.085,3.2,.7,-5-k*.35)
-for t_,m in((18.02,81),(18.5,79),(18.95,83),(19.5,86),(20.35,81),(20.75,78)): P('harp',m,t_,2.6,.55,-11)
-for k,m in enumerate((74,81,86,93)): P('harp',m,21.23+k*.07,2.2,.6,-9-k)
-put('prc',drum(104,97,1.3,.05,.8,.22),21.62,-9); put('prc',drum(100,88,1.9,.09,.8,.20),21.95,-8); H_(BD+'bdrum_p_1.wav' if os.path.exists(O.V+BD+'bdrum_p_1.wav') else BD+'bdrum_mp_1.wav',21.95,-12)
+timp(38,END,-9); H_(BD+'bdrum_mp_1.wav',END,-9)
+# the name is spoken over a held breath; the sky answers at 17.50; then the gold chord opens under the last line
+CLAP=17.50
+W1=[(0,.80),(CLAP-END,1.95),(CLAP-END+1.8,1.95),(CLAP-END+3.65,2.95)]
+VO=(((26,38),(45,),(57,),(66,)),((26,38),(45,54),(57,62),(66,69,74)),((31,43),(50,55),(59,62),(67,71,74)),((26,38),(45,54),(57,62),(66,69,78)))
+for n_,((t_,l),(bs,vc_,va_,vn_)) in enumerate(zip(W1,VO)):
+    a_=(.12,.02,.35,.35)[n_]; sh=([(0,.8),(1,.6)],[(0,1.35),(.3,.85),(1,.8)],[(0,.7),(.4,1),(1,.9)],[(0,.75),(.35,1),(1,.35)])[n_]; q_=(-5,0,0,0)[n_]; re_=(.12,.7,.7,1.2)[n_]
+    for m in bs: P('cb' if m<36 else 'vc',m,END+t_,l,.7,-5+q_,att=a_,rel=re_,shape=sh)
+    for m in vc_: P('vc',m,END+t_,l,.65,-7+q_,att=a_,rel=re_,shape=sh)
+    for m in va_: P('vla',m,END+t_,l,.65,-8+q_,att=a_,rel=re_,shape=sh)
+    for m in vn_: P('vln',m,END+t_,l,.65,-7+q_,att=a_,rel=re_,shape=sh)
+# --- the thunderclap that answers the name: crack, body, sub, roll
+strike(CLAP,1.5); H_(GG+'gong_hit_ff.wav',CLAP,-10,-2,d=5.5); H_(CY+'ff.wav',CLAP,-12,d=3.5)
+x=smp('o_thunder/840628'); x=x[int(max(0,onset(x,.5)-.012)*SR):][:int(4.2*SR)]; w_=np.ones(len(x)); k=int(2.2*SR); w_[-k:]=np.linspace(1,0,k)**1.6; put('fx',f(x,35,12000)*w_[:,None],CLAP,2.5,.18)
+x=smp('o_thunder/253953'); x=x[int(max(0,onset(x,.5)-.02)*SR):][:int(4.5*SR)]; w_=np.ones(len(x)); k=int(3.0*SR); w_[-k:]=np.linspace(1,0,k)**1.5; put('fx',f(x,30,5000)*w_[:,None],CLAP+.05,-3,-.25)
+t=T(.12); put('fx',f(R.randn(len(t)),1800,11000)*np.exp(-t/.014),CLAP-.004,-3,.3)
+q=T(2.6); put('fx',np.tanh(2.*np.sin(2*np.pi*np.cumsum(30+44*np.exp(-q/.09))/SR)*np.exp(-q*1.5)),CLAP,-5)
+x=ons(smp('q_braam/428576'),.6); put('brs',f(x[:int(1.9*SR)],30,4200)*np.exp(-T(1.9)*1.5)[:len(x[:int(1.9*SR)]),None],CLAP,-13)
+for m,i_,g in((26,'tuba',-2),(38,'tbn',-3),(45,'tbn',-4),(50,'hn',-3),(57,'hn',-4),(62,'hn',-5)): P(i_,m,CLAP,1.15,.9,g,rel=.8,shape=[(0,1.2),(.4,.8),(1,.35)])
+for k,m in enumerate((50,57,62,66,69,74,78,81,86)): P('harp',m,CLAP+.55+k*.075,3.2,.7,-6-k*.35)
+for t_,m in((18.95,81),(19.42,79),(19.87,83),(20.42,86),(21.27,81),(21.67,78)): P('harp',m,t_,2.6,.55,-11)
+for k,m in enumerate((74,81,86,93)): P('harp',m,21.23+SH+k*.07,2.2,.6,-9-k)
+put('prc',drum(104,97,1.3,.05,.8,.22),21.62+SH,-9); put('prc',drum(100,88,1.9,.09,.8,.20),21.95+SH,-8); H_(BD+'bdrum_p_1.wav' if os.path.exists(O.V+BD+'bdrum_p_1.wav') else BD+'bdrum_mp_1.wav',21.95+SH,-12)
 # --- camera sounds: air for every fast move
 def air(t,d,pk,lo_,hi_,g,p0=-.6,p1=.6):
     q=T(d); u=q/d; en=np.where(u<pk,(u/pk)**2.4,((1-u)/(1-pk))**1.8); n=R.randn(len(q)); y=np.zeros(len(q)); 
@@ -149,20 +158,20 @@ for k,(fr_,g) in enumerate(((184,-7),(190,-8),(194,-9),(196,-9),(198,-10),(200,-
     x=smp('o_drip/'+['410335','166325','273868','166320'][k%4]); put('fx',x,fr_/24-onset(x),g,(-.1,.3,-.4,.2,-.6,.5,.7,-.7,.4,-.3)[k]); put('prc',f(tka[k%2],60,900)[:int(.5*SR)]*np.exp(-T(.5)*7)[:,None],fr_/24,g-8,(-.1,.3,-.4,.2,-.6,.5,.7,-.7,.4,-.3)[k])
     if k<4: P('harp',(74,77,81,86)[k],fr_/24,1.6,.5,-13)
 for t_,g in((4.2,-17),(14.29,-18)): put('fx',ons(smp('d_sub/81147'),.3)[:int(1.4*SR)]*np.exp(-T(1.4)*1.8)[:,None],t_,g)
-put('fx',smp('q_glass/544402'),7.76,-24); put('fx',smp('q_glass/544402'),21.2,-27)
+put('fx',smp('q_glass/544402'),7.76,-24); put('fx',smp('q_glass/544402'),21.2+SH,-27)
 # concert hall around the orchestra
 def hall(x,sec,lo_,hi_,pre,seed): y=rv(x,sec,lo_,hi_,seed); k=int(pre*SR); return np.concatenate([np.zeros((k,2)),y[:-k]])
 B['str']=f(B['str'],38)+hall(B['str'],2.9,180,6500,.022,11)*db(-5.5); B['brs']=f(B['brs'],32)+hall(B['brs'],3.0,140,4800,.026,12)*db(-6.5); B['prc']+=hall(B['prc'],2.4,90,4200,.018,13)*db(-11); B['fx']+=hall(B['fx'],2.2,250,7000,.02,14)*db(-15)
 B['drum']=B.pop('prc'); B['music']=B.pop('str')*db(MS)+B.pop('brs')*db(MB)
-x=smp('o_drip/410335'); put('fx',x,509/24-onset(x),-9); put('fx',rv(np.concatenate([x,np.zeros((SR,2))]),2.0,400,8000,8),509/24-onset(x),-12)
+x=smp('o_drip/410335'); put('fx',x,531/24-onset(x),-9); put('fx',rv(np.concatenate([x,np.zeros((SR,2))]),2.0,400,8000,8),531/24-onset(x),-12)
 # ---- voice and mix
-v=np.frombuffer(subprocess.run(['ffmpeg','-v','error','-i',H+'/../voice/OJO-voiceover-final.mp3','-ac','2','-ar',str(SR),'-f','f32le','-'],capture_output=True).stdout,np.float32).reshape(-1,2).astype(float); put('voice',f(v,55),0,2.9)
+v=np.frombuffer(subprocess.run(['ffmpeg','-v','error','-i',H+'/../voice/OJO-voiceover-final.mp3','-ac','2','-ar',str(SR),'-f','f32le','-'],capture_output=True).stdout,np.float32).reshape(-1,2).astype(float); cut_=int(17.64*SR); v=np.concatenate([v[:cut_],np.zeros((int(SH*SR),2)),v[cut_:]]); put('voice',f(v,55),0,2.9)
 hs=f(B['voice'],4600); he=np.convolve(np.abs(hs).max(1),np.ones(240)/240,'same')[:,None]; B['voice']=B['voice']-hs*(1-np.minimum(1,(.045/np.maximum(he,1e-6))**.7))   # soften hissy s and th
 e_=np.abs(B['voice']).max(1); k=int(.03*SR); m=np.maximum.reduceat(e_,np.arange(0,N,k)); q=np.zeros(len(m)); s=0
 for i,z in enumerate(m): s=max(min(1,z/.12),s-.03/.35); q[i]=s
-duck=np.interp(np.arange(N),np.arange(len(q))*k-int(.05*SR),q)[:,None]
+q=np.where((np.arange(len(q))*k/SR>17.47)&(np.arange(len(q))*k/SR<18.55),0,q); duck=np.interp(np.arange(N),np.arange(len(q))*k-int(.05*SR),q)[:,None]
 B['music']=B['music']-.52*duck*f(B['music'],550,4200,1)   # step out of the way of the words
-tt=np.arange(N)/SR; key_=1-.62*np.interp(tt,[16.70,16.93,17.50,17.75],[0,1,1,0])[:,None]-.36*np.interp(tt,[14.45,14.62,16.0,16.35],[0,1,1,0])[:,None]-.22*np.interp(tt,[11.3,11.42,14.3,14.5],[0,1,1,0])[:,None]   # the name, then the three phrases
+tt=np.arange(N)/SR; key_=1-.62*np.interp(tt,[16.70,16.93,17.44,17.49],[0,1,1,0])[:,None]-.36*np.interp(tt,[14.45,14.62,16.0,16.35],[0,1,1,0])[:,None]-.22*np.interp(tt,[11.3,11.42,14.3,14.5],[0,1,1,0])[:,None]   # the name, then the three phrases
 for q_ in('music','drum','amb','fx'): B[q_]=B[q_]*key_
 stem=dict(B); mix=B['voice']+(B['amb']*db(-10*duck)+B['music']*db(-6.5*duck)+B['fx']*db(-9*duck)+B['drum']*db(-11*duck))
 pk=np.abs(mix).max(1); lk=int(.004*SR); w=np.maximum.reduceat(pk,np.arange(0,N,lk)); g=np.minimum(1,.80/np.maximum(w,1e-6)); 
@@ -173,8 +182,8 @@ if __name__=='__main__' or 0:
     subprocess.run(['ffmpeg','-v','error','-y','-f','f64le','-ar',str(SR),'-ac','2','-i','-','-c:a','pcm_s24le',sys.argv[1]],input=mix.tobytes(),check=True)
     L=lambda x,a_,b_:20*np.log10(np.sqrt((x[int(a_*SR):int(b_*SR)]**2).mean())+1e-9)
     act=np.repeat(q>.6,k)[:N]; act=np.pad(act,(0,N-len(act))); rest=mix-B['voice']
-    for a_,b_ in((8.4,11.3),(11.4,12.6),(12.7,14.5),(14.6,16.4),(16.9,17.5),(17.8,21)):
+    for a_,b_ in((8.4,11.3),(11.4,12.6),(12.7,14.5),(14.6,16.4),(16.9,17.45),(18.75,21.9)):
         z=np.zeros(N,bool); z[int(a_*SR):int(b_*SR)]=1; z&=act; print(f'words {a_}-{b_}: voice over background {10*np.log10((B["voice"][z]**2).mean()/(rest[z]**2).mean()):.1f} dB')
     print('sec   mix  voice  rest'); 
-    for a_,b_ in((0,2),(2,4.1),(4.4,6.4),(6.98,7.5),(7.5,8.4),(8.5,9.9),(9.9,11.3),(11.4,12.5),(12.5,14.3),(14.3,16.5),(16.62,17),(17,17.45),(17.9,21),(21.1,21.5),(21.6,22.6)): print(f'{a_:5.1f} {L(mix,a_,b_):6.1f} {L(B["voice"],a_,b_):6.1f} {L(mix-B["voice"],a_,b_):6.1f}')
+    for a_,b_ in((0,2),(2,4.1),(4.4,6.4),(6.98,7.5),(7.5,8.4),(8.5,9.9),(9.9,11.3),(11.4,12.5),(12.5,14.3),(14.3,16.5),(16.62,17),(17,17.45),(17.5,17.9),(18,18.7),(18.8,21.9),(22.5,23.4)): print(f'{a_:5.1f} {L(mix,a_,b_):6.1f} {L(B["voice"],a_,b_):6.1f} {L(mix-B["voice"],a_,b_):6.1f}')
     open(H+'/used_sounds.txt','w').write('\n'.join(sorted(set(used))))
