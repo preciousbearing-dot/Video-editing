@@ -69,3 +69,15 @@ class Street:
         for o,p in zip(s.lit,s.L.P):
             for j in (0,1,2): x,y,z,a,b,c=s.L.at(p,t+(j-1)*dt); key(o,j,(x,y,z),(a,b,c))
             o.scale=(p['size'],)*3; MV.append(o)
+
+class Driver:
+    """the driver's own arms, seen from his eyes: grey sleeves, hands on the moving wheel. Only forearms and hands exist"""
+    def __init__(s,col):
+        s.p=p=Q.Person('hood',col,'m_sit_chair_idle_neutral_01',.5); keep=[i for i,n in enumerate(p.names) if any(k in n for k in ('Forearm','Hand','Finger'))]; w=np.isin(p.wi,keep)*p.ww; ok=w.sum(1)>.35; me=p.mesh.data; import bmesh; b=bmesh.new(); b.from_mesh(me); b.verts.ensure_lookup_table(); bmesh.ops.delete(b,geom=[f for f in b.faces if not all(ok[v.index] for v in f.verts)],context='FACES_ONLY'); b.to_mesh(me); b.free()
+    def frame(s,mw,turn_,t):
+        """mw: car matrix, turn_: how far the wheel is turned"""
+        p=s.p; on=lambda v:mw@Vector(v); e=mw.to_euler(); p.place(on((-.36,-.36,-.10)),e); c=Vector((-.36,.33,.60)); Rx=Matrix.Rotation(math.radians(66),3,'X'); H={};G={}
+        for sd,a0 in (('R',.62),('L',math.pi-.62)):
+            a=a0+turn_; rim=Rx@Vector((.168*math.cos(a),.168*math.sin(a),0)); out=Rx@Vector((math.cos(a),math.sin(a),0)); tan=Rx@Vector((-math.sin(a),math.cos(a),0))*(1 if sd=='R' else -1); back=Rx@Vector((0,0,1)); q=1 if sd=='R' else -1
+            H[sd]=on(c+rim+out*.030+back*.040-tan*.045); G[sd]=(tuple(tan*.55-back*.75+out*.10),tuple(-out*.9-back*.3),(38,52,34),(18,20,10))
+        p.pose(t,seat=on((-.36,-.40,.30)),hands=H,elbow={'L':(-.8,-.5,-.9),'R':(.8,-.5,-.9)},grip=G)

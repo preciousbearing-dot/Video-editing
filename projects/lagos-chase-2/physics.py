@@ -4,7 +4,8 @@ import math, bisect
 G=9.81; DT=1/480
 KIND=dict(hero=dict(m=1480,a=1.35,b=1.25,hw=1.06,hl=2.36,mu=1.02,roll=3.0,pitch=1.9,fr=1.75,power=5.6),
           cop=dict(m=1880,a=1.30,b=1.30,hw=1.06,hl=2.42,mu=.95,roll=4.6,pitch=2.8,fr=1.45,power=5.0),
-          van=dict(m=1750,a=1.2,b=1.3,hw=.95,hl=2.36,mu=.75,roll=6.5,pitch=3.2,fr=1.15,power=2.5))
+          van=dict(m=1750,a=1.2,b=1.3,hw=.95,hl=2.36,mu=.75,roll=6.5,pitch=3.2,fr=1.15,power=2.5),
+          keke=dict(m=450,a=1.0,b=.9,hw=.66,hl=1.34,mu=.62,roll=7.5,pitch=3.6,fr=1.05,power=2.0))
 def pts(P):
     out=[]
     for sx,sy in((-1,-1),(1,-1),(1,1),(-1,1)): u,v=sx*P.hw,sy*P.hl; out.append((P.x+P.c*u-P.s*v,P.y+P.s*u+P.c*v))
@@ -53,12 +54,21 @@ def collide(A,B,events,t,tag):
             if abs(C.c*dx+C.s*dy)<=C.hw+.02 and abs(-C.s*dx+C.c*dy)<=C.hl+.02: inside.append(q)
     if not inside: inside=[((A.x+B.x)/2,(A.y+B.y)/2)]
     hit(A,B,(sum(q[0] for q in inside)/len(inside),sum(q[1] for q in inside)/len(inside)),n,d,.12,.35,events,t,tag)
+def air(H,B,t):
+    """a fast car squeezing past: its nose shoves the neighbour outwards, its tail sucks it back in. Light bodies feel it most"""
+    b=H.y-B.y; dv=math.hypot(H.vx,H.vy)-math.hypot(B.vx,B.vy); gap=abs(B.x-H.x)-H.hw-B.hw
+    if dv<6 or abs(b)>9 or gap>2.6: return
+    q=1 if B.x>H.x else -1; f=(dv/19.)**2*(1750/B.k['m'])**.55/(1+max(0,gap)*1.6); p=math.exp(-((b+1.2)/1.7)**2)-.62*math.exp(-((b-3.4)/1.9)**2); acc=6.6*f*p*q
+    B.vx+=acc*DT; B.r-=acc*.055*DT*(1 if b<0 else -1)*4; B.kick+=acc/G*3.0*DT*16      # sideways push, a twist, and the body heels over
 def simulate(cars,T,wall=None,pre=1.5):
     for c in cars.values(): c.y-=c.vy*pre      # positions are given for t=0; the run-up settles the car first
     ev=[]; N=list(cars); n=int((T+pre+1.)/DT)
     for i in range(n):
         t=-pre+i*DT
         for k in N: cars[k].step(t)
+        if 'hero' in cars:
+            for k in N:
+                if cars[k].k['m'] in (450,1750): air(cars['hero'],cars[k],t)
         for a in range(len(N)):
             for b in range(a+1,len(N)): collide(cars[N[a]],cars[N[b]],ev,t,(N[a],N[b]))
             if wall:
@@ -75,6 +85,24 @@ def track(c,world):
         u=(t-T0)/h; i=max(0,min(len(L)-2,int(u))); f=u-i; return [a+(b-a)*f for a,b in zip(L[i],L[i+1])]      # runs on in a straight line outside the simulated time
     P=(lambda t:(lambda q:(q[1],q[2],0))(at(t))) if world is None else (lambda t:(lambda q:world(q[2],q[1]))(at(t)))
     return dict(p=P,slip=None,s=lambda t:at(t)[2],sim=at)
+class Heli:
+    """2.6 tonnes hanging under a rotor. It can only accelerate where it leans, so it leans first, moves after, overshoots a little, and the air never lets it sit still.
+    want(t)->(x,y,z) in road metres. at(t)->(x,y,z,pitch,roll,yaw)"""
+    def __init__(s,want,T,face=None,seed=1,wind=1.,w=1.05,pre=6.):
+        h=1/120; p=list(want(-pre)); v=[(b-a)/.1 for a,b in zip(want(-pre-.1),want(-pre))]; tx=ty=dx=dy=0.; ya=0.; yr=0.; s.L=[]; s.h=h; s.pre=pre; n=lambda t,k:(math.sin(t*.63+k)+.6*math.sin(t*1.31+2*k)+.35*math.sin(t*2.7+k*3))/1.95
+        for i in range(int((T+pre+.5)/h)):
+            t=-pre+i*h; q=want(t); q1=want(t+.05); vt=[(b-a)/.05 for a,b in zip(q,q1)]; g=[wind*1.5*n(t,seed),wind*1.2*n(t,seed+2.),wind*.5*n(t,seed+4.)]      # gusts
+            c=[max(-4.6,min(4.6,w*w*(q[k]-p[k])+1.7*w*(vt[k]-v[k]))) for k in(0,1)]; ax,ay=math.atan2(c[0],G),math.atan2(c[1],G)                                    # the pilot asks for a lean
+            dx+=((ax-tx)*22-dx*7.2)*h; dy+=((ay-ty)*22-dy*7.2)*h; tx+=dx*h; ty+=dy*h                                                                                    # the lean arrives late
+            a=[G*math.tan(tx)+g[0]-.02*v[0]*abs(v[0])*.05,G*math.tan(ty)+g[1],1.6*(q[2]-p[2])+2.1*(vt[2]-v[2])+g[2]]
+            for k in(0,1,2): v[k]+=a[k]*h; p[k]+=v[k]*h
+            f=face(t) if face else math.atan2(-v[0],max(1e-3,v[1])) if math.hypot(v[0],v[1])>3 else ya; f+=.05*n(t*.8,seed+7)+.22*tx; yr+=((f-ya)*3.2-yr*2.3)*h; ya+=yr*h                 # tail swings after the nose
+            cy,sy=math.cos(ya),math.sin(ya); fw=-tx*sy+ty*cy; rt=tx*cy+ty*sy; s.L.append((*p,-fw+.012*n(t*3,3),rt+.010*n(t*2.6,5),ya))
+    def at(s,t): u=(t+s.pre)/s.h; i=max(0,min(len(s.L)-2,int(u))); f=u-i; return tuple(a+(b-a)*f for a,b in zip(s.L[i],s.L[i+1]))
+GIM=(.42,2.2,-1.28)
+def lamp_at(q,world=None,byaw=lambda s:0.):
+    """where the searchlight sits for a helicopter state, in the world"""
+    x,y,z,pt,rl,ya=q; vx,vy,vz=GIM; cr,sr=math.cos(rl),math.sin(rl); vx,vz=cr*vx+sr*vz,-sr*vx+cr*vz; cp,sp=math.cos(pt),math.sin(pt); vy,vz=cp*vy-sp*vz,sp*vy+cp*vz; b=byaw(y) if world else 0.; ya+=b; cy,sy=math.cos(ya),math.sin(ya); o=(cy*vx-sy*vy,sy*vx+cy*vy,vz); w=world(y,x,z) if world else (x,y,z); return tuple(a+c for a,c in zip(w,o))
 def merge(ev,gap=.10):
     """Groups the raw contact steps into scrapes: (start,end,who,first point,peak kN*s,total)"""
     out=[]

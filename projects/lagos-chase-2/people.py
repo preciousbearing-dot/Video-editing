@@ -99,7 +99,7 @@ class Person:
             e=math.sqrt((d.x/rx)**2+(d.y/ry)**2+(d.z/rz)**2)
             if e>1.0 and (d.z>.062+.25*max(0,d.y) or d.y<-.012 or (abs(d.x)>.092 and d.y<.05)) and p.z>hd.z-.06: v.co=im@(c+d/e*(1+.02*math.sin(v.index*7.7))); n+=1
         print(s.who,'hair points moved',n)
-    def pose(s,t,hands=None,look=None,add=None,elbow=None,still=1.,curl=None,seat=None,calm=None):
+    def pose(s,t,hands=None,look=None,add=None,elbow=None,still=1.,curl=None,seat=None,calm=None,grip=None):
         """hands={'L':world point,'R':..} look=world point the eyes go to (with a weight) add={bone:(x,y,z degrees in body space)}"""
         rot,_=sample(s.anim,s.phase+t*still)
         if calm:      # shorter steps: legs mixed with a standing pose
@@ -132,6 +132,12 @@ class Person:
         for sd,tg in (hands or {}).items():
             a,b,c=(f'Bip01 {sd} {x}' for x in ('UpperArm','Forearm','Hand')); T=Wi@Vector(tg); A=P[a].translation; B_=P[b].translation; C=P[c].translation; la,lb=(B_-A).length,(C-B_).length; d=T-A; L_=min(d.length,(la+lb)*.995); dn=d.normalized(); ca=(la*la+L_*L_-lb*lb)/(2*la*L_); pole=Wi.to_3x3()@(body@Vector((elbow or {}).get(sd,(-.5 if sd=='L' else .5,-.3,-1)))); pn=(pole-dn*pole.dot(dn)).normalized(); E=A+dn*la*ca+pn*la*math.sqrt(max(0,1-ca*ca))
             turn(a,(B_-A).rotation_difference(E-A)); fk(); B_=P[b].translation; C=P[c].translation; turn(b,(C-B_).rotation_difference(A+dn*L_-B_)); fk()
+        for sd,(dr,nm,cu,th) in (grip or {}).items():     # a hand that holds: which way the fingers point, which way the palm faces, how far each joint closes
+            h=f'Bip01 {sd} Hand'; J=lambda x:P[f'Bip01 {sd} {x}'].translation; Rw=Wi.to_3x3().normalized()@body.normalized(); dr,nm=(Rw@Vector(dr)).normalized(),(Rw@Vector(nm)).normalized()
+            turn(h,(J('Finger2')-J('Hand')).rotation_difference(dr)); fk(); k=(J('Finger1')-J('Finger4')).normalized(); f=(J('Finger2')-J('Hand')).normalized(); pn=f.cross(k)*(-1 if sd=='R' else 1); w=nm-dr*nm.dot(dr); an=pn.angle(w); an*=1 if pn.cross(w).dot(dr)>0 else -1; turn(h,Quaternion(dr,an)); fk()
+            for f in '1234':
+                for j,a in zip(('','1','2'),cu): k=(J('Finger1')-J('Finger4')).normalized()*(-1 if sd=='R' else 1); turn(f'Bip01 {sd} Finger{f}{j}',Quaternion(k,-math.radians(a+(int(f)-1)*3))); fk()
+            for j,a in zip(('','1','2'),th): k=(J('Finger1')-J('Hand')).normalized(); turn(f'Bip01 {sd} Finger0{j}',Quaternion(k,math.radians(a)*(1 if sd=='R' else -1))); fk()
         for sd,k in (curl or {}).items():      # close the fingers round something
             ax=None
             for f in '1234':

@@ -23,7 +23,7 @@ for k_,lv in (('hero',(1,2)),('cop1',(1,))):
 if 'oshodi' in need: V.oshodi(C['oshodi'],C['cars'])
 if 'bridge' in need: V.bridge(C['bridge'])
 HP=heli.helicopter(C['heli']); HELI,ROTOR=HP['root'],HP['rotor']; BEAM,BL=V.beam(C['fx']); COCK,STEER=V.cockpit(C['cock']) if any(q.get('cockpit') and any(q['f0']<=f<q['f0']+q['n'] for f in fr) for q in X.S) else (None,None)
-SKID=[]; STR=None; C['street']=bpy.data.collections.new('street'); sc.collection.children.link(C['street'])
+SKID=[]; STR=None; DRV=street.Driver(C['cock']) if COCK and os.environ.get('HANDS','1')=='1' else None; C['street']=bpy.data.collections.new('street'); sc.collection.children.link(C['street'])
 if any(q.get('street') and any(q['f0']<=f<q['f0']+q['n'] for f in fr) for q in X.S): STR=street.Street(C['street'])
 if 'bridge' in need:
     dry=W.mat('dry',(.002,.002,.002),.9,bump=.3,scale=9)
@@ -91,6 +91,8 @@ def placecar(car,c,t,k,name,shot):
     if air: drop=.05
     key(car.root,k,p,(pit,0,yaw)); key(car.body,k,(0,0,bz+drop),(max(-.035,min(.035,lon*.0028))+.004*nzz(t*2.6,s+2)*b*vb+pp,-lat*.0030+br,0))
     if c.get('sim'): L_=c['sim'](t); key(car.body,k,(0,0,bz*1.5+drop-.02*abs(L_[9])),(L_[5]+.004*nzz(t*2.6,s+2)*vb,L_[4]+br,0))
+    if c.get('tip'):      # up on two wheels: the whole vehicle turns about the wheels that stay down
+        a_=c['tip'](t); pv=Vector((-.555 if a_<0 else .555,0,0)); Rz=Matrix.Rotation(yaw,3,'Z'); key(car.root,k,p+Rz@(pv-Matrix.Rotation(a_,3,'Y')@pv),(Rz@Matrix.Rotation(a_,3,'Y')).to_euler())
     if c.get('rock'): r_=c['rock'](t); key(car.body,k,(0,0,.008*abs(r_[0])),(r_[1]+.0012*nzz(t*9,s),r_[0]+.0010*nzz(t*11,s+3),0))     # standing vehicle: idling engine, pushed by the gust
     d=dist(c,t) if not c.get('rev') else -dist(c,-t); st=0
     q=.12; y0=pose(c,t-q)[1]; y1=pose(c,t+q)[1]; st=max(-.5,min(.5,(y1-y0)*1.1))
@@ -119,7 +121,7 @@ def frame(f):
     MV.clear(); on=set()
     for n,car in CARS.items():
         car.hide(n not in sh['cars'] or (n=='hero' and t>sh.get('vanish',1e9)))
-        n in sh['cars'] and damage.show(car,(sh['dmg'](t) if callable(sh.get('dmg')) else sh.get('dmg',{})).get(n,0)); k_=pw['hero' if n=='hero' else 'cars']
+        n in sh['cars'] and not(n=='hero' and t>sh.get('vanish',1e9)) and damage.show(car,(sh['dmg'](t) if callable(sh.get('dmg')) else sh.get('dmg',{})).get(n,0)); k_=pw['hero' if n=='hero' else 'cars']
         if 'tl_' not in car.__dict__: car.tl_=1; car.lights+=[o for o in car.root.children_recursive if o.type=='LIGHT' and o.data.type=='AREA']
         for l in car.lights:
             l['e0']=l.get('e0',l.data.energy); l.data.energy=l['e0']*k_*(0 if getattr(car,'dead',False) and l is car.lights[1] else 1)
@@ -139,6 +141,11 @@ def frame(f):
         for k in (0,1,2):
             p,yaw,pit,lat,lon,v,sp=pose(sh['cars']['hero'],t+(k-1)*dt); u=t+(k-1)*dt; y0=pose(sh['cars']['hero'],u-.12)[1]; y1=pose(sh['cars']['hero'],u+.12)[1]
             key(COCK,k,p+Vector((0,0,.008*nzz(u*2.2,3))),(.003*nzz(u*2.6,2),lat*.003+.004*nzz(u*1.9,5),yaw)); key(STEER,k,None,(math.radians(66),0,max(-.6,min(.6,(y1-y0-.0103)*9))+.02*nzz(u*3,1)))
+            if DRV and k==1: DM=Matrix.Translation(COCK.location)@COCK.rotation_euler.to_matrix().to_4x4(); DRV.frame(DM,STEER.rotation_euler.z,t); DL=DM.inverted()@DRV.p.RW
+            TR_=TR_+[Matrix.Translation(COCK.location)@COCK.rotation_euler.to_matrix().to_4x4()] if k else [Matrix.Translation(COCK.location)@COCK.rotation_euler.to_matrix().to_4x4()]
+        if DRV:
+            for k in (0,1,2): m_=TR_[k]@DL; key(DRV.p.root,k,m_.translation,m_.to_euler())
+            MV.append(DRV.p.root)
         MV.extend([COCK,STEER])
     for o in CHIP: o.hide_render=True
     ic=0
@@ -160,6 +167,9 @@ def frame(f):
     C['street'].hide_render=not sh.get('street')
     if sh.get('street'): STR.frame(sh,t,dt,CARS,key,MV)
     V.set_gust([(*c_['p'](t)[:2],w_) for n_,c_,w_ in ((n_,sh['cars'].get(n_),w_) for n_,w_ in (('hero',1.),('cop1',.8),('cop2',.8))) if c_] if not br else [],t,sh.get('clock',0)+t)
+    bk=sh['board'](t) if sh.get('board') else 1.; W.M['ad1'].node_tree.nodes['Principled BSDF'].inputs['Emission Strength'].default_value=3.2*bk
+    for o in C['bridge'].objects:
+        if o.name.startswith('boardL'): o.data.energy=900*bk
     # helicopter and searchlight
     BM=sh.get('beam'); BEAM.hide_render=BL.hide_render=not BM
     if BM:

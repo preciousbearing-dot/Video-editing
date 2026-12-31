@@ -15,14 +15,15 @@ def geo(n):
     d=[];p=[]
     for u,c in zip(k,cam): q=C[n]['p'](u); v=(q[0]-c['p'][0],q[1]-c['p'][1]); f=(c['q'][0]-c['p'][0],c['q'][1]-c['p'][1]); d.append(math.hypot(*v)+.5); p.append(max(-.9,min(.9,(v[0]*f[1]-v[1]*f[0])/(math.hypot(*v)*math.hypot(*f)+1e-6))))
     d=np.array(d); return np.interp(t,k,d),np.interp(t,k,1-np.gradient(d,k)/343),np.array(p)
+away=np.clip(1-np.interp(t,k,[X.fly(u) for u in k])*1.35,0,1)     # the street stays behind when the camera leaves
 # --- the calm: warm night, insects, small generator behind, fire, far voices
 bed=np.tile(L('c_city/761486',2,40),1)[:N]; put(F(bed,120,3500),0,-23); 
-cr=np.sin(2*np.pi*4300*t)*(np.sin(2*np.pi*27*t)>.2)*(np.sin(2*np.pi*1.9*t+1)>0)*.5+np.sin(2*np.pi*5150*t)*(np.sin(2*np.pi*33*t)>.3)*(np.sin(2*np.pi*1.3*t)>.1)*.4; put(F(cr,3000,8000),0,-43,.4)
-ph=np.cumsum(47+1.2*np.sin(2*np.pi*.7*t))/SR; gen=((ph%1)<.18)*1.-.18; put(F(gen+Rn.randn(N)*.15,60,900),0,-31,-.55)
+cr=np.sin(2*np.pi*4300*t)*(np.sin(2*np.pi*27*t)>.2)*(np.sin(2*np.pi*1.9*t+1)>0)*.5+np.sin(2*np.pi*5150*t)*(np.sin(2*np.pi*33*t)>.3)*(np.sin(2*np.pi*1.3*t)>.1)*.4; put(F(cr,3000,8000)*away,0,-43,.4)
+ph=np.cumsum(47+1.2*np.sin(2*np.pi*.7*t))/SR; gen=((ph%1)<.18)*1.-.18; put(F(gen+Rn.randn(N)*.15,60,900)*away,0,-31,-.55)
 fire=F(Rn.randn(N),1800,9000)*.10
 for _ in range(150): i=Rn.randint(0,N-900); fire[i:i+700]+=Rn.randn(700)*np.exp(-np.arange(700)/90)*Rn.rand()*.9
-put(F(fire,900,9000),0,-24,-.45)
-q=np.cumsum(21+4*np.clip((t-3.9)*2,0,1)*np.exp(-np.maximum(0,t-3.9)))/SR; kk=np.exp(-(q%1)*9)*np.sin(2*np.pi*95*(q%1)/21*3); put(F(kk+Rn.randn(N)*np.exp(-(q%1)*12)*.35,70,2600),0,-25,.45)     # keke idling
+put(F(fire,900,9000)*away,0,-24,-.45)
+q=np.cumsum(21+4*np.clip((t-3.9)*2,0,1)*np.exp(-np.maximum(0,t-3.9)))/SR; kk=np.exp(-(q%1)*9)*np.sin(2*np.pi*95*(q%1)/21*3); put(F(kk+Rn.randn(N)*np.exp(-(q%1)*12)*.35,70,2600)*away,0,-25,.45)     # keke idling
 # --- the cars
 raw=np.concatenate([L('d_ferrari/113188',3,9),L('d_ferrari/113188',10,18)]*2); d,dop,p=geo('hero'); acc=1+.10*np.clip((t-X.PASS)*1.6,0,1); pos=np.cumsum((1.20*acc)*dop); e=np.interp(pos%(len(raw)-2),np.arange(len(raw)),raw); far=np.clip(1-d/170,0,1); g=np.clip(7/d,0,1.25)
 lowpassed=F(e,60,900); near=np.clip(22/d,0,1); put((lowpassed*(1-near)+F(e,70,9000)*near)*g*np.clip(t/1.2,0,1),0,2,p)
@@ -32,14 +33,15 @@ for n,db,off,f in (('cop1',-9,3.,'c_siren/70936'),('cop2',-12,9.,'c_siren/70939'
     d2,do2,p2=geo(n); si=L(f,off,off+12); ps=np.cumsum(do2); x=np.interp(ps%(len(si)-2),np.arange(len(si)),si); nr=np.clip(25/d2,0,1); put((F(x,300,1300)*(1-nr)*1.2+F(x,300,6500)*nr)*np.clip(12/d2,.05,1)*np.clip(t/2,0,1),0,db,p2); put(F(np.tile(L('d_wetroad/399822',12,34),1)[:N],250,8000)*np.clip(8/d2,0,1.2),0,-9,p2)
     e2=np.interp((np.cumsum(.86*do2)+SR*2)%(len(raw)-2),np.arange(len(raw)),raw); put(F(e2,60,3500)*np.clip(7/d2,0,1),0,-7,p2)
 # --- water off the kerb, then the air arriving
-put(F(L('d_splash/469608'),200,9000),tp-.42,-7,.35); 
-w=np.interp(t,k,[math.hypot(*(lambda v:(v[0]+.7,v[1]-.25))(X.W.at(X.CX,X.CY,1.1,u)[:2])) for u in k]); gu=L('d_wind/565140',6,6+T+.5)[:N]; put((F(gu,90,1400)*.9+F(Rn.randn(N),200,1100)*.16)*np.clip(w/8,0,1.2),0,-5)
-rus=np.zeros(N); rate=np.interp(t,k,np.clip((np.array([math.hypot(*X.W.at(9,24,.3,u)[:2]) for u in k])-2)/6,0,1))
+put(F(L('d_splash/469608'),200,9000),tp-.42,-7,.35); d3,_,_=geo('cop1'); t3=int(np.argmin(d3[:int((X.OFF+.2)*SR)]))/SR; put(F(L('d_splash/316744'),200,9000),t3-.35,-9,.35); put(L('d_whoosh/877977')[:int(1.6*SR)],t3-.62,-5,.3); put(sb*.8,t3-.05,-8)
+air=np.interp(t,k,[X.fly(u)*min(1,X.P(u)[2]/5) for u in k]); put(F(Rn.randn(N),120,900)*air*(.7+.3*np.sin(2*np.pi*.8*t)),0,-24); put(F(L('d_wind/565140',20,20+T+.5)[:N],90,1200)*air,0,-10)     # drone: rushing air, no propeller toy noise
+
+w=np.interp(t,k,[math.hypot(*(lambda v:(v[0]+.7,v[1]-.25))(X.W.at(X.CX,X.CY,1.1,u)[:2]))*(1-X.fly(u)) for u in k]); gu=L('d_wind/565140',6,6+T+.5)[:N]; put((F(gu,90,1400)*.9+F(Rn.randn(N),200,1100)*.16)*np.clip(w/8,0,1.2),0,-5)
+rus=np.zeros(N); rate=np.interp(t,k,np.clip((np.array([math.hypot(*X.W.at(9,24,.3,u)[:2])*(1-X.fly(u)) for u in k])-2)/6,0,1))
 for _ in range(900):     # nylon and paper crackling in the gust
     i=Rn.randint(0,N-2600)
     if Rn.rand()<rate[i]: n=Rn.randint(300,2500); rus[i:i+n]+=Rn.randn(n)*np.exp(-np.arange(n)/(n/4))*Rn.rand()
 put(F(rus,1700,11000),0,-22,-.2)
-for a in (4.55,4.85,5.35,5.9): n=int(.09*SR); put(np.sin(2*np.pi*np.cumsum(np.linspace(900,1700,n)*(1+.2*Rn.rand()))/SR)*np.exp(-np.arange(n)/SR*45),a,-33,.5*Rn.rand())     # last drops
 o=o[:N]; ev=np.sqrt(np.convolve((o**2).mean(1),np.ones(9600)/9600,'same'))+1e-6; o*=((ev/ev.max())**-.38)[:,None]     # quiet street stays audible on a phone, the pass still hits hard
 o/=abs(o).max(); o=np.tanh(o*1.25); o*=.84/abs(o).max(); o[-int(.12*SR):]*=np.linspace(1,0,int(.12*SR))[:,None]; subprocess.run(['ffmpeg','-v','error','-y','-f','f32le','-ar',str(SR),'-ac','2','-i','-',sys.argv[1]],input=o.astype(np.float32).tobytes(),check=True)
-if __name__=='__main__': print('pass heard at',round(tp,2),'loudness each half second',[round(20*np.log10(np.sqrt((o[int(a*SR):int((a+.5)*SR)]**2).mean())+1e-6)) for a in np.arange(0,6.4,.5)])
+if __name__=='__main__': print('pass heard at',round(tp,2),'loudness each half second',[round(20*np.log10(np.sqrt((o[int(a*SR):int((a+.5)*SR)]**2).mean())+1e-6)) for a in np.arange(0,T-.5,.5)])

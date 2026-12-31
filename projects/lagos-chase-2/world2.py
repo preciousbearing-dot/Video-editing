@@ -334,6 +334,8 @@ def bridge(col):
         else:
             for q in (-1,1): b.quad((q*.45,-2.4,.45),(q*.12,-2.4,-.1),(q*.12,2.4,-.1),(q*.45,2.4,.45),M['wood']); b.quad((q*.45,2.4,.45),(q*.12,2.4,-.1),(0,3.7,.4),(0,3.7,.7),M['wood']); b.quad((q*.45,-2.4,.45),(q*.12,-2.4,-.1),(0,-3.7,.4),(0,-3.7,.7),M['wood'])
             if R.random()<.5: b.box(-.06,.8,.9,.06,.92,1.05,M['bulb'])
+    # lit board on its own legs in the lagoon, just past the place where he vanishes: the later advert can zoom into it
+    x,y,_=G.B(712,17.5); ya=G.Byaw(712); b.at(x,y,0,ya); [b.cyl((q,0,-1),(q,0,14.5),.42,.36,M['conc'],14) for q in (-3.2,3.2)]; b.box(-8.2,.05,13.6,8.2,.45,20.2,M['dark']); b.quad((-8.,.0,13.8),(8.,.0,13.8),(8.,.0,20.),(-8.,.0,20.),M['ad1']); b.X=None; light('AREA',tuple(Vector(G.B(706,17.5))+Vector((0,0,9.5))),900,(1,.55,.25),(math.radians(75),0,ya+math.pi),7,col_=col).name='boardL'
     b.X=None; b.obj('bridge2',col)
     po,he=lamp('W',1,10.5)
     def put(P,s,x,yaw,tag,e=15000):
@@ -448,5 +450,16 @@ def cockpit(col):
             q,c=a*math.pi/3,(a+1)*math.pi/3
             for h0,h1 in ((-1,-.3),(-.3,.5),(.5,1)): f=lambda A,h:(math.sqrt(max(0,1-h*h))*math.cos(A),math.sqrt(max(0,1-h*h))*math.sin(A)*.5,h*1.25); r.quad(f(q,h0),f(c,h0),f(c,h1),f(q,h1),m)
     o=r.obj('beads',col,True); o.parent=root; o.visible_shadow=False
+    R=random.Random(21); r=MB(); cm=mat('crack',(.75,.8,.82),.35,emit=(.7,.8,.9),es=.10); u0,v0=-.08,.40     # star crack right of his view, from the gap
+    for i in range(15):
+        a=i*6.283/15+R.uniform(-.15,.15); u,v=u0,v0; n_=R.randint(3,7)
+        for j in range(n_):
+            l=R.uniform(.03,.055); a+=R.uniform(-.22,.22); u2,v2=u+l*math.cos(a),v+l*math.sin(a)*.8
+            if not(-.97<u2<.97 and .02<v2<.98): break
+            r.cyl(tuple(Vector(S(u,v))+Vector((0,-.004,.0))),tuple(Vector(S(u2,v2))+Vector((0,-.004,.0))),.0011*(1-j/n_*.7),.0011*(1-(j+1)/n_*.7),cm,4); u,v=u2,v2
+    for q in (.022,.048):
+        for i in range(12):
+            if R.random()<.75: a,c=i*.5236,(i+1)*.5236; r.cyl(tuple(Vector(S(u0+q*math.cos(a),v0+q*.8*math.sin(a)))+Vector((0,-.004,0))),tuple(Vector(S(u0+q*math.cos(c),v0+q*.8*math.sin(c)))+Vector((0,-.004,0))),.0009,.0009,cm,4)
+    o=r.obj('crack',col); o.parent=root; o.visible_shadow=False
     light('AREA',(x0,.45,.74),.9,(1,.35,.2),(math.radians(200),0,0),.2,parent=root,col_=col); light('AREA',(.1,.30,1.2),.0,(.5,.65,1),None,.5,parent=root,col_=col)
     a=light('AREA',(-.75,-.15,1.15),4.5,(.75,.9,1),(0,math.radians(-55),0),.35,parent=root,col_=col); a.visible_camera=False; return root,w
