@@ -4,7 +4,7 @@ from PIL import Image,ImageDraw,ImageFont,ImageFilter
 from scipy.ndimage import map_coordinates,gaussian_filter
 from multiprocessing import Pool
 H=os.path.dirname(os.path.abspath(__file__)); a=argparse.ArgumentParser(); a.add_argument('film'); a.add_argument('splash'); a.add_argument('out'); a.add_argument('wav'); a.add_argument('--size',default='1080x1920'); a.add_argument('--step',type=int,default=1); a.add_argument('--first',type=int,default=0); a.add_argument('--last',type=int,default=9999); a=a.parse_args(); Wd,Ht=map(int,a.size.split('x')); FPS=24; N=552
-EXP=lambda f: float(np.interp(f,[0,34,62,101,101.5,150,170,200,232,271.5,272,300,342.5,343,552],[2.35,2.1,1.5,1.4,1.45,1.8,1.8,1.55,1.5,1.5,1.45,1.6,1.7,1.4,1.4]))
+EXP=lambda f: float(np.interp(f,[0,34,62,101,101.5,150,170,200,216,236,271.5,272,300,342.5,343,552],[2.1,1.9,1.5,1.4,1.45,1.8,1.8,1.55,1.4,1.12,1.10,1.40,1.6,1.7,1.4,1.4]))
 ss=lambda x,y,t:(lambda q:q*q*(3-2*q))(np.clip((t-x)/(y-x),0,1))
 def font(px): return ImageFont.truetype(H+'/Marcellus-Regular.ttf',int(px*Wd/1080))
 def text(s,px,track,y):
