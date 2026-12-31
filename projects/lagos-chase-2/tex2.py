@@ -39,6 +39,10 @@ def study():
     for i in range(0,W,64): d.line([(i,0),(i,H)],fill=(22,102,110),width=3)
     for i in range(0,H,64): d.line([(0,i),(W,i)],fill=(22,102,110),width=3)
     d.text((110,300),"StudyFolio",font=F(230),fill=(255,250,235),anchor='lm'); d.text((118,520),"MATHS, SOLVED BY YOU",font=F(92),fill=(255,205,80),anchor='lm'); d.text((1790,400),"∑",font=F(400),fill=(255,205,80),anchor='mm'); im.save(D+'/ad2.png')
+def puffs():
+    n=256; y,x=np.mgrid[0:n,0:n]/n*2-1; r=np.sqrt(x*x+y*y); o=np.zeros((n*2,n*2),np.float32)
+    for k in range(4): q=T.noise(n,2,60+k); o[(k//2)*n:(k//2+1)*n,(k%2)*n:(k%2+1)*n]=np.clip(1-r,0,1)**1.7*(.45+.75*q)
+    Image.fromarray((np.clip(o,0,1)*255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(3)).save(D+'/puff2.png')
 def small():
     for n,t,c,k in (('slogan1','NO CONDITION IS PERMANENT',(20,20,20),(214,140,8)),('slogan2','E GO BETTER',(150,10,10),(214,140,8)),('route1','OSHODI - CMS',(255,255,255),(20,20,24)),('route2','IYANA IPAJA',(255,255,255),(130,14,14))):
         im=Image.new('RGB',(768,128),k); d=ImageDraw.Draw(im); d.text((384,64),t,font=fit(d,t,720,92),fill=c,anchor='mm'); im.save(f'{D}/{n}.png')
@@ -46,4 +50,4 @@ def small():
     for i in range(9):
         a=np.radians(150+30*i); c,s=np.cos(a),np.sin(a); d.line([(256+c*190,306+s*190),(256+c*160,306+s*160)],fill=(235,235,235),width=7); d.text((256+c*128,306+s*128),str(i),font=F(36),fill=(230,230,230) if i<7 else (255,60,30),anchor='mm')
     a=np.radians(338); d.line([(256,306),(256+np.cos(a)*175,306+np.sin(a)*175)],fill=(255,70,30),width=10); d.text((256,372),"151",font=F(92),fill=(255,255,255),anchor='mm'); d.text((256,436),"km/h",font=F(30),fill=(180,180,180),anchor='mm'); im.save(D+'/dial.png')
-if __name__=='__main__': road(); sign('sign1',['OWORONSHOKI','3RD MAINLAND BR.']); sign('sign2',['OSHODI','IKEJA']); sign('sign3',['LAGOS ISLAND','YABA']); ojo(); study(); small(); print(sorted(os.listdir(D)))
+if __name__=='__main__': road(); sign('sign1',['OWORONSHOKI','3RD MAINLAND BR.']); sign('sign2',['OSHODI','IKEJA']); sign('sign3',['LAGOS ISLAND','YABA']); ojo(); study(); puffs(); small(); print(sorted(os.listdir(D)))

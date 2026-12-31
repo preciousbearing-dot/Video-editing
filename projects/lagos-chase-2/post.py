@@ -1,6 +1,7 @@
 """post.py in.exr... --out dir : lens and film finish. Fog from depth, bloom, streaks, filmic curve, grade, fringing, grain."""
 import OpenEXR, numpy as np, sys, os, cv2, argparse
-import shots as X
+import importlib
+X=importlib.import_module(os.environ.get('SHOTS','shots'))
 def read(p):
     with OpenEXR.File(p) as f:
         ch={k:v for p in f.parts for k,v in p.channels.items()}; g=lambda *n:next(ch[k] for k in ch if any(k.endswith(x) for x in n)).pixels

@@ -3,7 +3,8 @@ import bpy, sys, os, math, argparse, random, time
 import numpy as np
 sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
 from mathutils import Vector, Matrix, Euler, Quaternion
-import world2 as V, shots as X, geo as G
+import world2 as V, geo as G, importlib
+X=importlib.import_module(os.environ.get('SHOTS','shots'))
 from world2 import W
 a=argparse.ArgumentParser(); a.add_argument('--frames'); a.add_argument('--list'); a.add_argument('--scale',type=int,default=100); a.add_argument('--samples',type=int,default=48); a.add_argument('--out',default='out'); a.add_argument('--every',default='0/1'); a.add_argument('--hide',default=''); a=a.parse_args()
 a.out=os.path.abspath(a.out)   # Blender on Windows sends relative paths to the root of the drive
@@ -37,12 +38,15 @@ for o in PUFF: o.visible_shadow=False; o.visible_diffuse=False
 def ico(m,r):
     b=W.MB(); b.cyl((0,0,-r),(0,0,r),r*.8,r*.5,m,5); return b.obj('d',C['fx'])
 DROP=pool(620,lambda:ico(W.M['drop'],.015)); SPARK=pool(430,lambda:ico(W.M['spark'],.022))
-BN=W.light('AREA',(0,0,-60),0,(.85,.93,1),size=2.2,col_=C['fx']); BN.visible_camera=False; BN.visible_glossy=False; SUN=W.light('SUN',(0,0,50),.085,(.62,.75,1),(math.radians(28),math.radians(18),0),size=.3); SL=W.light('POINT',(0,0,-50),0,(1,.5,.15),size=.2,col_=C['fx'])
+BN=W.light('AREA',(0,0,-60),0,(.85,.93,1),size=2.2,col_=C['fx']); BN.visible_camera=False; BN.visible_glossy=False; SUN=W.light('SUN',(0,0,50),.085,(.62,.75,1),(math.radians(28),math.radians(18),0),size=.3); CHIP=[]
+for k in range(40):
+    b=W.MB(); R_=random.Random(k); a_=[R_.uniform(.02,.11) for _ in range(3)]; b.box(-a_[0],-a_[1],-.012,a_[0],a_[1],.012,W.M[R_.choice(['black','black','redw','whitew','glassd','dark'])]); o=b.obj('chip',C['fx']); o.hide_render=True; CHIP.append(o)
+SL=W.light('POINT',(0,0,-50),0,(1,.5,.15),size=.2,col_=C['fx'])
 # sky: dark blue above, sodium glow near the horizon, faint cloud
 w=bpy.data.worlds.new('w'); sc.world=w; w.use_nodes=True; N=w.node_tree.nodes; Lk=w.node_tree.links; bg=N['Background']; tc=N.new('ShaderNodeTexCoord'); sep=N.new('ShaderNodeSeparateXYZ'); Lk.new(tc.outputs['Generated'],sep.inputs[0]); rp=N.new('ShaderNodeValToRGB'); e=rp.color_ramp.elements; e[0].position=.0; e[0].color=(.060,.030,.016,1); e[1].position=.50; e[1].color=(.0012,.0028,.0085,1); m=e.new(.13); m.color=(.012,.010,.016,1); Lk.new(sep.outputs[2],rp.inputs[0])
 nt=N.new('ShaderNodeTexNoise'); nt.inputs['Scale'].default_value=3; nt.inputs['Detail'].default_value=7; Lk.new(tc.outputs['Generated'],nt.inputs['Vector']); mr=N.new('ShaderNodeMapRange'); Lk.new(nt.outputs['Fac'],mr.inputs['Value']); mr.inputs['From Min'].default_value=.35; mr.inputs['From Max'].default_value=.7; mr.inputs['To Min'].default_value=.55; mr.inputs['To Max'].default_value=1.9; vm=N.new('ShaderNodeVectorMath'); vm.operation='SCALE'; Lk.new(rp.outputs[0],vm.inputs[0]); Lk.new(mr.outputs[0],vm.inputs['Scale']); Lk.new(vm.outputs[0],bg.inputs[0]); bg.inputs[1].default_value=1.0
 cd=bpy.data.cameras.new('cam'); cam=bpy.data.objects.new('cam',cd); sc.collection.objects.link(cam); sc.camera=cam; cd.sensor_fit='VERTICAL'; cd.sensor_height=36; cd.dof.use_dof=True; cd.clip_end=9000; cd.clip_start=.03
-r=sc.render; r.engine='CYCLES'; cy=sc.cycles; cy.samples=a.samples; cy.use_adaptive_sampling=True; cy.adaptive_threshold=.03; cy.use_denoising=True; cy.denoiser='OPENIMAGEDENOISE'; cy.max_bounces=4; cy.diffuse_bounces=1; cy.glossy_bounces=2; cy.transmission_bounces=2; cy.transparent_max_bounces=24; cy.caustics_reflective=False; cy.caustics_refractive=False; cy.sample_clamp_indirect=4; cy.sample_clamp_direct=0; cy.blur_glossy=.4; cy.use_light_tree=True
+r=sc.render; r.engine='CYCLES'; cy=sc.cycles; cy.samples=a.samples; cy.use_adaptive_sampling=True; cy.adaptive_threshold=.03; cy.use_denoising=True; cy.denoiser='OPENIMAGEDENOISE'; cy.max_bounces=4; cy.diffuse_bounces=1; cy.glossy_bounces=2; cy.transmission_bounces=2; cy.transparent_max_bounces=128; cy.caustics_reflective=False; cy.caustics_refractive=False; cy.sample_clamp_indirect=4; cy.sample_clamp_direct=0; cy.blur_glossy=.4; cy.use_light_tree=True
 r.resolution_x=1080; r.resolution_y=1920; r.resolution_percentage=a.scale; r.use_motion_blur=True; r.motion_blur_shutter=.5; r.use_persistent_data=bool(int(os.environ.get('PERSIST','0'))); r.fps=24
 vl=sc.view_layers[0]; vl.use_pass_z=True; vl.use_pass_mist=True; w.mist_settings.start=0; w.mist_settings.depth=4000; w.mist_settings.falloff='LINEAR'; f=r.image_settings
 try: f.media_type='MULTI_LAYER_IMAGE'
@@ -52,6 +56,8 @@ RN=lambda s:random.Random(s)
 R0_=lambda j:random.Random(j*5+1).uniform(.2,1.6)
 def pose(c,t):
     """position, matrix and body attitude from the path itself, so weight transfer is always consistent"""
+    if c.get('sim'):   # physics decides everything
+        L_=c['sim'](t); w0=G.Byaw(L_[2]) if c['p'](t)[0]>3000 else 0.; a_=c['p'](t); b_=c['p'](t+.02); v=(Vector(b_)-Vector(a_))/.02; return Vector(a_),w0+L_[3],0.,-L_[9]*9.81,L_[10]*9.81,v,v.length
     p=lambda q:Vector(c['p'](q)); e=.03; v0=p(t-e); v1=p(t); v2=p(t+e); v=(v2-v0)/(2*e); ac=(v2-2*v1+v0)/(e*e)
     if v.length<.4: v=(p(t+.2)-p(t-1.2)) if (p(t+.2)-p(t-1.2)).length>.01 else Vector((0,1,0))
     yaw=math.atan2(-v.x,v.y); 
@@ -77,10 +83,12 @@ def placecar(car,c,t,k,name,shot):
     bz=.010*nzz(t*2.2,s)*vb*b; br=.006*nzz(t*1.9,s+5)*vb*b; drop=0;pp=0
     if land and t>land and name=='hero': u=t-land; drop=-.11*math.exp(-u*7)*math.cos(u*22); pp=.035*math.exp(-u*6)*math.cos(u*20)
     if air: drop=.05
-    key(car.root,k,p,(pit,0,yaw)); key(car.body,k,(0,0,bz+drop),(max(-.035,min(.035,lon*.0028))+.004*nzz(t*2.6,s+2)*b*vb+pp,-lat*.0030*-1+br,0))
+    key(car.root,k,p,(pit,0,yaw)); key(car.body,k,(0,0,bz+drop),(max(-.035,min(.035,lon*.0028))+.004*nzz(t*2.6,s+2)*b*vb+pp,-lat*.0030+br,0))
+    if c.get('sim'): L_=c['sim'](t); key(car.body,k,(0,0,bz*1.5+drop-.02*abs(L_[9])),(L_[5]+.004*nzz(t*2.6,s+2)*vb,L_[4]+br,0))
     d=dist(c,t) if not c.get('rev') else -dist(c,-t); st=0
     q=.12; y0=pose(c,t-q)[1]; y1=pose(c,t+q)[1]; st=max(-.5,min(.5,(y1-y0)*1.1))
     if c.get('slip'): st=max(-.55,min(.55,st*.4+c['slip'](t)*.8))
+    if c.get('sim'): st=c['sim'](t)[6]
     lock=False
     for h,w,front in car.wheels:
         ext=-.07 if air else 0
@@ -125,6 +133,23 @@ def frame(f):
             p,yaw,pit,lat,lon,v,sp=pose(sh['cars']['hero'],t+(k-1)*dt); u=t+(k-1)*dt; y0=pose(sh['cars']['hero'],u-.12)[1]; y1=pose(sh['cars']['hero'],u+.12)[1]
             key(COCK,k,p+Vector((0,0,.008*nzz(u*2.2,3))),(.003*nzz(u*2.6,2),lat*.003+.004*nzz(u*1.9,5),yaw)); key(STEER,k,None,(math.radians(66),0,max(-.6,min(.6,(y1-y0-.0103)*9))+.02*nzz(u*3,1)))
         MV.extend([COCK,STEER])
+    for o in CHIP: o.hide_render=True
+    ic=0
+    for (t0,who,side,cnt,dy) in sh.get('debris',[]):     # broken trim, glass and mirror pieces: thrown, bouncing, left behind
+        if t<t0: continue
+        p0,y0,_,_,_,v0,_=pose(sh['cars'][who],t0); MR=Matrix.Rotation(y0,3,'Z')
+        for j in range(cnt):
+            if ic>=len(CHIP): break
+            R=RN(j*71+int(t0*100)); o=CHIP[ic]; ic+=1; q0=p0+MR@Vector((side*1.1,dy+R.uniform(-.5,.5),R.uniform(.35,.85))); vv=v0*R.uniform(.55,.95)+MR@Vector((-side*R.uniform(.3,4),R.uniform(-3,2),R.uniform(1,4.5))); sp_=[R.uniform(-22,22) for _ in range(3)]; o.hide_render=False; ks=R.uniform(.5,1.5)*(1.9 if j==0 else 1)
+            for k in (0,1,2):
+                u=max(0,t+(k-1)*dt-t0); z=q0.z; vz=vv.z; left=u; fr_=1.
+                for _ in range(5):
+                    T_=(vz+math.sqrt(vz*vz+2*9.81*max(0,z-p0.z-.03)))/9.81
+                    if left<T_: z=z+vz*left-4.905*left*left; break
+                    left-=T_; vz=(9.81*T_-vz)*.38; z=p0.z+.03
+                else: z=p0.z+.03
+                g_=(1-math.exp(-u*.9))/.9; key(o,k,(q0.x+vv.x*g_,q0.y+vv.y*g_,z),(sp_[0]*g_,sp_[1]*g_,sp_[2]*g_),(ks,)*3)
+            MV.append(o)
     # helicopter and searchlight
     BM=sh.get('beam'); BEAM.hide_render=BL.hide_render=not BM
     if BM:
@@ -170,7 +195,7 @@ def frame(f):
             for side in (-1,1):
                 if iu>=len(PUFF): break
                 R=RN(j*7+side*3+len(n)*101+ord(n[-1])*977); isS_=smk and R.random()<.62*smk+.25; fw=Vector((-math.sin(yaw),math.cos(yaw),0)); rt_=Vector((fw.y,-fw.x,0)); q0=p+rt_*side*rx-fw*ry+Vector((0,0,.16)); vel=v*R.uniform(.30,.80)*(.45 if isS_ else 1)+rt_*side*R.uniform(.3,2.2)+Vector((0,0,R.uniform(.7,2.2)))
-                isS=isS_; dr=(1-math.exp(-age*2.6))/2.6; size=(.20+age*(3.3 if isS else 1.55))*R.uniform(.7,1.3); al=(1.0*smk if isS else .62*wet*min(1,sp/36))*min(1,.25+age*12)*(1-age/ln)**1.25*R.uniform(.6,1.2)
+                isS=isS_; dr=(1-math.exp(-age*2.6))/2.6; size=(.42+age*(3.3 if isS else 1.9))*R.uniform(.8,1.25); al=(1.0*smk if isS else .30*wet*min(1,sp/36))*min(1,.25+age*12)*(1-age/ln)**1.25*R.uniform(.6,1.2)
                 al*=X.ss(1.2,5.5,(q0+vel*dr-cp).length)*(0 if sh.get('vanish') and t>sh['vanish'] and n=='hero' else 1)
                 if al<.012: continue
                 o=PUFF[iu]; iu+=1; o.hide_render=False; o.color=(.62,.63,.65,al) if isS else (.52,.56,.62,al)

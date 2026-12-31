@@ -9,11 +9,11 @@ concurrency: {group: lagos2-farm, cancel-in-progress: true}
 jobs:
   plan:
     runs-on: ubuntu-latest
-    outputs: {m: '${{ steps.p.outputs.m }}', jobs: '${{ steps.p.outputs.jobs }}', args: '${{ steps.p.outputs.args }}', branch: '${{ steps.p.outputs.branch }}'}
+    outputs: {m: '${{ steps.p.outputs.m }}', jobs: '${{ steps.p.outputs.jobs }}', args: '${{ steps.p.outputs.args }}', branch: '${{ steps.p.outputs.branch }}', shots: '${{ steps.p.outputs.shots }}'}
     steps:
       - uses: actions/checkout@v4
       - id: p
-        run: python3 -c "import json;c=json.load(open('projects/lagos-chase-2/farm.json'));print('m='+json.dumps(list(range(c['jobs']))));[print(k+'='+str(c[k])) for k in ('jobs','args','branch')]" >> $GITHUB_OUTPUT
+        run: python3 -c "import json;c=json.load(open('projects/lagos-chase-2/farm.json'));print('m='+json.dumps(list(range(c['jobs']))));[print(k+'='+str(c[k])) for k in ('jobs','args','branch')];print('shots='+c.get('shots','shots'))" >> $GITHUB_OUTPUT
   render:
     needs: plan
     runs-on: ubuntu-latest
@@ -27,7 +27,7 @@ jobs:
           sudo apt-get update -q; sudo apt-get install -y -q libxrender1 libxi6 libsm6 libxkbcommon0 libgl1 libegl1 libxfixes3 libxxf86vm1 fonts-dejavu-core
           pip install -q bpy==5.3.1 numpy scipy scikit-image pillow
       - working-directory: projects/lagos-chase-2
-        env: {ARGS: '${{ needs.plan.outputs.args }}', N: '${{ needs.plan.outputs.jobs }}', I: '${{ matrix.i }}'}
+        env: {SHOTS: '${{ needs.plan.outputs.shots }}', ARGS: '${{ needs.plan.outputs.args }}', N: '${{ needs.plan.outputs.jobs }}', I: '${{ matrix.i }}'}
         run: |
           python3 ../lagos-chase/tex.py; python3 tex2.py; nproc
           ok=; for try in 1 2 3; do python3 render.py $ARGS --every $I/$N --out out >> log.txt 2>&1 && { ok=1; break; }; echo "crash, continuing with the missing frames"; done   # finished frames are skipped
