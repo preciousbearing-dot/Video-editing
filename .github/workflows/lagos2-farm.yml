@@ -30,7 +30,8 @@ jobs:
         env: {ARGS: '${{ needs.plan.outputs.args }}', N: '${{ needs.plan.outputs.jobs }}', I: '${{ matrix.i }}'}
         run: |
           python3 ../lagos-chase/tex.py; python3 tex2.py; nproc
-          python3 render.py $ARGS --every $I/$N --out out > log.txt 2>&1 || { tail -30 log.txt; exit 1; }
+          ok=; for try in 1 2 3; do python3 render.py $ARGS --every $I/$N --out out >> log.txt 2>&1 && { ok=1; break; }; echo "crash, continuing with the missing frames"; done   # finished frames are skipped
+          [ -n "$ok" ] || { tail -30 log.txt; exit 1; }
           grep -E 'FRAME' log.txt
       - uses: actions/upload-artifact@v4
         with: {name: 'frames-${{ matrix.i }}', path: 'projects/lagos-chase-2/out/????.exr', retention-days: 3, compression-level: 0}
