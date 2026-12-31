@@ -19,5 +19,14 @@ Never put an API key in this repo: it is public.
 
 Order of work
 1. Look-dev still of the bottle, then the splash as a 2-3 s moving test. Show Precious both before anything else.
-2. Voice take and timing. 3. Small motion check of the whole film. 4. Sound. 5. Full render on Claude's machine (guess 2-4 h), 6. Finish, check, send.
+2. Voice take and timing. 3. Small motion check of the whole film. 4. Sound. 5. Full render with film-farm (see Status), 6. Finish, check, send.
 Caption must say: concept ad, fictional brand.
+
+## Status (31 Dec 2026)
+Step 1 done, waiting for Precious to approve the bottle and splash and to pick a voice.
+- Code in film/: world.py (earth, bottle, sky, light), still.py (bottle still), splash.py (66-frame splash, hit at frame 14), post.py (finish, exposure 1.4 used).
+- Bottle signature: the amber sits in a raindrop-shaped hollow inside a clear glass block. A hidden glow card inside the glass lights only the liquid.
+- Fast rendering: change farm.json, push to main, .github/workflows/film-farm.yml renders on 16 free runners and puts raw frames on a render/... branch. 66 frames at 648x1152, 28 samples: about 15 minutes. Fetch with git fetch --depth 1 origin <branch>. Delete the branch when the film is finished.
+- Voice: round 1 has algenib, charon, gacrux in voice/. All words correct by automatic transcription; median pitch 91, 94, 96 Hz. The name was heard as "Ojo" in algenib and gacrux, "O Jao" in charon. Takes run 19-20 s, so cut the pauses to fit the 18 s picture.
+- Traps met: *.wav is ignored by git, so the voice job needs git add -f. Many overlapping dust layers turn black unless transparent bounces are raised (160 used).
+- Next: motion check of the whole film. Still to build: clean streak on the glass, storm and rain, lightning, green shoot, end title.
