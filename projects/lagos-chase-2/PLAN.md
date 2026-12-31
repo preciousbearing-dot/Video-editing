@@ -1,0 +1,35 @@
+# Lagos chase 2: shot plan
+STATUS: waiting for Precious to approve this plan. Nothing built or rendered yet. Read REFERENCES.md for the look.
+Vertical 1080x1920, 24 fps, 144 BPM (10 frames a beat), 580 frames = 24.2 s. Night, after rain. No faces, no real brands, police force or number plates.
+
+Story: police and a helicopter hunt one supercar from Oshodi to Third Mainland Bridge. They trap it. The lights go out, and it is gone.
+Signature (the rewatch clue): every street lamp dips for a moment as the supercar passes. Small in shots 1, 2, 5, 7, 8. The ending pays it off.
+
+| # | Frames | Starts | Place | Picture |
+|---|---|---|---|---|
+| 1 | 40 | 0.0 | Oshodi | Lens on the wet road under the black footbridge. Supercar comes straight at us between danfos and whips past; lamp above dips; two police cars follow |
+| 2 | 40 | 1.7 | Oshodi | Low behind the car, threading danfos and a truck, black and white kerbs racing by |
+| 3 | 30 | 3.3 | Oshodi | Side on: squeezes between two danfos, mirror clipped, sparks |
+| 4 | 45 | 4.6 | Oshodi | Helicopter view over low zinc roofs and terminal. Searchlight sweeps, misses the car by one lane |
+| 5 | 35 | 6.5 | Expressway | Camera runs backwards ahead of the car, police fan out behind, blue OWORONSHOKI sign passes over |
+| 6 | 45 | 7.9 | Ramps | Chase splits: police on the upper ramp, supercar underneath, steel pylon, black water |
+| 7 | 50 | 9.8 | Bridge | Driver's view: parapet blocks strobing, lamps sliding over the windscreen, blue lights in the mirror |
+| 8 | 35 | 11.9 | Bridge | From just above the lagoon: piers, car streaking past, broken lamp reflections |
+| 9 | 30 | 13.3 | Bridge | Police car draws level and hits; sparks along the black and white parapet |
+| 10 | 60 | 14.6 | Bridge | Helicopter, very high: whole curve of lamps. Beam slides along the deck and locks on the car. Blue lights ahead too: roadblock |
+| 11 | 30 | 17.1 | Bridge | Low front view: white beam slams down on the car, spray glowing, engine drops |
+| 12 | 140 | 18.3 | Bridge | ONE unbroken helicopter shot, same framing throughout (below) |
+
+Shot 12: 0-30 lamps die section by section from both ends towards the car. 30-35 car's own lights, then the beam, go out. 35-55 near black: faint orange city glow only, near silence. 55-85 lamps return in a wave. 85-140 beam returns: empty wet road, police stopped in a ring, two tyre trails that stop dead. Last lamp dips once, which loops to shot 1.
+Rule: the beam and the police lights must fail with the lamps, otherwise we would still see the car. The framing must not change, or it looks like a cut.
+
+Sound: siren and engine, helicopter thud, heavy switch clunk per lamp section, then only water and wind; lamps return with a hum. No engine at the end.
+
+## Reuse / build
+Reuse from projects/lagos-chase: supercar, police cars, danfo, sedan, truck, spray, smoke, sparks, wet road, lens finish.
+Build: better danfo (dents, open door, stickers), Oshodi set, ramps, curved twin-deck bridge with piers and parapets, lamps switchable one by one, searchlight with visible beam, dashboard and windscreen, two more police cars.
+Hardest: shot 7 (car interior) and 12 (dark but readable). Fallback for 7: bonnet camera.
+
+## Order of work
+1. Build sets; one small still per shot. 2. Show Precious stills of 1, 7, 10 and 12. 3. Small motion check. 4. Sound. 5. One full render. 6. Finish and check.
+Render time: scaling the first film (455 frames, 2.4-3.1 h) gives about 3-4 h in Claude's workspace at the same quality. Option: the GitHub film-farm (needs its workflow pointed at this project). Laptop is the backup.
