@@ -27,6 +27,21 @@ STREET
 NIGHT EXPRESSWAY
 - Black and white painted kerbs (strong Lagos cue). Long double row of cool white lamps shrinking to a point, nearly black sky, greenish grey concrete road, red tail-light streaks. Orange lamps in the street section, cool white on the open road.
 
+THIRD MAINLAND BRIDGE (from 4 screenshots Precious sent 31 Dec 2026: ice.org.uk x2, investogist.com, newscentraltv.com; not stored here, they belong to others)
+- Shape: very long, low, flat concrete deck in one huge sweeping curve over the lagoon, shrinking to a thread at the horizon. No towers, no cables, no arches.
+- Two separate decks side by side with a narrow gap/median. About 4 lanes each way, dashed white lanes.
+- Edges: low parapet painted in black and white blocks on every side, also on the ramps. At night these blocks glow as dotted lines: the strongest cue of all.
+- Supports: evenly spaced short thick concrete piers, each on a wide cap at the water line, close together.
+- Lamps: single tall poles along the outer edge, evenly spaced. Cool white to slightly green-yellow light. Each lamp makes a broken vertical streak on the black water beside the bridge.
+- Mainland end: several curved ramps crossing over and under each other above dark swampy ground and water; big steel pylon beside them.
+- Around it: open black lagoon on one side; on the other low dense waterside settlement (rusty roofs, wooden houses, log rafts), at night small scattered warm lights and smoke haze.
+- Sky: deep blue at dusk, orange city glow low on the horizon, thin line of tiny lights. Few tall buildings, far away.
+
+## Shot ideas from these
+- Helicopter: high view of the whole curve, searchlight sliding along the deck to find the supercar, blue police lights streaming off the ramps behind it.
+- Ramps: chase splits, police on the upper ramp, supercar underneath.
+- Driver's view: black and white parapet blocks strobing past, lamps sliding over the windscreen.
+- Low side view from the water: car streaks and lamp reflections.
+
 ## Still missing
-Third Mainland Bridge itself: no photo opened yet (one news site refused, blog pictures were broken, Wikimedia said too many requests). From facts: long, low, concrete, over the lagoon. Get one good view of the deck, railing and lamps before modelling. Do not use random bridge photos: Unsplash's search shows other countries' bridges.
-No night-time photo of Oshodi found.
+Eye-level view on the deck (parapet height, joints, signs). Night photo of Oshodi. Both optional: work from the notes above.
