@@ -1,1 +1,1 @@
-{"script": "splash.py", "args": "--frames 0-67 --scale 60 --samples 28", "jobs": 17, "branch": "render/ojo-splash"}
+{"script": "film.py", "args": "--step 3 --scale 25 --samples 10", "jobs": 18, "branch": "render/ojo-preview"}
