@@ -47,4 +47,5 @@ jobs:
         run: |
           case "$BRANCH" in render/*) ;; *) echo "branch must start with render/"; exit 1;; esac
           git config user.name "render-bot"; git config user.email "render-bot@users.noreply.github.com"
+          if [ "$(du -sm /tmp/frames | cut -f1)" -gt 800 ]; then echo 'Too big to push: use finish.json with this run id'; exit 0; fi
           git checkout --orphan out; git rm -rfq .; cp /tmp/frames/*.exr .; ls | wc -l; git add -f -- *.exr; git commit -qm "Raw frames"; git push -f origin "HEAD:refs/heads/$BRANCH"
