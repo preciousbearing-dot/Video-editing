@@ -4,7 +4,7 @@ from PIL import Image,ImageDraw,ImageFont,ImageFilter
 from scipy.ndimage import map_coordinates,gaussian_filter
 from multiprocessing import Pool
 H=os.path.dirname(os.path.abspath(__file__)); a=argparse.ArgumentParser(); a.add_argument('film'); a.add_argument('splash'); a.add_argument('out'); a.add_argument('wav'); a.add_argument('--size',default='1080x1920'); a.add_argument('--step',type=int,default=1); a.add_argument('--first',type=int,default=0); a.add_argument('--last',type=int,default=9999); a=a.parse_args(); Wd,Ht=map(int,a.size.split('x')); FPS=24; N=552
-EXP=[(0,1.75),(53,1.35),(101,1.4),(158,1.4),(202,1.4),(272,1.35),(300,1.4),(343,1.4),(399,1.4),(552,1.4)]
+EXP=[(0,1.45),(101,1.4)]
 ss=lambda x,y,t:(lambda q:q*q*(3-2*q))(np.clip((t-x)/(y-x),0,1))
 def font(px): return ImageFont.truetype(H+'/Marcellus-Regular.ttf',int(px*Wd/1080))
 def text(s,px,track,y):
@@ -28,7 +28,10 @@ def one(f):
     if not os.path.exists(p): p=f'{a.splash}/{f:04d}.exr'
     if not os.path.exists(p): return f,False
     e=[v for s,v in EXP if s<=f][-1]; y=post.finish(post.load(p),f,e,(Wd,Ht)).astype(np.float32)/255
-    if 30<=f<53: y=shimmer(y,f,2.6*float(ss(30,44,f)))
+    for tk_,s_,e_ in(('A',101,109),('E',343,355)):   # the outgoing take melts into the next one
+        pt=f'{a.film}/{tk_}_{f:04d}.exr'
+        if s_<=f<=e_ and os.path.exists(pt): w_=float(ss(s_-1,e_+1,f)); y=post.finish(post.load(pt),f,1.4,(Wd,Ht)).astype(np.float32)/255*(1-w_)+y*w_
+    if 30<=f<0: y=shimmer(y,f,2.6*float(ss(30,44,f)))
     y=titles(y,f); y=y*(1-ss(22.55,22.98,f/FPS)); Image.fromarray((np.clip(y,0,1)*255+.5).astype(np.uint8)).save(f'{TMP}/{f:04d}.png',compress_level=1); return f,True
 TMP=a.out+'_png'
 if __name__=='__main__':

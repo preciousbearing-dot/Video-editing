@@ -1,1 +1,1 @@
-{"script": "film.py", "args": "--frames 230-342 --scale 60 --samples 28", "jobs": 19, "round": 6, "branch": "render/ojo-patch"}
+{"script": "all.py", "args": "--scale 34 --samples 12", "jobs": 19, "round": 7, "branch": "render/ojo-preview"}

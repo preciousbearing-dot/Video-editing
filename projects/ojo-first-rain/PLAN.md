@@ -65,3 +65,7 @@ NEXT JOB: small rough version of the whole film with this voiceover (every third
 - To change one shot: render only its frames with film.py --frames a-b, copy them over the old ones, run assemble.py again.
 - Lessons: fast start with a long soft landing feels expensive; motion blur on every move; music from real instrument recordings, not synthetic tones; voice needs its own space (key_ in sound.py).
 - 230-342 re-rendered with cleaner rain (branch render/ojo-patch, laid over render/ojo-final).
+
+## RE-CUT, 31 Dec 2026: Precious rejected the ten-cut version
+His words: the cuts feel random, disconnected and distract from the brand. The film is now four long takes, one per thought: dry land into the name (0-101), the drop falling and landing in one shot (101-202), one push through the storm (202-343), the shoot rising into the bottle and name (343-552). Bottle is always the anchor, camera never turns back, dissolves at 101 and 343, hard cut on the music at 202. Old version kept as film_v1_tencuts.py, splash_v1.py, sound_v1.py. Show him the rough version before the full render.
+Lesson: when asked for zooms and top views, use one or two, not one in every shot. Fewer cuts read as luxury.

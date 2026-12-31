@@ -4,9 +4,9 @@ import sys,os,time,math,argparse; sys.path.insert(0,os.path.dirname(os.path.absp
 import bpy, numpy as np, world as W, crown as C
 from world import fbm,ss
 from mathutils import Vector,Matrix
-a=argparse.ArgumentParser(); a.add_argument('--frames',default='0-551'); a.add_argument('--list'); a.add_argument('--step',type=int,default=1); a.add_argument('--scale',type=int,default=60); a.add_argument('--samples',type=int,default=28); a.add_argument('--out',default='out'); a.add_argument('--every',default='0/1'); a=a.parse_args()
-FPS=24; SHOTS=[('A',0,53),('B',53,101),('C',101,158),('D',158,202),('U',202,230),('E',230,272),('F',272,300),('G',300,343),('H',343,399),('I',399,552)]
-fr=[int(x) for x in a.list.split(',')] if a.list else list(range(int(a.frames.split('-')[0]),int(a.frames.split('-')[1])+1,a.step)); shot=lambda f:next(s for s in SHOTS if s[1]<=f<s[2]); fr=[f for f in fr if shot(f)[0]!='D']; i,n=map(int,a.every.split('/')); fr=fr[i::n]; os.makedirs(a.out,exist_ok=True)
+a=argparse.ArgumentParser(); a.add_argument('--frames',default='0-551'); a.add_argument('--list'); a.add_argument('--step',type=int,default=1); a.add_argument('--scale',type=int,default=60); a.add_argument('--samples',type=int,default=28); a.add_argument('--out',default='out'); a.add_argument('--every',default='0/1'); a.add_argument('--take',default='',help='force a take past its end, for dissolves'); a=a.parse_args()
+FPS=24; SHOTS=[('A',0,101),('D',101,202),('E',202,343),('H',343,552)]
+fr=[int(x) for x in a.list.split(',')] if a.list else list(range(int(a.frames.split('-')[0]),int(a.frames.split('-')[1])+1,a.step)); shot=lambda f:next(s for s in SHOTS if (s[0]==a.take if a.take else s[1]<=f<s[2])); fr=[f for f in fr if shot(f)[0]!='D']; i,n=map(int,a.every.split('/')); fr=fr[i::n]; os.makedirs(a.out,exist_ok=True)
 sc=None; S={}   # S: things alive in the current shot
 e=lambda t:t*t*(3-2*t); lerp=lambda p,q,t:Vector(p).lerp(Vector(q),t)
 # lightning: (film second, strength). Every flash has a flicker and a tail; thunder in the sound follows these.
@@ -38,8 +38,8 @@ def rainmat():
 def capsule():
     a_=np.linspace(0,2*np.pi,8,endpoint=False); z=np.array([-.5,-.46,-.3,.3,.46,.5]); r=np.array([.05,.6,1,.8,.4,.03]); return np.stack([np.outer(r,np.cos(a_)),np.outer(r,np.sin(a_)),np.repeat(z[:,None],8,1)],-1).reshape(-1,3),W.gridfaces(6,8,True)
 NEAR={'E':21,'U':12,'F':10,'G':8,'H':10}
-def rain(f,m,n,box,v=62.,L=1.3,rad=.012,seed=2,wind=(.10,.03)):
-    R=np.random.RandomState(seed); x0,x1,y0,y1,z1=box; P=np.stack([R.uniform(x0,x1,n),R.uniform(y0,y1,n),R.uniform(0,z1,n)],1); vv=v*R.uniform(.85,1.2,n); z=(P[:,2]-vv*f/FPS)%z1; P[:,0]+=(z1-z)*-wind[0]; P[:,1]+=(z1-z)*wind[1]; V,Fc=capsule(); cy=CAMP(f); keep=np.linalg.norm(P*[1,1,0]+[0,0,1]*z[:,None]-np.array(cy),axis=1)>(NEAR.get(shot(f)[0],9) if shot(f)[0] not in 'EG' else .93*math.dist(cy,(0,0,4)) if shot(f)[0]=='E' else 9); P=P[keep]; z=z[keep]; l=L*vv[keep]/v; q=V[None]*np.stack([np.full(len(z),rad)]*2+[l],1)[:,None]; q[:,:,0]+=q[:,:,2]*wind[0]; q=q+np.stack([P[:,0],P[:,1],z],1)[:,None]; o=W.mesh('rain',q.reshape(-1,3),(Fc[None]+(np.arange(len(z))*48)[:,None,None]).reshape(-1,4),[m]); o.visible_shadow=False; o.visible_diffuse=False; return o
+def rain(f,m,n,box,v=62.,L=1.3,rad=.012,seed=2,wind=(.10,.03),amount=1.):
+    R=np.random.RandomState(seed); x0,x1,y0,y1,z1=box; P=np.stack([R.uniform(x0,x1,n),R.uniform(y0,y1,n),R.uniform(0,z1,n)],1); vv=v*R.uniform(.85,1.2,n); P=P[:int(n*amount)]; vv=vv[:int(n*amount)]; z=(P[:,2]-vv*f/FPS)%z1; P[:,0]+=(z1-z)*-wind[0]; P[:,1]+=(z1-z)*wind[1]; V,Fc=capsule(); cy=CAMP(f); keep=np.linalg.norm(P*[1,1,0]+[0,0,1]*z[:,None]-np.array(cy),axis=1)>(NEAR.get(shot(f)[0],9) if shot(f)[0] not in 'EG' else .93*math.dist(cy,(0,0,4)) if shot(f)[0]=='E' else 9); P=P[keep]; z=z[keep]; l=L*vv[keep]/v; q=V[None]*np.stack([np.full(len(z),rad)]*2+[l],1)[:,None]; q[:,:,0]+=q[:,:,2]*wind[0]; q=q+np.stack([P[:,0],P[:,1],z],1)[:,None]; o=W.mesh('rain',q.reshape(-1,3),(Fc[None]+(np.arange(len(z))*48)[:,None,None]).reshape(-1,4),[m]); o.visible_shadow=False; o.visible_diffuse=False; return o
 SPL=None
 def splashlets(f,m,n,area_,level,seed=3,life=9,sc_=.34):
     """little crowns where rain lands, cut from the same physics as the big one"""
@@ -121,20 +121,20 @@ def bolt(f,seed=2,x=34,y=300):
 CAMP=lambda f:tuple(S['cam'].location)
 out3=lambda t,p=3.:1-(1-min(1,max(0,t)))**p      # fast start, long soft landing: the luxury move
 def pol(az,el,d,c=(0,0,3)): az,el=math.radians(az),math.radians(el); return (c[0]+d*math.cos(el)*math.sin(az),c[1]-d*math.cos(el)*math.cos(az),c[2]+d*math.sin(el))
+from scipy.interpolate import PchipInterpolator as PCH
+glide=lambda x:(lambda u:u*u*u*(u*(u*6-15)+10))(min(1.,max(0.,x)))     # starts and stops without a jolt
+def keys(f,K):
+    """smooth path through keyed values, no overshoot, no sudden stops"""
+    t=[k[0] for k in K]; f=min(max(f,t[0]),t[-1]); return tuple(float(PCH(t,[k[1][q] for k in K])(f)) for q in range(len(K[0][1])))
 def CAM(k,f):
-    """camera at film frame f (may be fractional): position, target, focus point, roll, shake"""
-    s0,s1=next((x[1],x[2]) for x in SHOTS if x[0]==k); t=min(1,max(0,(f-s0)/(s1-s0-1)))
-    if k=='A':   # drone looks straight down at the cracked land, then dives to eye level
-        q=out3(t,2.6); w=ss(0,.95,t); return pol(26-33*q,87-83.2*(.55*q+.45*w),104-50*q,(0,0,1.5+2.*q)),(0,0,1.5+5.6*w),(0,-1.5,4),math.radians(16*(1-q)),.02
-    if k=='B': q=out3(t,2.4); return lerp((-4.6,-21.5,4.6),(1.3,-14.6,3.9),q),lerp((-1.6,-1.8,2.9),(.40,-1.8,2.75),q),lerp((-1.2,-1.8,2.6),(.35,-1.8,2.6),q),0,.012
-    if k=='C':
-        q=out3((f-s0)/20.,3.); z=DZ(f); lag=1.55*max(0,(f-150.5)/6.5)**2; d=lerp((17,0,0),(6.35-.5*t,0,0),q)[0]; return (-.05+lerp((-1.2,0,0),(-.22+.3*t,0,0),q)[0],-13.2-d,z+.02+lag),(-.05,-13.2,z+lag),(-.05,-13.42,z),math.radians(7*(1-q)),.002
-    if k=='U': q=out3(t,2.2); return pol(-30+42*t,84-10*q,64-27*q,(0,0,2)),(0,-.6,3.2),(0,-1,6),math.radians(-14+20*t),.10+.35*min(1,flash(f))
-    if k=='E': q=.72*out3(t,2.6)+.28*t; return pol(27-37*q,3.2+1.4*t,57-24*q,(0,0,2.4)),(0,0,5.3-.6*q),(0,-1.7,4),math.radians(2.5*(1-q)),.05+.22*min(1,flash(f))
-    if k=='F': q=out3(t,2.2); return lerp((14,-37,2.7),(3.6,-26.2,4.6),q),lerp((6.2,-13,.1),(1.8,-10,.4),q),lerp((7,-21,0),(2.9,-14.2,0),q),math.radians(-4*(1-q)),.03
-    if k=='G': q=.7*out3(t,3.)+.3*t; return pol(-41+53*q,3.5+1.5*t,35-16.2*q,(0,0,3.3)),(.05,0,3.75),(.3*math.sin(math.radians(-41+53*q)),-1.85,3.6),math.radians(-3*(1-q)),.012
-    if k=='H': q=e(t); return pol(-30+34*q,2.+9.5*q,16.5+3.6*q,(SH[0],SH[1],1.1)),lerp((SH[0]-.1,SH[1],.55),(SH[0]-.25,SH[1],1.75),q),lerp((SH[0],SH[1],.5),(SH[0],SH[1]-.1,1.5),q),0,.008
-    if k=='I': q=.93*out3((f-s0)/52.,3.)+.07*t; return lerp((1.5,-16.5,3.4),(-2.9,-47.5,6.8),q),lerp((.05,0,3.35),(.35,0,7.0),q),(0,-1.7,4),math.radians(3*(1-q)),.015
+    """Four long takes. The bottle is the anchor in each; the camera never turns back on itself."""
+    if k=='A':      # one glide from the wide dry land into the name on the glass
+        q=.10*min(1,f/108.)+.90*glide((f+6)/118.); d=82*(12.4/82)**q; az=-9+9.5*q; w=q**1.6; return pol(az,7.5-4.2*q,d,(0,0,6.6-3.75*w)),(.0,-1.8*q,6.6-3.85*w),(0,-1.75,4-1.3*w),0,.015
+    if k=='E':      # one push through the storm: sky, then red earth, then warm amber
+        q=.30*(f-202)/152.+.70*glide((f-230)/124.); d=50*(17.6/50)**q; low=math.exp(-((f-284)/26.)**2); az=1+10*q; fo=ss(256,276,f)*(1-ss(293,309,f)); c=(0,0,3.75)
+        return pol(az,4.4-.4*q-1.9*low,d,c),(.05+.28*q,0,4.9-1.15*q-.95*low),tuple(lerp((.0,-1.8,3.7),(.2,-6.5,1.5),float(fo))),0,.03+.12*min(1,flash(f))
+    if k=='H':      # one rise and pull back: the shoot, then the bottle, then the name
+        p=keys(f,[(343,(SH[0]-4.6,SH[1]-15.8,2.0)),(388,(SH[0]-3.4,SH[1]-18.6,4.0)),(438,(-2.75,-44.5,6.6)),(551,(-2.3,-48.0,6.8))]); q=keys(f,[(343,(SH[0]-.35,SH[1],.75)),(388,(SH[0]-.45,SH[1]+1.5,1.85)),(438,(.33,0,6.9)),(551,(.35,0,7.05))]); o=keys(f,[(343,(SH[0],SH[1],.5)),(386,(SH[0],SH[1]-.1,1.6)),(424,(0,-1.7,3.6)),(551,(0,-1.7,4))]); return p,q,o,0,.010
 def DZ(f): t=min(1.05,max(0,(f-101)/56)); return 7.3-3.2*(t**1.15*.9+t*.1)-1.0*max(0,(f-150.5)/6.5)**2
 def shoot_cam(k,f):
     c=S['cam']; c.animation_data_clear(); c.rotation_mode='QUATERNION'; pq=None
@@ -146,21 +146,24 @@ def shoot_cam(k,f):
 def aim(p,q,focus,roll=0.,shake=0.,f=0):
     nz=lambda s:math.sin(f*.23+s)*.5+math.sin(f*.41+s*2.3)*.3+math.sin(f*.71+s*3.1)*.2; c=S['cam']; p=Vector(p)+Vector((nz(1),nz(4),nz(7)))*shake; c.location=p; c.rotation_quaternion=(Vector(q)-p).to_track_quat('-Z','Y')@Matrix.Rotation(roll+shake*.012*nz(9),4,'Z').to_quaternion(); c.data.dof.focus_distance=(Vector(focus)-p).length
 def begin(k):
-    global S; S={}; bpy.ops.wm.read_factory_settings(use_empty=True); W.setup(a.samples,a.scale); s=bpy.context.scene; s.render.use_persistent_data=True; s.cycles.transparent_max_bounces=128; M=W.materials(); S['M']=M; wet=k in 'UEFGHI'; W.GLOW={'E':1.5,'U':1.9,'F':1.9,'G':1.7,'H':2.3,'I':2.3}.get(k,2.3)
+    global S; S={}; bpy.ops.wm.read_factory_settings(use_empty=True); W.setup(a.samples,a.scale); s=bpy.context.scene; s.render.use_persistent_data=True; s.cycles.transparent_max_bounces=128; M=W.materials(); S['M']=M; wet=k in 'UEFGHI'; W.GLOW={'E':1.6,'U':1.9,'F':1.9,'G':1.7,'H':2.3,'I':2.3}.get(k,2.3)
     W.sky(*{'A':(-24.,13.),'E':(-19.,11.),'I':(-15.,9.)}.get(k,(-19.,11.))); weather('storm' if k in 'UEFG' else 'clear' if k in 'HI' else 'dry')
     if wet: wetmat(M)
     ex=(lambda x,y,h,w:(h,np.clip(.86+.7*fbm(x*.25,y*.25,4,3),.35,1.))) if wet else None
-    W.ground(M['earth'],ex); W.scatter(M['earth'],extra=ex); root,_=W.bottle([M[q] for q in('glass','ls','lt','air','clay','brass')],dustk=.10 if k in 'GHI' else .28 if wet else 1.25 if k=='B' else 1.); S['root']=root; S['card']=[x for x in bpy.data.objects if x.name.startswith('card')][0].data.materials[0].node_tree; S['cardk']=[x for x in S['card'].nodes if x.type=='MATH' and x.operation=='MULTIPLY'][0].inputs[1]
-    lens={'U':46,'A':42,'B':105,'C':118,'E':72,'F':70,'G':88,'H':98,'I':80}[k]; N={'U':20,'A':16,'B':9,'C':26,'E':44,'F':9,'G':11,'H':11,'I':10}[k]; S['cam']=W.camera((0,-40,6),(0,0,4),lens,(0,0,4),N); m=W.area; S['live']=[]
-    if k in 'AU':
+    W.ground(M['earth'],ex); W.scatter(M['earth'],extra=ex); root,_=W.bottle([M[q] for q in('glass','ls','lt','air','clay','brass')],dustk=.10 if k in 'GHI' else .16 if wet else 1.25 if k=='B' else 1.); S['root']=root; S['card']=[x for x in bpy.data.objects if x.name.startswith('card')][0].data.materials[0].node_tree; S['cardk']=[x for x in S['card'].nodes if x.type=='MATH' and x.operation=='MULTIPLY'][0].inputs[1]
+    lens={'U':46,'A':42,'B':105,'C':118,'E':72,'F':70,'G':88,'H':98,'I':80}[k] if k not in 'AEH' else {'A':70,'E':88,'H':88}[k]; N={'H':11,'U':20,'A':16,'B':9,'C':26,'E':44,'F':9,'G':11,'H':11,'I':10}[k]; S['cam']=W.camera((0,-40,6),(0,0,4),lens,(0,0,4),N); m=W.area; S['live']=[]
+    if k=='U':
         for px,py,pw in((0,-3.2,1500),(3.9,1.2,700),(-3.9,1.2,700)): L_=bpy.data.lights.new('glow','POINT'); L_.energy=pw*(1. if k=='A' else .8); L_.color=(1,.50,.16); L_.shadow_soft_size=.8; o_=bpy.data.objects.new('glow',L_); bpy.context.scene.collection.objects.link(o_); o_.location=(px,py,1.6); o_.visible_glossy=False; o_.visible_transmission=False
-    if k in 'AB': m((14,9,9),(0,0,4),(3,14),9000 if k=='B' else 1500,(1,.72,.45)); m((-13,-16,12),(0,0,4),(12,12),2600,(.75,.82,1))
+    if k in 'AB': m((14,9,9),(0,0,4),(3,14),9000,(1,.72,.45)); m((-13,-16,12),(0,0,4),(12,12),2600,(.75,.82,1))
     if k=='C': m((14,9,9),(0,0,4),(3,14),9000,(1,.72,.45)); m((-13,-16,12),(0,0,4),(12,12),2600,(.75,.82,1)); m((-7,-9,7),(0,-13.2,6),(1.0,7),420,(1,.8,.6)); m((7,-10,6),(0,-13.2,5),(1.0,7),360,(.8,.88,1))
     if k=='F': m((3,8,9),(4,-14,0),(8,8),5200,(1,.60,.36)); m((-4,-24,12),(4,-14,0),(9,9),1900,(1,.70,.50)); S['fl']=m((-20,34,30),(0,0,3),(20,20),1,(.72,.84,1)); S['ff']=m((16,-24,26),(0,0,3),(16,16),1,(.9,.85,.85))
     if k in 'UEG': dm=.22 if k=='U' else 1.; m((13,10,11),(0,0,4),(3,16),7000*dm,(.62,.78,1)); m((-14,7,10),(0,0,4),(2.5,14),4200*dm,(.62,.78,1)); m((-12,-18,14),(0,0,4),(14,14),1500,(.6,.75,1)); S['fl']=m((-20,34,30),(0,0,3),(20,20),1,(.72,.84,1)); S['ff']=m((16,-24,26),(0,0,3),(16,16),1,(.72,.84,1))
     if k in 'HI': m((14,9,9),(0,0,4),(3,14),8000,(1,.76,.50)); m((-13,-16,12),(0,0,4),(12,12),2300,(.72,.83,1))
+    if k=='E': WL=[m((3,8,9),(2,-12,0),(8,8),2300,(1,.58,.34)),m((-4,-24,12),(2,-12,0),(9,9),1000,(1,.70,.50))]
+    if k=='E':
+        for q_ in WL: q_.visible_transmission=False; q_.visible_glossy=False; q_.visible_camera=False
     if wet:
-        S['level']=-.30; pool(M,-.30); S['rm']=rainmat(); beads(M['water'],root,1500 if k!='G' else 2300)
+        S['level']=-.30; pool(M,-.30); S['rm']=rainmat(); beads(M['water'],root,2300 if k=='E' else 1500)
     if k in 'AB': S['pm']=puffmat()
     if k in 'HI': S['lm']=leafmat()
     if k=='H': m((SH[0]-4,SH[1]+3,5),(SH[0],SH[1],1.5),(1.5,4),420,(1,.88,.6))
@@ -170,6 +173,8 @@ def live(o):
 def step(k,f):
     s0,s1=next((x[1],x[2]) for x in SHOTS if x[0]==k); t=(f-s0)/(s1-s0-1); M=S['M']
     shoot_cam(k,f)
+    if k=='E': S['cam'].data.dof.aperture_fstop=(40-28*float(ss(292,330,f)))/100.
+    if k=='A': S['cam'].data.dof.aperture_fstop=(16-7*float(ss(30,85,f)))/100.
     for o in S['live']: d=o.data; bpy.data.objects.remove(o); bpy.data.meshes.remove(d)
     S['live']=[]; fl=flash(f)
     if 'fl' in S: S['fl'].data.energy=1+105000*fl; S['ff'].data.energy=1+13000*fl; S['bg'].default_value=S['bg0']*(1+3.2*fl); S['cardk'].default_value=W.GLOW*(1+1.1*fl); S['rainglow'].default_value=.10+.55*fl
@@ -185,9 +190,9 @@ def step(k,f):
     if k=='F': live(rain(f,S['rm'],900,(-16,20,-26,30,18),seed=4)); live(splashlets(f,M['water'],230,(-7,14,-24,6),S['level'],seed=8,sc_=.40)); live(rivulets(f,M['water'],S['root'],9))
     if k=='G': live(rain(f,S['rm'],260,(-12,12,-6,5,18),rad=.009,L=1.6,seed=6)); live(rivulets(f,M['water'],S['root'],17,rate=.8))
     if k=='H':
-        g=.98*e(min(1,max(0,(f-s0-2)/44.)))**.9; live(crumbs(g,M)); live(shoot(g,S['lm'],M['water'],.03*math.sin(f*.3))); live(rain(f,S['rm'],110,(-10,12,-12,24,16),v=40,L=.7,seed=11)); live(rivulets(f,M['water'],S['root'],6,rate=.5))
-    if k=='I':
-        live(crumbs(1.,M)); live(shoot(1.,S['lm'],M['water'],.04*math.sin(f*.09)-.10*float(ss(420,498,f))*(f<500)+(f>=500)*.13*math.exp(-(f-500)/9)*math.sin((f-500)*.75-.9))); live(rivulets(f,M['water'],S['root'],4,rate=.30))
+        g=.98*e(min(1,max(0,(f-s0-2)/44.)))**.9; live(crumbs(g,M)); live(shoot(g if f<392 else 1.,S['lm'],M['water'],(.03*math.sin(f*.3) if f<392 else .03*math.sin(392*.3)*math.exp(-(f-392)/30.)+.03*math.sin((f-392)*.08))-.10*float(ss(430,498,f))*(f<500)+(f>=500)*.13*math.exp(-(f-500)/9)*math.sin((f-500)*.75-.9))); live(rain(f,S['rm'],110,(-10,12,-12,24,16),v=40,L=.7,seed=11,amount=float(1-ss(362,412,f)))); live(rivulets(f,M['water'],S['root'],5,rate=.35))
+        k='I'
+    if k=='I' and f>=399:
         # the last drip: hangs from the leaf, lets go, the leaf springs back, the drop lands
         global TIP
         d0,d1=500,509; v,q_=W.ico(3); lv=next(o for o in S['live'] if o.name.startswith('leaves')); m_=lv.data; c=np.empty(len(m_.vertices)*3,np.float32); m_.vertices.foreach_get('co',c); c=np.array([lv.matrix_world@Vector(p) for p in c.reshape(-1,3)[[33*25+12,34*25+33*25+12]]]); tp=c[c[:,0].argmin()]
@@ -200,7 +205,7 @@ def step(k,f):
 TIP=None
 cur=None
 for f in fr:
-    p=f'{a.out}/{f:04d}.exr'
+    p=f'{a.out}/{a.take+"_" if a.take else ""}{f:04d}.exr'
     if os.path.exists(p): continue
     k=shot(f)[0]; t0=time.time()
     if k!=cur: begin(k); cur=k

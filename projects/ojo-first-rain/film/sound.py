@@ -100,7 +100,7 @@ ending_at(O.load(O.V+CY+'roll2_cresc.wav')/.5,STORM,-15,.8,'prc')
 CH=[(0,2,38,(50,57,62,65)),(2,2,34,(50,58,62,65)),(4,1,36,(52,55,60,64)),(5,2,41,(53,57,62,65)),(7,3,34,(53,58,62,69)),(10,2,31,(50,55,58,62)),(12,2,33,(52,57,61,64))]
 for n_,(b0,l,root,ch) in enumerate(CH):
     t0=b_(b0); d=l*bt; up=n_/6; g=-4+2.5*up
-    strike(t0,-6+3.0*up,38 if root in(38,41,34,31) else 45) if b0 in(0,2,5,7,10) else timp(45 if root==33 else 43,t0,-9)
+    strike(t0,-6.5+1.0*up,38 if root in(38,41,34,31) else 45) if b0 in(0,10) else timp(45 if root==33 else 43,t0,-9)
     for m,i,q in((root,'tuba',-6),(root+12,'tbn',-5),(root+19 if root!=36 else 55,'tbn',-8)): P(i,m,t0,d*.92,.55+.35*up,g+q,rel=.2,shape=[(0,1.25),(.25,.8),(1,1)])
     P('cb',root if root>28 else root+12,t0,d,.8,g-5,rel=.15)
     for m in ch[:2]: P('hn',m,t0,d*.95,.5+.3*up,g-9,rel=.25)
@@ -145,8 +145,8 @@ def air(t,d,pk,lo_,hi_,g,p0=-.6,p1=.6):
     q=T(d); u=q/d; en=np.where(u<pk,(u/pk)**2.4,((1-u)/(1-pk))**1.8); n=R.randn(len(q)); y=np.zeros(len(q)); 
     for k in range(6): c=lo_*(hi_/lo_)**(k/5); y+=f(n,c*.75,c*1.33)*np.exp(-((np.log(c/lo_)/np.log(hi_/lo_)-np.interp(u,[0,pk,1],[.1,.9,.3]))/.28)**2)
     y=y/abs(y).max()*en; pn=np.linspace(p0,p1,len(y)); put('fx',np.stack([y*np.clip(1-pn,0,1),y*np.clip(1+pn,0,1)],1),t,g)
-air(0,1.5,.12,120,2400,-15,-.3,.3); air(2.05,.9,.2,200,3800,-21); air(4.0,1.0,.28,250,5200,-19,.6,-.4); air(7.45,.75,.42,300,6500,-18,-.5,.5); air(8.1,1.3,.3,140,3000,-15,.3,-.3); air(9.35,.95,.27,180,3600,-17,-.7,.6); air(11.1,.8,.3,220,4200,-19,.7,-.5); air(12.3,.8,.27,240,4600,-18,-.7,.5); air(14.05,.8,.3,300,4200,-23,.3,-.3); air(16.45,1.9,.12,110,2600,-16,-.2,.2)
-for t_,g in((2.2,-15),(4.2,-14),(11.345,-13),(14.29,-16)): put('fx',ons(smp('d_sub/81147'),.3)[:int(1.4*SR)]*np.exp(-T(1.4)*1.8)[:,None],t_,g)
+air(0,4.0,.45,90,1100,-23,-.3,.3); air(8.0,1.6,.27,140,2600,-17,.3,-.3); air(13.7,1.6,.38,160,2200,-25,-.2,.2); air(16.1,2.6,.22,100,1800,-20,-.2,.2)   # only where the four takes breathe
+for t_,g in((4.2,-17),(14.29,-18)): put('fx',ons(smp('d_sub/81147'),.3)[:int(1.4*SR)]*np.exp(-T(1.4)*1.8)[:,None],t_,g)
 put('fx',smp('q_glass/544402'),7.76,-24); put('fx',smp('q_glass/544402'),21.2,-27)
 # concert hall around the orchestra
 def hall(x,sec,lo_,hi_,pre,seed): y=rv(x,sec,lo_,hi_,seed); k=int(pre*SR); return np.concatenate([np.zeros((k,2)),y[:-k]])
