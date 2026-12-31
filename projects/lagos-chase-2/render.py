@@ -3,7 +3,7 @@ import bpy, sys, os, math, argparse, random, time
 import numpy as np
 sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
 from mathutils import Vector, Matrix, Euler, Quaternion
-import world2 as V, keke, damage, heli, geo as G, importlib
+import world2 as V, keke, damage, heli, street, wind as AIR, geo as G, importlib
 X=importlib.import_module(os.environ.get('SHOTS','shots'))
 from world2 import W
 a=argparse.ArgumentParser(); a.add_argument('--frames'); a.add_argument('--list'); a.add_argument('--scale',type=int,default=100); a.add_argument('--samples',type=int,default=48); a.add_argument('--out',default='out'); a.add_argument('--every',default='0/1'); a.add_argument('--hide',default=''); a=a.parse_args()
@@ -20,7 +20,8 @@ for k_,lv in (('hero',(1,2)),('cop1',(1,))):
 if 'oshodi' in need: V.oshodi(C['oshodi'],C['cars'])
 if 'bridge' in need: V.bridge(C['bridge'])
 HP=heli.helicopter(C['heli']); HELI,ROTOR=HP['root'],HP['rotor']; BEAM,BL=V.beam(C['fx']); COCK,STEER=V.cockpit(C['cock']) if any(q.get('cockpit') and any(q['f0']<=f<q['f0']+q['n'] for f in fr) for q in X.S) else (None,None)
-SKID=[]
+SKID=[]; STR=None; C['street']=bpy.data.collections.new('street'); sc.collection.children.link(C['street'])
+if any(q.get('street') and any(q['f0']<=f<q['f0']+q['n'] for f in fr) for q in X.S): STR=street.Street(C['street'])
 if 'bridge' in need:
     dry=W.mat('dry',(.002,.002,.002),.9,bump=.3,scale=9)
     for i in range(30):
@@ -39,7 +40,7 @@ PUFF=[bpy.data.objects.new('p',PM[k%4]) for k in range(620)]; [C['fx'].objects.l
 for o in PUFF: o.visible_shadow=False; o.visible_diffuse=False
 def ico(m,r):
     b=W.MB(); b.cyl((0,0,-r),(0,0,r),r*.8,r*.5,m,5); return b.obj('d',C['fx'])
-DROP=pool(620,lambda:ico(W.M['drop'],.015)); SPARK=pool(430,lambda:ico(W.M['spark'],.022))
+DROP=pool(2600,lambda:ico(W.M['drop'],.015)); SPARK=pool(430,lambda:ico(W.M['spark'],.022))
 BN=W.light('AREA',(0,0,-60),0,(.85,.93,1),size=2.2,col_=C['fx']); BN.visible_camera=False; BN.visible_glossy=False; SUN=W.light('SUN',(0,0,50),.085,(.62,.75,1),(math.radians(28),math.radians(18),0),size=.3); CHIP=[]
 for k in range(40):
     b=W.MB(); R_=random.Random(k); a_=[R_.uniform(.02,.11) for _ in range(3)]; b.box(-a_[0],-a_[1],-.012,a_[0],a_[1],.012,W.M[R_.choice(['black','black','redw','whitew','glassd','dark'])]); o=b.obj('chip',C['fx']); o.hide_render=True; CHIP.append(o)
@@ -48,9 +49,9 @@ SL=W.light('POINT',(0,0,-50),0,(1,.5,.15),size=.2,col_=C['fx'])
 w=bpy.data.worlds.new('w'); sc.world=w; w.use_nodes=True; N=w.node_tree.nodes; Lk=w.node_tree.links; bg=N['Background']; tc=N.new('ShaderNodeTexCoord'); sep=N.new('ShaderNodeSeparateXYZ'); Lk.new(tc.outputs['Generated'],sep.inputs[0]); rp=N.new('ShaderNodeValToRGB'); e=rp.color_ramp.elements; e[0].position=.0; e[0].color=(.060,.030,.016,1); e[1].position=.50; e[1].color=(.0012,.0028,.0085,1); m=e.new(.13); m.color=(.012,.010,.016,1); Lk.new(sep.outputs[2],rp.inputs[0])
 nt=N.new('ShaderNodeTexNoise'); nt.inputs['Scale'].default_value=3; nt.inputs['Detail'].default_value=7; Lk.new(tc.outputs['Generated'],nt.inputs['Vector']); mr=N.new('ShaderNodeMapRange'); Lk.new(nt.outputs['Fac'],mr.inputs['Value']); mr.inputs['From Min'].default_value=.35; mr.inputs['From Max'].default_value=.7; mr.inputs['To Min'].default_value=.55; mr.inputs['To Max'].default_value=1.9; vm=N.new('ShaderNodeVectorMath'); vm.operation='SCALE'; Lk.new(rp.outputs[0],vm.inputs[0]); Lk.new(mr.outputs[0],vm.inputs['Scale']); Lk.new(vm.outputs[0],bg.inputs[0]); bg.inputs[1].default_value=1.0
 cd=bpy.data.cameras.new('cam'); cam=bpy.data.objects.new('cam',cd); sc.collection.objects.link(cam); sc.camera=cam; cd.sensor_fit='VERTICAL'; cd.sensor_height=36; cd.dof.use_dof=True; cd.clip_end=9000; cd.clip_start=.03
-r=sc.render; r.engine='CYCLES'; cy=sc.cycles; cy.samples=a.samples; cy.use_adaptive_sampling=True; cy.adaptive_threshold=.03; cy.use_denoising=True; cy.denoiser='OPENIMAGEDENOISE'; cy.max_bounces=4; cy.diffuse_bounces=1; cy.glossy_bounces=2; cy.transmission_bounces=2; cy.transparent_max_bounces=128; cy.caustics_reflective=False; cy.caustics_refractive=False; cy.sample_clamp_indirect=4; cy.sample_clamp_direct=0; cy.blur_glossy=.4; cy.use_light_tree=True
+r=sc.render; r.engine='CYCLES'; cy=sc.cycles; cy.samples=a.samples; cy.use_adaptive_sampling=True; cy.adaptive_threshold=.03; cy.use_denoising=True; cy.denoiser='OPENIMAGEDENOISE'; cy.denoising_input_passes='RGB_ALBEDO_NORMAL'; cy.denoising_prefilter='ACCURATE'; cy.max_bounces=4; cy.diffuse_bounces=1; cy.glossy_bounces=2; cy.transmission_bounces=2; cy.transparent_max_bounces=128; cy.caustics_reflective=False; cy.caustics_refractive=False; cy.sample_clamp_indirect=4; cy.sample_clamp_direct=0; cy.blur_glossy=.4; cy.use_light_tree=True
 r.resolution_x=1080; r.resolution_y=1920; r.resolution_percentage=a.scale; r.use_motion_blur=True; r.motion_blur_shutter=.5; r.use_persistent_data=bool(int(os.environ.get('PERSIST','0'))); r.fps=24
-vl=sc.view_layers[0]; vl.use_pass_z=True; vl.use_pass_mist=True; w.mist_settings.start=0; w.mist_settings.depth=4000; w.mist_settings.falloff='LINEAR'; f=r.image_settings
+vl=sc.view_layers[0]; av=vl.aovs.add(); av.name='puff'; av.type='VALUE'; pt_=W.M['puff'].node_tree; ao=pt_.nodes.new('ShaderNodeOutputAOV'); ao.aov_name='puff'; pt_.links.new(next(l.from_socket for l in pt_.links if l.to_node.type=='MIX_SHADER' and l.to_socket==l.to_node.inputs[0]),ao.inputs['Value']); vl.use_pass_z=True; vl.use_pass_mist=True; w.mist_settings.start=0; w.mist_settings.depth=4000; w.mist_settings.falloff='LINEAR'; f=r.image_settings
 try: f.media_type='MULTI_LAYER_IMAGE'
 except Exception: pass
 f.file_format='OPEN_EXR_MULTILAYER'; f.color_depth='16'; f.exr_codec='DWAA'
@@ -87,6 +88,7 @@ def placecar(car,c,t,k,name,shot):
     if air: drop=.05
     key(car.root,k,p,(pit,0,yaw)); key(car.body,k,(0,0,bz+drop),(max(-.035,min(.035,lon*.0028))+.004*nzz(t*2.6,s+2)*b*vb+pp,-lat*.0030+br,0))
     if c.get('sim'): L_=c['sim'](t); key(car.body,k,(0,0,bz*1.5+drop-.02*abs(L_[9])),(L_[5]+.004*nzz(t*2.6,s+2)*vb,L_[4]+br,0))
+    if c.get('rock'): r_=c['rock'](t); key(car.body,k,(0,0,.008*abs(r_[0])),(r_[1]+.0012*nzz(t*9,s),r_[0]+.0010*nzz(t*11,s+3),0))     # standing vehicle: idling engine, pushed by the gust
     d=dist(c,t) if not c.get('rev') else -dist(c,-t); st=0
     q=.12; y0=pose(c,t-q)[1]; y1=pose(c,t+q)[1]; st=max(-.5,min(.5,(y1-y0)*1.1))
     if c.get('slip'): st=max(-.55,min(.55,st*.4+c['slip'](t)*.8))
@@ -152,6 +154,9 @@ def frame(f):
                 else: z=p0.z+.03
                 g_=(1-math.exp(-u*.9))/.9; key(o,k,(q0.x+vv.x*g_,q0.y+vv.y*g_,z),(sp_[0]*g_,sp_[1]*g_,sp_[2]*g_),(ks,)*3)
             MV.append(o)
+    C['street'].hide_render=not sh.get('street')
+    if sh.get('street'): STR.frame(sh,t,dt,CARS,key,MV)
+    V.set_gust([(*c_['p'](t)[:2],w_) for n_,c_,w_ in ((n_,sh['cars'].get(n_),w_) for n_,w_ in (('hero',1.),('cop1',.8),('cop2',.8))) if c_] if not br else [],t,sh.get('clock',0)+t)
     # helicopter and searchlight
     BM=sh.get('beam'); BEAM.hide_render=BL.hide_render=not BM
     if BM:
@@ -202,9 +207,9 @@ def frame(f):
                 al*=X.ss(1.2,5.5,(q0+vel*dr-cp).length)*(0 if sh.get('vanish') and t>sh['vanish'] and n=='hero' else 1)
                 if al<.012: continue
                 o=PUFF[iu]; iu+=1; o.hide_render=False; o.color=(.62,.63,.65,al) if isS else (.52,.56,.62,al)
-                rl=R.uniform(0,6.28)+age*R.uniform(-2,2); R3=cR@Euler((0,0,rl)).to_matrix()
+                rl=R.uniform(0,6.28)+age*R.uniform(-2,2); vs=cR.transposed()@(vel+Vector((0,0,-1.5*age))); st_=0 if isS else min(1,vel.length/9)*(1-.5*age/ln); rl=math.atan2(vs.y,vs.x)+R.uniform(-.18,.18) if st_>.2 else rl; R3=cR@Euler((0,0,rl)).to_matrix(); sc3=(size*(1+1.5*st_),size*(1-.52*st_),size)
                 for k in (0,1,2):
-                    g=max(0,age+(k-1)*dt); dr=(1-math.exp(-g*2.6))/2.6; x=q0+vel*dr; x.z=max(p.z+size*.35,x.z); key(o,k,x,R3.to_euler(),(size,)*3)
+                    g=max(0,age+(k-1)*dt); dr=(1-math.exp(-g*2.6))/2.6; x=q0+vel*dr; x.z=max(p.z+size*.35,x.z); key(o,k,x,R3.to_euler(),sc3)
                 MV.append(o)
     if sh.get('skid') and t>X.BACK:   # steam still rising where the car stood
         for j in range(26):
@@ -220,11 +225,14 @@ def frame(f):
             for k in (0,1,2): g=age+(k-1)*dt; r_=rr+7*g; key(o,k,hp+Vector((math.cos(a0+g)*r_,math.sin(a0+g)*r_,.3+1.2*g*R0_(j))),(cR@Euler((0,0,a0)).to_matrix()).to_euler(),(size,)*3)
             MV.append(o)
     for (sp_,cnt,ri,sz0,al0,cl,wd) in sh.get('smokes',[]):     # grill or exhaust smoke: rises, spreads, drifts with the wind
+        GP=lambda g:Vector((0,0,0))
+        if sh.get('street'):     # the gust bends the smoke column over: add up the push each puff has felt since it left the fire
+            hist=[(STR.w.at(sp_[0],sp_[1],sp_[2]+1.0,t-i_*.06)) for i_ in range(26)]; GP=lambda g:sum((Vector(h_)-Vector((STR.w.base[0],STR.w.base[1],0)) for i_,h_ in enumerate(hist) if i_*.06<g/.22),Vector((0,0,0)))*.06*.55
         for j in range(cnt):
             if iu>=len(PUFF): break
             R=RN(j*37+5+int(sp_[0]*10)); ph=(t*.22+j/cnt+R.random()*.03)%1; o=PUFF[iu]; iu+=1; o.hide_render=False; o.color=(*cl,al0*math.sin(math.pi*min(1,ph*1.04+.03))*(1-ph)**.6*R.uniform(.6,1.3))
             for k in (0,1,2):
-                g=max(0,ph+(k-1)*dt*.22); sw=.35*g*math.sin(g*7+j*.8+t*.6); key(o,k,Vector(sp_)+Vector((wd[0]*g+sw+R.uniform(-.12,.12),wd[1]*g+R.uniform(-.3,.3)*(1+g),ri*g**.8)),(cR@Euler((0,0,j*1.7+g*2)).to_matrix()).to_euler(),(sz0*(.35+2.4*g),)*3)
+                g=max(0,ph+(k-1)*dt*.22); sw=.35*g*math.sin(g*7+j*.8+t*.6); key(o,k,Vector(sp_)+GP(g)+Vector((wd[0]*g+sw+R.uniform(-.12,.12),wd[1]*g+R.uniform(-.3,.3)*(1+g),ri*g**.8)),(cR@Euler((0,0,j*1.7+g*2)).to_matrix()).to_euler(),(sz0*(.35+2.4*g),)*3)
             MV.append(o)
     for o in PUFF[iu:]: o.hide_render=True
     # droplets
@@ -246,6 +254,23 @@ def frame(f):
                 g=max(0,age+(k-1)*dt); x=q0+vel*g+Vector((0,0,-4.9*g*g)); key(o,k,x,None,(sz,)*3)
             if x.z<gr(x.x,x.y)-.02: o.hide_render=True
             MV.append(o)
+    for (who,side,y0,y1,cnt) in sh.get('splash',[]):     # tyre through standing water: a sheet thrown sideways and up, breaking into drops
+        c=sh['cars'][who]
+        for j in range(cnt):
+            if ip>=len(DROP): break
+            R=RN(j*19+7); yb=y0+(y1-y0)*(j+R.random())/cnt; a_,b_=-1.,sh['n']/X.FPS+1
+            for _ in range(22): m_=(a_+b_)/2; a_,b_=(m_,b_) if c['p'](m_)[1]<yb else (a_,m_)
+            age=t-a_
+            if age<-dt or age>1.15: continue
+            p,yaw,*_r=pose(c,a_); v=_r[3]; f_=R.random()**.6; o=DROP[ip]; ip+=1; q0=p+Vector((side*1.0,R.uniform(-.3,.3)+1.4,.04)); vel=Vector((side*(1.2+6.2*f_)*R.uniform(.8,1.15),v.y*R.uniform(.12,.42),(1.0+3.1*f_*(1-.35*f_))*R.uniform(.75,1.2))); sz=R.uniform(.5,1.6)**1.6; o.hide_render=age<0
+            for k in (0,1,2):
+                g=max(0,age+(k-1)*dt); e_=(1-math.exp(-g*1.1))/1.1; key(o,k,q0+Vector((vel.x*e_,vel.y*e_,vel.z*g-4.9*g*g)),None,(sz,)*3)
+            if q0.z+vel.z*age-4.9*age*age<(.1 if q0.x+vel.x*age>7.3 else 0): o.hide_render=True
+            MV.append(o)
+            if j%16==0 and iu<len(PUFF):     # the fine mist inside the sheet
+                o=PUFF[iu]; iu+=1; o.hide_render=False; al=.34*math.exp(-age*3.2)*min(1,max(0,age)*22); sz=.28+1.5*max(0,age); vs=cR.transposed()@vel; o.color=(.56,.58,.60,al)
+                for k in (0,1,2): g=max(0,age+(k-1)*dt); e_=(1-math.exp(-g*2.4))/2.4; key(o,k,q0+Vector((vel.x*e_,vel.y*e_,max(.1,vel.z*e_-1.2*g*g))),(cR@Euler((0,0,math.atan2(vs.y,vs.x))).to_matrix()).to_euler(),(sz*1.7,sz*.7,sz))
+                MV.append(o)
     for o in DROP[ip:]: o.hide_render=True
     # sparks
     isp=0; SL.data.energy=0

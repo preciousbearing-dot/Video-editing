@@ -57,7 +57,7 @@ def helicopter(col):
         a=k*PI/2; f=lambda u,v,z:(math.cos(a)*u-math.sin(a)*v,math.sin(a)*u+math.cos(a)*v,z+.035*u-.0012*u*u); r.cyl(f(.1,0,0),f(.75,0,0),.055,.05,M['steel'],8)
         for u0,u1,mt in ((.7,4.75,DK),(4.75,5.15,tip)): r.quad(f(u0,-.15,.0),f(u1,-.15,.0),f(u1,.15,.03),f(u0,.15,.03),mt)
     o=r.obj('blades',col); o.parent=ro
-    d,N,L,p=W.new('hdisc'); N.remove(p); tr=N.new('ShaderNodeBsdfTransparent'); tr.inputs[0].default_value=(.86,.87,.88,1); g=N.new('ShaderNodeBsdfDiffuse'); g.inputs[0].default_value=(.10,.10,.11,1); x=N.new('ShaderNodeMixShader'); x.inputs[0].default_value=.07; L.new(tr.outputs[0],x.inputs[1]); L.new(g.outputs[0],x.inputs[2]); L.new(x.outputs[0],N['Material Output'].inputs['Surface']); e=MB()
+    d,N,L,p=W.new('hdisc'); N.remove(p); tr=N.new('ShaderNodeBsdfTransparent'); tr.inputs[0].default_value=(.86,.87,.88,1); g=N.new('ShaderNodeBsdfDiffuse'); g.inputs[0].default_value=(.34,.35,.37,1); x=N.new('ShaderNodeMixShader'); x.inputs[0].default_value=.16; L.new(tr.outputs[0],x.inputs[1]); L.new(g.outputs[0],x.inputs[2]); L.new(x.outputs[0],N['Material Output'].inputs['Surface']); e=MB()
     for i in range(64): a,c=i*2*PI/64,(i+1)*2*PI/64; z=lambda u:.035*u-.0012*u*u+.012; [e.quad((u0*math.cos(a),u0*math.sin(a),z(u0)),(u1*math.cos(a),u1*math.sin(a),z(u1)),(u1*math.cos(c),u1*math.sin(c),z(u1)),(u0*math.cos(c),u0*math.sin(c),z(u0)),d) for u0,u1 in ((.7,2.5),(2.5,5.14))]
     o=e.obj('disc',col,True); o.parent=ro; o.visible_shadow=False
     tl=bpy.data.objects.new('trotor',None); tl.parent=root; tl.location=(.24,-7.95,1.55); col.objects.link(tl); r=MB(); r.cyl((-.2,0,0),(.05,0,0),.06,.05,M['steel'],10)

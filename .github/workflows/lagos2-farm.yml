@@ -25,11 +25,11 @@ jobs:
         with: {python-version: '3.13'}
       - run: |
           sudo apt-get update -q; sudo apt-get install -y -q libxrender1 libxi6 libsm6 libxkbcommon0 libgl1 libegl1 libxfixes3 libxxf86vm1 fonts-dejavu-core
-          pip install -q bpy==5.3.1 numpy scipy scikit-image pillow
+          pip install -q bpy==5.3.1 numpy scipy scikit-image pillow opencv-contrib-python-headless
       - working-directory: projects/lagos-chase-2
         env: {SHOTS: '${{ needs.plan.outputs.shots }}', ARGS: '${{ needs.plan.outputs.args }}', N: '${{ needs.plan.outputs.jobs }}', I: '${{ matrix.i }}'}
         run: |
-          python3 ../lagos-chase/tex.py; python3 tex2.py; nproc
+          python3 ../lagos-chase/tex.py; python3 tex2.py; python3 people_fetch.py; python3 people.py | tail -2; nproc
           ok=; for try in 1 2 3; do python3 render.py $ARGS --every $I/$N --out out >> log.txt 2>&1 && { ok=1; break; }; echo "crash, continuing with the missing frames"; done   # finished frames are skipped
           [ -n "$ok" ] || { tail -30 log.txt; exit 1; }
           grep -E 'FRAME' log.txt

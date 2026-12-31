@@ -1,1 +1,1 @@
-{"args": "--scale 45 --samples 44", "jobs": 20, "branch": "render/lagos2-physics", "shots": "test_shots"}
+{"args": "--scale 50 --samples 44", "jobs": 20, "branch": "render/lagos2-open", "shots": "open_shot"}

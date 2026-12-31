@@ -36,23 +36,64 @@ def beammat():
     a=N.new('ShaderNodeMath'); a.operation='MULTIPLY'; L.new(f2.outputs[0],a.inputs[0]); L.new(d.outputs[0],a.inputs[1]); b=N.new('ShaderNodeMath'); b.operation='MULTIPLY'; L.new(a.outputs[0],b.inputs[0]); L.new(oi.outputs['Alpha'],b.inputs[1])
     e=N.new('ShaderNodeEmission'); e.inputs[0].default_value=(.78,.90,1,1); L.new(b.outputs[0],e.inputs[1]); t=N.new('ShaderNodeBsdfTransparent'); s=N.new('ShaderNodeAddShader'); L.new(e.outputs[0],s.inputs[0]); L.new(t.outputs[0],s.inputs[1]); L.new(s.outputs[0],o.inputs['Surface']); m.cycles.emission_sampling='NONE'; return m
 ZN=[];WALL=[]
+def worn(name,col,under,cut):
+    """old road paint: chipped to concrete, tyre-blackened low down, mud splashed"""
+    m,N,L,p=new(name); g=N.new('ShaderNodeNewGeometry')
+    def nz_(sc,d): n=N.new('ShaderNodeTexNoise'); n.inputs['Scale'].default_value=sc; n.inputs['Detail'].default_value=d; n.inputs['Roughness'].default_value=.68; L.new(g.outputs['Position'],n.inputs['Vector']); return n.outputs['Fac']
+    a,b=nz_(6.5,9),nz_(1.3,5); r=N.new('ShaderNodeMapRange'); L.new(a,r.inputs['Value']); r.inputs['From Min'].default_value=cut+.03; r.inputs['From Max'].default_value=cut+.07
+    x=N.new('ShaderNodeMix'); x.data_type='RGBA'; L.new(r.outputs[0],x.inputs[0]); x.inputs[6].default_value=(*col,1); x.inputs[7].default_value=(*under,1); d=N.new('ShaderNodeMapRange'); L.new(b,d.inputs['Value']); d.inputs['From Min'].default_value=.35; d.inputs['From Max'].default_value=.68; d.inputs['To Min'].default_value=1.; d.inputs['To Max'].default_value=.42; v=N.new('ShaderNodeVectorMath'); v.operation='SCALE'; L.new(x.outputs[2],v.inputs[0]); L.new(d.outputs[0],v.inputs['Scale']); L.new(v.outputs[0],p.inputs['Base Color'])
+    q=N.new('ShaderNodeMapRange'); L.new(b,q.inputs['Value']); q.inputs['To Min'].default_value=.22; q.inputs['To Max'].default_value=.62; L.new(q.outputs[0],p.inputs['Roughness']); u=N.new('ShaderNodeBump'); u.inputs['Strength'].default_value=.5; u.inputs['Distance'].default_value=.012; u.invert=True; L.new(r.outputs[0],u.inputs['Height']); w=N.new('ShaderNodeBump'); w.inputs['Strength'].default_value=.35; w.inputs['Distance'].default_value=.02; L.new(a,w.inputs['Height']); L.new(u.outputs[0],w.inputs['Normal']); L.new(w.outputs[0],p.inputs['Normal']); return m
+GUST=[]     # value sockets: for each of three passing cars its x, y and strength; then the clock
+def ripples(m,water=None):
+    """adds small wind waves to every wet surface of material m, strongest just behind each passing car and close to its lane"""
+    N,L=m.node_tree.nodes,m.node_tree.links; p=N['Principled BSDF']; g=N.new('ShaderNodeNewGeometry'); sp=N.new('ShaderNodeSeparateXYZ'); L.new(g.outputs['Position'],sp.inputs[0])
+    def op(o,a,b=None,c=None):
+        q=N.new('ShaderNodeMath'); q.operation=o
+        for i,v in enumerate((a,b,c)):
+            if v is None: continue
+            if hasattr(v,'links'): L.new(v,q.inputs[i])
+            else: q.inputs[i].default_value=v
+        return q.outputs[0]
+    val=lambda n:(lambda q:(setattr(q,'name',n),q.outputs[0])[1])(N.new('ShaderNodeValue')); amp=None; clk=val('clk')
+    for i in range(3):
+        d=op('SUBTRACT',val('gy%d'%i),sp.outputs[1]); fr=op('SMOOTH_MIN',op('MAXIMUM',op('DIVIDE',op('ADD',d,1.5),4.),0.),1.,.1); tail=op('EXPONENT',op('DIVIDE',op('MAXIMUM',d,0.),-26.)); lt=op('DIVIDE',1.,op('ADD',1.,op('POWER',op('DIVIDE',op('SUBTRACT',sp.outputs[0],val('gx%d'%i)),4.2),2.))); a=op('MULTIPLY',op('MULTIPLY',op('MULTIPLY',fr,tail),lt),val('gs%d'%i)); amp=a if amp is None else op('ADD',amp,a)
+    def wave(sx,sy,sp_,det):
+        c=N.new('ShaderNodeCombineXYZ'); L.new(op('MULTIPLY',sp.outputs[0],sx),c.inputs[0]); L.new(op('MULTIPLY_ADD',sp.outputs[1],sy,op('MULTIPLY',clk,-sp_)),c.inputs[1]); n=N.new('ShaderNodeTexNoise'); n.noise_dimensions='4D'; L.new(c.outputs[0],n.inputs['Vector']); L.new(op('MULTIPLY',clk,1.6),n.inputs['W']); n.inputs['Scale'].default_value=1; n.inputs['Detail'].default_value=det; return n.outputs['Fac']
+    h=op('ADD',wave(5,17,13.,2),op('MULTIPLY',wave(14,38,22.,1),.45)); b=N.new('ShaderNodeBump'); b.inputs['Distance'].default_value=.020; L.new(op('MINIMUM',op('ADD',op('MULTIPLY',amp,1.),.012),1.),b.inputs['Strength']); L.new(h,b.inputs['Height']); old=p.inputs['Normal'].links[0].from_socket; L.new(old,b.inputs['Normal']); L.new(b.outputs[0],p.inputs['Normal']); GUST.append(m)
+def set_gust(cars,t,clock):
+    """cars: list of (x,y,strength) for up to three passing cars"""
+    for m in GUST:
+        N=m.node_tree.nodes; N['clk'].outputs[0].default_value=clock
+        for i in range(3): x,y,s=cars[i] if i<len(cars) else (0,-9999,0); N['gx%d'%i].outputs[0].default_value=x; N['gy%d'%i].outputs[0].default_value=y; N['gs%d'%i].outputs[0].default_value=s
+def kerbwater(m):
+    """rain water that has nowhere to go collects along the kerb by the parked keke"""
+    N,L=m.node_tree.nodes,m.node_tree.links; mr=next(n for n in N if n.type=='MAP_RANGE'); src=mr.inputs['Value'].links[0].from_socket; g=N.new('ShaderNodeNewGeometry'); sp=N.new('ShaderNodeSeparateXYZ'); L.new(g.outputs['Position'],sp.inputs[0])
+    def rng(k,a,b,c,d): q=N.new('ShaderNodeMapRange'); q.interpolation_type='SMOOTHSTEP'; L.new(sp.outputs[k],q.inputs['Value']); [setattr(q.inputs[n],'default_value',v) for n,v in (('From Min',a),('From Max',b),('To Min',c),('To Max',d))]; return q.outputs[0]
+    o=None
+    for q in (rng(0,3.6,5.4,0,1),rng(1,4,9,0,1),rng(1,19,25,1,0)):
+        if o is None: o=q
+        else: z=N.new('ShaderNodeMath'); z.operation='MULTIPLY'; L.new(o,z.inputs[0]); L.new(q,z.inputs[1]); o=z.outputs[0]
+    z=N.new('ShaderNodeMath'); z.operation='MULTIPLY_ADD'; L.new(o,z.inputs[0]); z.inputs[1].default_value=.20; L.new(src,z.inputs[2]); L.new(z.outputs[0],mr.inputs['Value'])
 def wetdirt():
     """trodden earth after rain: lumps, tyre ruts along the road, standing water in the low places"""
     m,N,L,p=new('wetdirt'); g=N.new('ShaderNodeNewGeometry')
     def noise(sc,det,mp=None):
-        n=N.new('ShaderNodeTexNoise'); n.inputs['Scale'].default_value=sc; n.inputs['Detail'].default_value=det; src=g.outputs['Position']
+        n=N.new('ShaderNodeTexNoise'); n.inputs['Scale'].default_value=sc; n.inputs['Detail'].default_value=det; ad=N.new('ShaderNodeVectorMath'); L.new(g.outputs['Position'],ad.inputs[0]); ad.inputs[1].default_value=(float(os.environ.get('MUD','52')),0,0); src=ad.outputs[0]
         if mp: q=N.new('ShaderNodeMapping'); q.inputs['Scale'].default_value=mp; L.new(src,q.inputs[0]); src=q.outputs[0]
         L.new(src,n.inputs['Vector']); return n.outputs['Fac']
     def ma(a,k,c): q=N.new('ShaderNodeMath'); q.operation='MULTIPLY_ADD'; L.new(a,q.inputs[0]); q.inputs[1].default_value=k; L.new(c,q.inputs[2]); return q.outputs[0]
-    lo,ru,hi=noise(.62,3),noise(1.,3,(2.6,.16,1)),noise(9,9); h=ma(ru,.8,lo); w=N.new('ShaderNodeMapRange'); w.interpolation_type='SMOOTHSTEP'; L.new(h,w.inputs['Value']); w.inputs['From Min'].default_value=.76; w.inputs['From Max'].default_value=.83     # 0 water, 1 earth
+    lo,ru,hi=noise(.62,3),noise(1.,3,(2.6,.16,1)),noise(9,9); h=ma(ru,.8,lo)
+    # one puddle placed by hand, where the camera sees the billboard in it: a soft hollow, the noise gives it its ragged edge
+    mp=N.new('ShaderNodeMapping'); mp.vector_type='POINT'; mp.inputs['Location'].default_value=(-8.05/.85,-27.0/1.25,0); mp.inputs['Scale'].default_value=(1/.85,1/1.25,0); L.new(g.outputs['Position'],mp.inputs[0]); le=N.new('ShaderNodeVectorMath'); le.operation='LENGTH'; L.new(mp.outputs[0],le.inputs[0]); ho=N.new('ShaderNodeMapRange'); ho.interpolation_type='SMOOTHSTEP'; L.new(le.outputs['Value'],ho.inputs['Value']); ho.inputs['From Min'].default_value=.25; ho.inputs['From Max'].default_value=1.35; ho.inputs['To Min'].default_value=-.42; ho.inputs['To Max'].default_value=0; h=ma(ho.outputs[0],1.,h)
+    w=N.new('ShaderNodeMapRange'); w.interpolation_type='SMOOTHSTEP'; L.new(h,w.inputs['Value']); w.inputs['From Min'].default_value=.76; w.inputs['From Max'].default_value=.83     # 0 water, 1 earth
     r=N.new('ShaderNodeMapRange'); L.new(w.outputs[0],r.inputs['Value']); r.inputs['To Min'].default_value=.03; r.inputs['To Max'].default_value=.50; L.new(r.outputs[0],p.inputs['Roughness'])
     c=N.new('ShaderNodeValToRGB'); e=c.color_ramp.elements; e[0].position=.3; e[0].color=(.030,.019,.011,1); e[1].position=.7; e[1].color=(.105,.070,.042,1); L.new(hi,c.inputs[0]); x=N.new('ShaderNodeMix'); x.data_type='RGBA'; L.new(w.outputs[0],x.inputs[0]); x.inputs[6].default_value=(.018,.012,.008,1); L.new(c.outputs[0],x.inputs[7]); L.new(x.outputs[2],p.inputs['Base Color'])
     k=N.new('ShaderNodeMath'); k.operation='MULTIPLY'; L.new(w.outputs[0],k.inputs[0]); k.inputs[1].default_value=.9; b=N.new('ShaderNodeBump'); b.inputs['Distance'].default_value=.06; L.new(k.outputs[0],b.inputs['Strength']); L.new(ma(hi,.5,h),b.inputs['Height']); L.new(b.outputs[0],p.inputs['Normal']); return m
 def materials2():
     W.IMG['puff.png']=I2('puff2.png'); W.IMG['puff.png'].colorspace_settings.name='Non-Color'; W.materials(); w_=M['water'].node_tree.nodes; [setattr(n.inputs['Scale'],'default_value',1.3) for n in w_ if n.type=='TEX_NOISE']; [(setattr(n.inputs['Strength'],'default_value',.5),setattr(n.inputs['Distance'],'default_value',.13)) for n in w_ if n.type=='BUMP']; W.IMG['road.png']=I2('road2.png'); M['road2']=W.road_mat('road2'); q_=[n for n in M['road2'].node_tree.nodes if n.type=='MAP_RANGE']; q_[1].inputs['To Min'].default_value=.80; q_[1].inputs['To Max'].default_value=.60; q_[0].inputs['From Min'].default_value=.50; q_[0].inputs['From Max'].default_value=.74
-    M['mud0']=wetdirt()
+    M['mud0']=wetdirt(); kerbwater(M['road2']); ripples(M['mud0']); ripples(M['road2'])
     ZN[:]=[zinc('zn%d'%i,c,r) for i,(c,r) in enumerate((((.20,.075,.04),(.10,.03,.015)),((.17,.16,.15),(.16,.07,.035)),((.10,.06,.045),(.20,.08,.04)),((.26,.25,.24),(.17,.10,.06)),((.05,.09,.13),(.12,.06,.04))))]
-    M.update(kw=mat('kw',(.78,.78,.74),.45,bump=.35,scale=3),kb=mat('kb',(.012,.012,.013),.4,bump=.3,scale=3),lampW=lampmat('lampW',(.90,1,.86),260),lampO=lampmat('lampO',(1,.56,.22),150),beam=beammat(),mud=mat('mud',(.055,.042,.028),.55,bump=.9,scale=1.2),
+    M.update(kw=worn('kw',(.62,.61,.56),(.115,.092,.066),.50),kb=worn('kb',(.014,.014,.015),(.105,.090,.070),.60),lampW=lampmat('lampW',(.90,1,.86),260),lampO=lampmat('lampO',(1,.56,.22),150),beam=beammat(),mud=mat('mud',(.055,.042,.028),.55,bump=.9,scale=1.2),
       grass=mat('grass',(.022,.042,.014),.8,bump=1,scale=5),plaster=mat('plaster',(.30,.24,.17),.8,bump=.6,scale=1.5),plaster2=mat('plaster2',(.16,.20,.20),.8,bump=.6,scale=1.5),wood=mat('wood',(.085,.05,.03),.8,bump=.7,scale=6),
       canopy=mat('canopy',(.03,.10,.30),.35,bump=.2,scale=4),win=mat('win',(.1,.05,.02),.4,emit=(1,.58,.24),es=7),winc=mat('winc',(.1,.1,.1),.4,emit=(.75,.9,1),es=5),bulb=mat('bulb',(1,1,1),.5,emit=(1,.78,.48),es=70),tiny=mat('tiny',(1,1,1),.5,emit=(1,.55,.22),es=9),tinyw=mat('tinyw',(1,1,1),.5,emit=(.85,.95,1),es=7),
       um1=mat('um1',(.55,.05,.03),.6),um2=mat('um2',(.03,.16,.42),.6),um3=mat('um3',(.60,.42,.04),.6),um4=mat('um4',(.05,.30,.12),.6),skin=mat('skin',(.045,.024,.015),.5),cl1=mat('cl1',(.30,.28,.24),.8),cl2=mat('cl2',(.05,.07,.18),.8),cl3=mat('cl3',(.28,.05,.04),.8),
@@ -82,8 +123,9 @@ def lamp(kind,arms=1,H=11.):
     for s in ((-1,1) if arms==2 else (-1,)): q.box(s*1.85,-.24,H+.20,s*3.05,.24,H+.42,M['lamp'+kind]); q.box(s*2.0,-.12,H+.58,s*2.9,.12,H+.64,M['lamp'+kind])
     g=q.obj('head'+kind); g.hide_render=True; return o,g
 LAMPS=[]   # dict(set, s=position along the road, L=[lights], g=head object, e=full energy)
+PLACES=[]
 def person(b,R,x,y,z=0):
-    b.at(x,y,z,R.uniform(0,6.28),R.uniform(.92,1.06)); c=M[R.choice(['cl1','cl2','cl3','um3','um4','plaster2'])]; t=M[R.choice(['dark','cl2','cl1'])]; k=R.uniform(-.12,.12)
+    q=(x,y,z,R.uniform(0,6.28),R.uniform(.92,1.06)); getattr(b,'skip',0) or PLACES.append(q); b=TB(); b.at(*q); c=M[R.choice(['cl1','cl2','cl3','um3','um4','plaster2'])]; t=M[R.choice(['dark','cl2','cl1'])]; k=R.uniform(-.12,.12)
     for s in (-1,1): b.cyl((s*.10,s*k,0),(s*.09,0,.86),.065,.09,t,7); b.cyl((s*.23,s*k*1.2,.86),(s*.20,0,1.42),.04,.055,M['skin'],6)
     b.cyl((0,0,.82),(0,0,1.2),.17,.19,c,9); b.cyl((0,0,1.2),(0,0,1.48),.21,.12,c,9); b.cyl((0,0,1.47),(0,0,1.56),.055,.055,M['skin'],7); b.cyl((0,0,1.54),(0,0,1.66),.085,.11,M['skin'],9); b.cyl((0,0,1.66),(0,0,1.78),.11,.05,M['dark'],9); b.X=None
 def stall(b,R,x,y,yaw,lights):
@@ -159,7 +201,7 @@ def oshodi(col,cars_col):
         kerb(b,O,-260,620,c+7,c+7.35,.22); kerb(b,O,-260,620,c-7.35,c-7,.22)
     b.box(-8.25,-420,0,-7.35,700,.2,M['conc']); b.box(-7.98,-420,.2,-7.62,700,.95,M['conc'])     # median and barrier
     b.quad((7.3,-420,.1),(40,-420,.1),(40,700,.1),(7.3,700,.1),M['mud0']); b.quad((-55,-420,.1),(-22.9,-420,.1),(-22.9,700,.1),(-55,700,.1),M['mud']); b.quad((-900,-900,-.05),(900,-900,-.05),(900,1500,-.05),(-900,1500,-.05),M['mud'])
-    for _ in range(420): x=R.choice((R.uniform(8,13),R.uniform(-30,-23.5))); y=R.uniform(-250,600); w=R.uniform(.3,1.3); b.at(x,y,.1,R.random()*3); b.quad((-w,-w,.0),(w,-w,.0),(w*.7,w,.10),(-w*.7,w,.12),M['grass'] if R.random()<.6 else M['tarp'])
+    for _ in range(420): x=R.choice((R.uniform(8,13),R.uniform(-30,-23.5))); y=R.uniform(-250,600); w=R.uniform(.3,1.3); b.at(x,y,-2. if 7<x<15 and -4<y<40 else .1,R.random()*3); b.quad((-w,-w,.0),(w,-w,.0),(w*.7,w,.10),(-w*.7,w,.12),M['grass'] if R.random()<.6 else M['tarp'])
     b.X=None
     # footbridge: truss deck over both carriageways, lattice towers with cables, climbing ramps
     for fy in (0.,300.):
@@ -208,7 +250,7 @@ def oshodi(col,cars_col):
             house(b,R,x,y,R.choice((0,math.pi/2))+R.uniform(-.12,.12),R.uniform(6,11),R.uniform(8,14),R.uniform(2.9,4.2)+(3.2 if R.random()<.14 else 0),lit=.42)
     for _ in range(230): x=R.choice((-1,1))*R.uniform(60,400); y=R.uniform(-250,800); light('POINT',(x,y,6.5),R.choice((900,1500,2600)),R.choice(((1,.58,.25),(1,.62,.3),(.8,.95,1))),size=.3,col_=col)
     # market life
-    nb=TB(); clear=lambda x,y: x>0 and x<14.2 and ROAD[0]<y<ROAD[1]     # keep the featured roadside free of random stalls and people
+    nb=TB(); nb.skip=1; clear=lambda x,y: x>0 and x<14.2 and ROAD[0]<y<ROAD[1]     # keep the featured roadside free of random stalls and people
     for i in range(46): x,y,a=R.uniform(9.6,13.0),-120+i*8.6+R.uniform(-2,2),math.pi/2+R.uniform(-.3,.3); stall(nb if clear(x,y) else b,R,x,y,a,[] if clear(x,y) else bl)
     for i in range(34): stall(b,R,R.uniform(-29,-25.5),-140+i*11+R.uniform(-3,3),-math.pi/2+R.uniform(-.3,.3),bl)
     for i in range(190): x=R.choice((R.uniform(8.4,13.8),R.uniform(17,33),R.uniform(-30,-24))); y=R.uniform(-130,380); person(nb if clear(x,y) else b,R,x,y,.1)
@@ -230,7 +272,7 @@ def oshodi(col,cars_col):
             for k in range(13):
                 u=k/12; p=(15.4-39.6*u,y+(y1-y)*u+c*.35,h0+(h1-h0)*u-sg*4*u*(1-u)); pr and b.cyl(pr,p,.02,.02,M['dark'],3); pr=p
                 if c==0 and k%2==0 and (y//38)%2: b.box(p[0]-.07,p[1]-.07,p[2]-.2,p[0]+.07,p[1]+.07,p[2]-.04,M['bulb'])
-    b.obj('oshodi',col); roadside(col); po,he=lamp('O',2,11.)
+    b.obj('oshodi',col); roadside(col); import people; people.crowd(PLACES,col); po,he=lamp('O',2,11.)
     for i,y in enumerate(range(-300,620,30)):
         inst(po,(-7.8,y,.9),0,col); g=inst(he,(-7.8,y,.9),0,col); g.color=(1,1,1,1); L=[light('SPOT',(-7.8+s*2.45,y,12.1),9500,(1,.60,.27),size=.14,spot=2.45,blend=.7,col_=col) for s in (-1,1)]; LAMPS.append(dict(set='oshodi',s=y,L=L,g=g,e=9500))
     horizon(col,0,200,900,2600,1300,R)
@@ -299,7 +341,7 @@ def bridge(col):
     for i in range(103): s=-690+i*35; put(G.B,s,7.75,G.Byaw(s),'a'); put(P2,s,-7.75,G.Byaw(s)+math.pi,'b')
     for u in range(-230,250,33): put(RP,u,5.05,math.radians(52)+u/190.,'r',11000)
     horizon(col,G.BX-300,900,1700,3300,2300,R,0,towers=30)
-ROAD=(8.,36.); SUYA=(10.55,18.2)
+ROAD=(8.,36.); SUYA=(10.35,20.9)
 def cap(b,p,q,r0,r1,m,n=12):
     """limb with round ends"""
     p,q=Vector(p),Vector(q); d=(q-p).normalized(); b.cyl(p,q,r0,r1,m,n)
@@ -344,20 +386,18 @@ def roadside(col):
     b.at(sx-.15,sy+1.45,.1,.25); b.box(-.45,-.55,.72,.45,.55,.76,M['wood']); [b.cyl((x,y,0),(x,y,.72),.025,.025,M['wood'],5) for x in (-.4,.4) for y in (-.5,.5)]; b.quad((-.38,-.45,.765),(.30,-.48,.765),(.34,.40,.765),(-.36,.44,.765),M['paper'])
     for i in range(18): cap(b,(R.uniform(-.3,.25),R.uniform(-.4,.4),.81),(R.uniform(-.3,.25)*.98,R.uniform(-.4,.4),.812),.001,.001,M['paper'],4) if 0 else b.cyl((lambda u,v:((u,v,.77)))(*(q:=(R.uniform(-.32,.28),R.uniform(-.42,.42)))),(q[0],q[1],.77+R.uniform(.045,.07)),R.uniform(.032,.045),.018,M[R.choice(['onion','tom','tom'])],9)
     b.at(12.6,24.4,.1,.5); b.box(-.32,-.22,.10,.32,.22,.46,M['redw']); b.box(-.25,-.24,.16,.05,-.22,.38,M['dark']); tube(b,[(-.36,-.24,.05),(-.36,-.24,.52),(.36,-.24,.52),(.36,-.24,.05)],.016,M['black']); tube(b,[(-.36,.24,.05),(-.36,.24,.52),(.36,.24,.52),(.36,.24,.05)],.016,M['black']); b.cyl((.32,.1,.3),(.46,.1,.3),.05,.05,M['steel'],10)
-    b.at(12.2,14.6,.1,.3); b.box(-.75,-.16,.42,.75,.16,.47,M['wood']); [b.box(x-.04,-.14,0,x+.04,.14,.42,M['wood']) for x in (-.6,.6)]
+    b.at(12.2,16.6,.1,.3); b.box(-.75,-.16,.42,.75,.16,.47,M['wood']); [b.box(x-.04,-.14,0,x+.04,.14,.42,M['wood']) for x in (-.6,.6)]
     b.X=None; P=[(9.0,13.5,3.1),(12.9,17.6,2.9),(12.9,24.6,3.0),(9.4,33.5,3.2)]; [b.cyl((x,y,.1),(x,y,z),.035,.03,M['wood'],7) for x,y,z in P]; bulbs=[]
-    for p,q in zip(P,P[1:]):
-        n=9; pr=None
+    for p,q in zip(P,P[1:]):      # each length of wire hangs from its two poles and can swing
+        c=MB(); n=9; pr=None; p,q=Vector(p),Vector(q); bl_=[]
         for k in range(n*3+1):
-            u=k/(n*3); w=Vector(p).lerp(Vector(q),u)-Vector((0,0,.55*4*u*(1-u)*.75)); pr is not None and b.cyl(pr,w,.006,.006,M['dark'],4); pr=w
-            if k%3==1: b.cyl(w,w-Vector((0,0,.05)),.012,.016,M['dark'],6); [b.cyl(w-Vector((0,0,z0)),w-Vector((0,0,z1)),r0,r1,M['wbulb'],10) for z0,z1,r0,r1 in ((.05,.08,.014,.030),(.08,.115,.030,.030),(.115,.14,.030,.0))]; bulbs.append(w-Vector((0,0,.12)))
-    for x,y,s in ((9.2,20.2,.2),(8.6,25.2,.5),(10.2,27.6,.3)): b.at(x,y,.105,s*9); b.quad((-.12,-.05,0),(.1,-.06,0),(.12,.06,.012),(-.1,.05,.004),M[R.choice(['pure','paper'])])   # litter
+            u=k/(n*3); w=(q-p)*u-Vector((0,0,.55*4*u*(1-u)*.75)); pr is not None and c.cyl(pr,w,.006,.006,M['dark'],4); pr=w
+            if k%3==1: c.cyl(w,w-Vector((0,0,.05)),.012,.016,M['dark'],6); [c.cyl(w-Vector((0,0,z0)),w-Vector((0,0,z1)),r0,r1,M['wbulb'],10) for z0,z1,r0,r1 in ((.05,.08,.014,.030),(.08,.115,.030,.030),(.115,.14,.030,.0))]; bl_.append(w-Vector((0,0,.17)))
+        o=c.obj('bulbspan',col); o.location=p; d=(q-p).normalized(); o['axis']=tuple(d); o['ang']=math.atan2(d.y,d.x)+math.pi/2; [light('POINT',w,34,(1,.70,.38),size=.04,parent=o,col_=col) for w in bl_[::3]]
     for _ in range(420): x=R.uniform(7.5,14); y=R.uniform(6,36); w=R.uniform(.012,.05); b.at(x,y,.1,R.random()*3); b.cyl((0,0,-.01),(0,0,w*.7),w,w*.5,M['conc2' if R.random()<.5 else 'mud'],6)     # stones
-    for _ in range(46): x=R.uniform(7.7,13.5); y=R.uniform(8,34); w=R.uniform(.04,.10); b.at(x,y,.104,R.random()*6); b.quad((-w,-w*.6,0),(w,-w*.5,.004),(w*.9,w*.6,.018),(-w,w*.5,.002),M[R.choice(['pure','pure','paper','cl3','dark'])])
     b.X=None; from keke import weld; weld(b.obj('roadside',col))
-    for w in bulbs[::3]: light('POINT',w-Vector((0,0,.05)),34,(1,.70,.38),size=.04,col_=col)
-    light('POINT',(sx,sy,1.25),26,(1,.30,.07),size=.22,col_=col)
-    body(col,sx+.62,sy-.05,.1,math.pi*.5+.25,M['robe'],True,(1,1),M['kw'],name='mallam'); body(col,8.35,15.6,.1,math.pi*.93,M['cl3'],False,(0,2),None,True,name='hawker'); body(col,sx-.75,sy-.75,.1,-math.pi*.42,M['um4'],False,(1,0),None,name='buyer'); body(col,sx+.1,sy-1.15,.1,-math.pi*.05,M['cl1'],False,(0,1),M['dark'],name='buyer2')
+    light('POINT',(sx,sy,1.22),13,(1,.30,.07),size=.22,col_=col)
+
 def helicopter(col):
     root=bpy.data.objects.new('heli',None); col.objects.link(root); b=MB(); n=18; pr=[(-2.6,.32),(-2.0,.85),(-1.0,1.12),(.3,1.18),(1.4,1.02),(2.2,.62),(2.6,.05)]; dk=mat('heliP',(.008,.012,.022),.25,coat=1)
     for (y0,r0),(y1,r1) in zip(pr,pr[1:]):

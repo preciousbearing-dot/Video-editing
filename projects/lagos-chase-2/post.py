@@ -2,12 +2,17 @@
 import OpenEXR, numpy as np, sys, os, cv2, argparse
 import importlib
 X=importlib.import_module(os.environ.get('SHOTS','shots'))
+READ={}
 def read(p):
     with OpenEXR.File(p) as f:
         ch={k:v for p in f.parts for k,v in p.channels.items()}; g=lambda *n:next(ch[k] for k in ch if any(k.endswith(x) for x in n)).pixels
         k=next(k for k in ch if 'Combined' in k); c=ch[k].pixels; c=c[...,:3] if c.ndim==3 else np.stack([g('Combined.'+q) for q in 'RGB'],-1)
         z=next(ch[k].pixels for k in ch if 'Mist' in k)
+    pf=next((ch[k].pixels for k in ch if 'puff' in k),None); pf=np.zeros(c.shape[:2],np.float32) if pf is None else np.nan_to_num((pf if pf.ndim==2 else pf[...,0]).astype(np.float32)); READ['p']=pf
     return np.nan_to_num(c.astype(np.float32),posinf=1e3),(z if z.ndim==2 else z[...,0]).astype(np.float32)
+def clean(z,p):
+    """depth is only noisy where spray or smoke drifts in front (pass 'puff'): smooth it there, keep everything else sharp"""
+    m=cv2.medianBlur(z.astype(np.float32),5); m=cv2.GaussianBlur(cv2.medianBlur(m,5),(0,0),5*z.shape[0]/1920+1); w=np.clip(cv2.GaussianBlur(cv2.dilate(p,np.ones((3,3))),(0,0),2.)*45,0,1); return z*(1-w)+m*w
 GRADE=dict(exp=1.0)
 def finish(c,z,f):
     h,w=c.shape[:2]; s=h/1920; sh=next(q for q in X.S if q['f0']<=f<q['f0']+q['n']); br=sh.get('world')=='bridge'
@@ -34,6 +39,6 @@ def finish(c,z,f):
 if __name__=='__main__':
     a=argparse.ArgumentParser(); a.add_argument('i',nargs='+'); a.add_argument('--out',default='png'); a.add_argument('--w',type=int,default=0); a=a.parse_args(); os.makedirs(a.out,exist_ok=True)
     for p in a.i:
-        f=int(os.path.basename(p)[:4]); c,z=read(p); z=cv2.GaussianBlur(cv2.medianBlur(z,5),(0,0),1.3)
+        f=int(os.path.basename(p)[:4]); c,z=read(p); z=clean(z,READ['p'])
         if a.w: k=(a.w,a.w*16//9); c=np.maximum(cv2.resize(np.minimum(c,400),k,interpolation=cv2.INTER_CUBIC),0); z=cv2.resize(z,k,interpolation=cv2.INTER_LINEAR)
         cv2.imwrite(f'{a.out}/{f:04d}.png',finish(c,z,f)[...,::-1])
