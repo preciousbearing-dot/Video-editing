@@ -23,7 +23,7 @@ n=bars(6); o=dict(O.S[0]); assert o['n'] in(n,n+1,n-1),(o['n'],n); o['n']=n; S.a
 # 2 -------------------------------------------------- chase camera, weight moving between danfos
 n=bars(2); T=n/FPS
 c=dict(hero=body('hero',1.8,-250,31,lane((.10,1.8),(1.15,-1.75),(2.05,-1.75),(3.05,1.75)),lambda t:31 if t<.2 else 34 if t<1.25 else 29 if t<1.95 else 38,.52,1.45),danfo_1=body('van',2.2,-211,14.5,lane((1.25,2.2),(2.2,2.7)),lambda t:14.5 if t<1.3 else 9.),danfo_2=body('van',-2.1,-180,16),truck_1=body('van',5.4,-198,13),cop1=body('cop',-1.9,-272,33,lane((.6,-1.9),(1.8,.3)),lambda t:34.5),keke_1p=body('keke',-5.6,-170,10.5))
-F.simulate(c,T); C=track(c,None); C.update(sedan_1=oo(-14,-120,13),danfo_3=oo(-10.6,-90,12)); h=C['hero']['sim']; tr=spring(lambda t:(h(t)[1]*.55+.4,h(t)[2]-(9.0+1.5*math.sin(t*1.1))),T,2.8,.85); ai=spring(lambda t:(h(t+.05)[1]*.92,h(t)[2]+3.),T,8.,.65)
+F.simulate(c,T); C=track(c,None); C.update(sedan_1=oo(-14,-120,13),danfo_3=oo(-10.6,-90,12)); h=C['hero']['sim']; tr=spring(lambda t:(h(t)[1]*.26+.25,h(t)[2]-(8.6+1.7*math.sin(t*1.1))),T,2.8,.85); ai=spring(lambda t:(h(t+.05)[1]*.50,h(t)[2]+3.),T,8.,.65)
 def cam(t,tr=tr,ai=ai): p=tr(t); q=ai(t); return dict(p=(p[0],p[1],1.25+.05*nz(t*.9,4)),q=(q[0],q[1],1.9+.10*nz(t*.7,2)),lens=36,shake=.20,focus='hero')
 shot('weave',n,C,cam,world='oshodi',dip=1,wet=.45,dmg=dict(hero=0))
 # 3 -------------------------------------------------- the gap. Danfo and keke are shoved apart; camera runs ahead, he goes under it
@@ -55,7 +55,7 @@ shot('front',n,C,lambda t,tr=tr,ai=ai:(lambda p,q:dict(p=(p[0],p[1],.72+.04*nz(t
 n=bars(2); T=n/FPS; V=35.
 c=dict(hero=body('hero',1.8,-330-V*1.55,V,lane((0,1.8),(1.9,-.6))),cop3=body('cop',-1.8,-330-V*1.55-27,V+.6)); F.simulate(c,T); C=track(c,B); h=C['hero']['sim']; C.update(cop1=rd(-V*1.42,V,-1.2),cop2=rd(-V*1.42-13,V+.4,1.4),danfo_1=bo(-250,13,1.8),truck_1=bo(-300,11,-1.8)); hp=C['hero']['p']
 air,_=chopper(T,lambda t:(-34+3*t,-392+30*t,27),lambda t:(h(t)[1]-2+3*math.sin(t*1.7),h(t)[2]-7+5*math.sin(t*1.2)),B,4,.055,.8)
-shot('ramps',n,C,lambda t,hp=hp:dict(p=B(-264-4*t,30,31-3*t),q=mv(B(-330,-4,8),(lambda q:(q[0],q[1],q[2]+1))(hp(t)),mix(.30,.88,ss(.8,2.8,t))),lens=mix(27,32,ss(1,3,t)),shake=.11,roll=-.05,focus='hero'),world='bridge',moon=1.0,ev=1.4,dmg=dict(hero=1),shaft=.12,**air)
+shot('ramps',n,C,lambda t,hp=hp:dict(p=B(-282+3*t,27,26-3*t),q=mv(B(-330,-4,8),(lambda q:(q[0],q[1],q[2]+1))(hp(t)),mix(.62,.90,ss(.2,2.4,t))),lens=mix(50,31,ss(.5,2.7,t)),shake=.11,roll=-.05,focus='hero'),world='bridge',moon=1.0,ev=1.4,dmg=dict(hero=1),shaft=.12,**air)
 # 7 -------------------------------------------------- driver's view: hands on the wheel, first crack in the glass
 n=bars(2); T=n/FPS
 c=dict(hero=body('hero',1.8,60,36,lane((.5,1.8),(1.25,-1.8),(2.3,-1.8),(3.1,1.4)),lambda t:36 if t<1. else 38,.6,1.3),cop1=body('cop',2.6,48.5,36.6,lane((.2,2.6),(1.2,-.4))),cop2=body('cop',-1.6,42,36.8,lane((1,-1.6),(2.2,-3.6))),danfo_1=body('van',1.9,60+23*1.45,13),sedan_1=body('van',5.3,60+23*2.4,14)); F.simulate(c,T); C=track(c,B); C.update(truck_1=bo(330,11,-1.8),danfo_2=bo(235,13,1.8))
@@ -76,13 +76,13 @@ shot('ram',n,C,cam,world='bridge',sparks=SP,debris=DB,dmg=lambda t:dict(hero=2 i
 n=bars(1); T=n/FPS
 c=dict(hero=body('hero',4.6,505,37,lane((.3,4.6),(1.5,3.4))),cop1=body('cop',1.8,491,37.4),cop2=body('cop',4.6,480,37.6)); F.simulate(c,T); C=track(c,B); C['danfo_1']=bo(600,13,1.8); h=C['hero']['sim']; hp=C['hero']['p']
 air,_=chopper(T,lambda t:(-17+3*t,470+37*t,17),lambda t:(h(t)[1]-1+1.5*math.sin(t*3),h(t)[2]-7+4*t),B,5,.06,.7)
-shot('lagoon',n,C,lambda t,hp=hp:dict(p=B(517+29*t,18.5,5.2-.9*t),q=hp(t+.012)[:2]+(10.4,),lens=29,shake=.12,focus='hero'),world='bridge',dip=.25,moon=1.1,ev=1.3,dmg=dict(hero=2,cop1=1),shaft=.16,**air)
+shot('lagoon',n,C,lambda t,h=h:dict(p=B(h(t)[2]+mix(5.0,7.2,ss(0,1.3,t)),mix(13.5,8.75,ss(-.2,.95,t)),mix(1.15,2.05,ss(-.1,.5,t))),q=B(h(t)[2]+.6,h(t)[1]+.2,mix(1.0,.75,t/1.6)),lens=27,shake=.16,focus='hero'),world='bridge',dip=.25,moon=1.1,ev=1.3,dmg=dict(hero=2,cop1=1),shaft=.16,**air)
 # 10 ------------------------------------------------- found: whole curve, light locks on, roadblock ahead
 n=bars(2); T=n/FPS
 c=dict(hero=body('hero',1.8,330,36,lane((0,1.8),(1.2,-1.8),(2.6,1.2)))
       ,cop1=body('cop',-1.8,313,36.5),cop2=body('cop',2.,303,36.7)); F.simulate(c,T); C=track(c,B); h=C['hero']['sim']; hp=C['hero']['p']; C.update(cop3=halt(745,0,1,-3.6,1.1),cop4=halt(746,0,1,3.4,-1.2),truck_1=bo(560,11,-1.8),sedan_1=bo(480,13,1.8))
-lk=lambda t:ss(1.35,1.9,t); air,HF=chopper(T,lambda t:(-15+2*t,262+25*t,64),lambda t:(mix(-60+52*ss(0,1.5,t)+14*math.sin(t*2.4),h(t)[1],lk(t)),mix(250+150*ss(0,1.7,t),h(t)[2],lk(t))),B,6,.046,1.,4.5)
-shot('found',n,C,lambda t,hp=hp:dict(p=B(204+10*t,31-5*t,80-4*t),q=mv(B(740,-55,0),(lambda q:q)(hp(t)),mix(.12,1,ss(1.5,2.5,t))),lens=mix(23,84,ss(1.5,2.7,t)),shake=.10+.4*math.exp(-((t-1.8)/.12)**2),roll=.05*(1-ss(1.5,2.5,t)),focus='hero'),world='bridge',moon=.45,dmg=dict(hero=2,cop1=1),**air)
+lk=lambda t:ss(1.35,1.9,t); air,HF=chopper(T,lambda t:(-15+2*t,262+25*t,64),lambda t:(mix(-19+13*ss(0,1.4,t)+5*math.sin(t*2.6),h(t)[1],lk(t)),mix(h(t)[2]-34+16*ss(0,1.5,t)+9*math.sin(t*1.9),h(t)[2],lk(t))),B,6,.046,1.,4.5)
+shot('found',n,C,lambda t,hp=hp:dict(p=B(204+10*t,31-5*t,80-4*t),q=mv(B(740,-55,0),(lambda q:q)(hp(t)),mix(.12,1,ss(1.3,2.15,t))),lens=mix(25,150,ss(1.45,2.55,t)),shake=.10+.4*math.exp(-((t-1.8)/.12)**2),roll=.05*(1-ss(1.5,2.5,t)),focus='hero'),world='bridge',moon=.45,dmg=dict(hero=2,cop1=1),**air)
 # 11 ------------------------------------------------- the light slams down on the scarred car
 n=bars(1); T=n/FPS; BS=B(566+27*0,0,0); p11=lambda t:566+27*t-6.2*t*t*(t>0); h=dict(p=lambda t:B(p11(t),.6-.4*t),slip=None,s=p11)
 air,_=chopper(T,lambda t:(2.2-1.*t,p11(t)-15,11.6),lambda t:(mix(-8,.4,ss(.18,.42,t)),mix(p11(t)-12,p11(t),ss(.18,.42,t))),B,7,.075,lambda t:.32*ss(.15,.36,t),14.)
@@ -94,7 +94,7 @@ def lamps(s,t):
     off=1.28*(1-wave(s)); on=DARK+.05+1.25*(1-wave(s)); q=1-ss(off,off+.07,t)
     if t>=on: u=t-on; q=1. if u>.16 else (.55 if u<.05 else .12 if u<.10 else .8)
     ks=kq(t)[1]
-    if t>LAST-.5: q*=1-.90*math.exp(-((s-ks-3)/15.)**2)*ss(LAST-.18,LAST,t)*(1-.75*ss(LAST+.24,LAST+.44,t))      # it dips for the keke
+    if t>LAST-.6: q*=1-math.exp(-((s-C0-35)/12.)**2)*ss(LAST-.34,LAST-.12,t)*(1-.90*ss(LAST+.16,LAST+.34,t))      # the lamp ahead of the keke dips, the way lamps dipped for the supercar
     return q
 kb=body('keke',2.35,C0-46,10.2,lane((.5,2.35),(1.8,.35),(3.,.35),(4.2,1.7)),lambda t:10.2 if t<1. else 9.6,.9,.9); F.simulate(dict(k=kb),T+.3,pre=0.); KY=kb.log
 def kq(t): i=max(0,min(len(KY)-1,int((t-K0-KY[0][0])/(KY[1][0]-KY[0][0])))) if t>K0 else 0; q=KY[i]; return q[1],q[2]

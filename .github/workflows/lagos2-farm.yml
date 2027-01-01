@@ -17,7 +17,7 @@ jobs:
   render:
     needs: plan
     runs-on: ubuntu-latest
-    timeout-minutes: 240
+    timeout-minutes: 355
     strategy: {fail-fast: false, max-parallel: 20, matrix: {i: '${{ fromJson(needs.plan.outputs.m) }}'}}
     steps:
       - uses: actions/checkout@v4
@@ -37,6 +37,7 @@ jobs:
         with: {name: 'frames-${{ matrix.i }}', path: 'projects/lagos-chase-2/out/????.exr', retention-days: 3, compression-level: 0}
   collect:
     needs: [plan, render]
+    if: ${{ fromJson(needs.plan.outputs.jobs) <= 20 }}      # big renders go straight to lagos2-finish
     runs-on: ubuntu-latest
     permissions: {contents: write}
     steps:

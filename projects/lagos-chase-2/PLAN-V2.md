@@ -12,14 +12,15 @@ PROGRESS 31 Dec, 21:40. Precious confirmed the new opening and LOVES the water s
 - Step 2 done: film2.py = whole film, 31 bars, 1206 frames, 50.25 s. 12 shots: open, weave, gap, hunt, front, ramps, driver, ram, lagoon, found, caught, gone. physics.py has air() (danfo and keke pushed apart), Heli, keke. Driver's hands and cracked glass in street.Driver / world2.cockpit. Board on the bridge at s=712 for the later advert zoom; it goes dark in the blackout.
 - Step 3: music.py = our own track at 148 BPM. Precious heard the sample: does NOT really like it. Parked: he wants the focus on the picture, music can be swapped later. Everything goes out with EFFECTS ONLY for now (film_sound.py takes an optional music file as second argument).
 - His note on opening v2: "more like what I described", but the wind blast of the supercar was too weak. Done: louder blast (thump, torn air, gust on the microphone), wind lasts about 2 s so the street is still in chaos when the camera swings back, litter comes from further up the road, spray over the kerb, drops on the lens. Do not overdo it further.
-- Step 4 done: moving preview SENT 1 Jan 2027, 1206 frames, 50.25 s, effects only (render/lagos2-preview-film). WAITING FOR HIS YES before the full render.
-- Faults Claude saw in the preview, to fix BEFORE the full render:
+- Step 4 done: moving preview SENT 1 Jan 2027, 1206 frames, 50.25 s, effects only (render/lagos2-preview-film). HE SAID YES (1 Jan, 23:50): fix the six faults and render in full quality; he gave Claude all permissions for the night. After it: talk about turning it into content.
+- Faults Claude saw in the preview, ALL SIX FIXED 2 Jan 00:25 (film2.py, render.py), checked in stills:
   1. 'gone': the steam where the car stood reads as two white balls, and at the end it swallows the keke and its words. Make it thin, low, gone before the keke arrives.
   2. 'gone': the last lamp dip (the clue) happens on the lamp above the camera, out of frame. Move it to the next lamp, near s=675, which is in frame.
   3. 'ramps': the supercar is tiny for the first 1.5 s. Start closer or later.
   4. 'lagoon': the damage is on the side we cannot see and half the frame is black. Film the wrecked side or show more reflections.
   5. 'found': supercar still small after the zoom; the beam starts on empty water.
   6. 'weave': framing hardly changes, sideways movement does not read. Let the car move in the frame.
+- FULL RENDER started 2 Jan about 00:30: true 1080x1920 (--scale 100 --samples 32), 60 jobs, 20 at a time, estimate 4 to 6 h. Then finish.json {run, branch render/lagos2-full-film, mbit 14, patch = a later repair run or leave out}. lagos2-finish now works on 8 machines and then joins.
 - Water seller checked: about 27 to 60 px tall for the first 2 s of 'hunt', right beside the road.
 - finish.json also takes "mbit" (default 14): keeps the film under GitHub's 100 MB file limit.
 - Render big jobs, then finish with finish.json {run, branch, shots, sound}: raw frames of more than about 200 are too big to push, and cannot be downloaded into Claude's workspace.

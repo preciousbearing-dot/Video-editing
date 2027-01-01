@@ -217,17 +217,18 @@ def frame(f):
                 if iu>=len(PUFF): break
                 R=RN(j*7+side*3+len(n)*101+ord(n[-1])*977); isS_=smk and R.random()<.62*smk+.25; fw=Vector((-math.sin(yaw),math.cos(yaw),0)); rt_=Vector((fw.y,-fw.x,0)); q0=p+rt_*side*rx-fw*ry+Vector((0,0,.16)); vel=v*R.uniform(.30,.80)*(.45 if isS_ else 1)+rt_*side*R.uniform(.3,2.2)+Vector((0,0,R.uniform(.7,2.2)))
                 isS=isS_; dr=(1-math.exp(-age*2.6))/2.6; size=(.42+age*(3.3 if isS else 1.9))*R.uniform(.8,1.25); al=(1.0*smk if isS else .30*wet*min(1,sp/36))*min(1,.25+age*12)*(1-age/ln)**1.25*R.uniform(.6,1.2)
-                al*=X.ss(1.2,5.5,(q0+vel*dr-cp).length)*(0 if sh.get('vanish') and t>sh['vanish'] and n=='hero' else 1)
+                al*=(.4 if n.startswith('keke') else 1)*X.ss(1.2,5.5,(q0+vel*dr-cp).length)*(0 if sh.get('vanish') and t>sh['vanish'] and n=='hero' else 1)
                 if al<.012: continue
                 o=PUFF[iu]; iu+=1; o.hide_render=False; o.color=(.62,.63,.65,al) if isS else (.52,.56,.62,al)
                 rl=R.uniform(0,6.28)+age*R.uniform(-2,2); vs=cR.transposed()@(vel+Vector((0,0,-1.5*age))); st_=0 if isS else min(1,vel.length/9)*(1-.5*age/ln); rl=math.atan2(vs.y,vs.x)+R.uniform(-.18,.18) if st_>.2 else rl; R3=cR@Euler((0,0,rl)).to_matrix(); sc3=(size*(1+1.5*st_),size*(1-.52*st_),size)
                 for k in (0,1,2):
                     g=max(0,age+(k-1)*dt); dr=(1-math.exp(-g*2.6))/2.6; x=q0+vel*dr; x.z=max(p.z+size*.35,x.z); key(o,k,x,R3.to_euler(),sc3)
                 MV.append(o)
-    if sh.get('skid') and t>X.BACK:   # steam still rising where the car stood
-        for j in range(26):
-            R=RN(j*53+2); ph=(t*.55+R.random())%1; o=PUFF[iu]; iu+=1; o.hide_render=False; size=.35+1.1*ph; o.color=(.75,.78,.82,.11*math.sin(math.pi*ph)); q=G.B(X.C-1.4+R.uniform(-.7,.7),.4+R.choice((-.88,.88))+R.uniform(-.2,.2)+.5*ph,.15+2.4*ph)
-            for k in (0,1,2): key(o,k,q,(cR@Euler((0,0,j+ph)).to_matrix()).to_euler(),(size,)*3)
+    if sh.get('skid') and X.BACK<t<X.BACK+4.2:   # thin steam off the hot tyre marks: low wisps along their whole length, gone before the keke arrives
+        fade=(1-X.ss(1.6,4.0,t-X.BACK))
+        for j in range(44):
+            R=RN(j*53+2); ph=(t*.42+R.random())%1; o=PUFF[iu]; iu+=1; o.hide_render=False; size=.16+.34*ph; o.color=(.62,.66,.72,.060*fade*math.sin(math.pi*ph)*R.uniform(.5,1.2)); s_=X.C-1.5-R.random()**1.4*17; q=G.B(s_,.4+.05*math.sin(s_*.5)+R.choice((-.88,.88))+R.uniform(-.16,.16)+.45*ph,.06+.75*ph)
+            for k in (0,1,2): key(o,k,q,(cR@Euler((0,0,R0_(j))).to_matrix()).to_euler(),(size*1.9,size*.8,size))
             MV.append(o)
     if sh.get('wash'):   # rotor wash lifts the water off the road in the beam
         hp=Vector(sh['cars']['hero']['p'](t))
