@@ -1,1 +1,1 @@
-{"args": "--scale 100 --samples 32", "jobs": 60, "branch": "render/lagos2-full", "shots": "film2"}
+{"args": "--frames 623-700 --scale 100 --samples 32", "jobs": 6, "branch": "render/lagos2-patch", "shots": "film2"}

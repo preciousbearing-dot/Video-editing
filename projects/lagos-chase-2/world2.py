@@ -461,5 +461,5 @@ def cockpit(col):
         for i in range(12):
             if R.random()<.75: a,c=i*.5236,(i+1)*.5236; r.cyl(tuple(Vector(S(u0+q*math.cos(a),v0+q*.8*math.sin(a)))+Vector((0,-.004,0))),tuple(Vector(S(u0+q*math.cos(c),v0+q*.8*math.sin(c)))+Vector((0,-.004,0))),.0009,.0009,cm,4)
     o=r.obj('crack',col); o.parent=root; o.visible_shadow=False
-    light('AREA',(x0,.45,.74),.9,(1,.35,.2),(math.radians(200),0,0),.2,parent=root,col_=col); light('AREA',(.1,.30,1.2),.0,(.5,.65,1),None,.5,parent=root,col_=col)
-    a=light('AREA',(-.75,-.15,1.15),4.5,(.75,.9,1),(0,math.radians(-55),0),.35,parent=root,col_=col); a.visible_camera=False; return root,w
+    gl=light('AREA',(x0,.45,.74),.9,(1,.35,.2),(math.radians(200),0,0),.2,parent=root,col_=col); gl.visible_glossy=False; light('AREA',(.1,.30,1.2),.0,(.5,.65,1),None,.5,parent=root,col_=col)
+    a=light('AREA',(-.75,-.15,1.15),4.5,(.75,.9,1),(0,math.radians(-55),0),.35,parent=root,col_=col); a.visible_camera=False; a.visible_glossy=False; return root,w

@@ -5,7 +5,7 @@ on:
     branches: [lagos-chase-2-plan]
     paths: ['projects/lagos-chase-2/farm.json']
 permissions: {contents: read}
-concurrency: {group: lagos2-farm, cancel-in-progress: true}
+concurrency: {group: 'lagos2-farm-${{ github.run_id }}', cancel-in-progress: false}      # a repair run must never stop the main render
 jobs:
   plan:
     runs-on: ubuntu-latest
@@ -37,7 +37,7 @@ jobs:
         with: {name: 'frames-${{ matrix.i }}', path: 'projects/lagos-chase-2/out/????.exr', retention-days: 3, compression-level: 0}
   collect:
     needs: [plan, render]
-    if: ${{ fromJson(needs.plan.outputs.jobs) <= 20 }}      # big renders go straight to lagos2-finish
+    if: ${{ fromJson(needs.plan.outputs.jobs) <= 5 }}      # big renders go straight to lagos2-finish
     runs-on: ubuntu-latest
     permissions: {contents: write}
     steps:

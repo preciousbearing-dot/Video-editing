@@ -84,7 +84,7 @@ for s in X.S[1:]:
         hm=sum(np.sin(2*np.pi*f*t)/i for i,f in enumerate((100,200,300,400),1)); put(hm*np.clip((t-X.DARK-1.1)*1.4,0,1)*(1-.8*np.exp(-((t-X.LAST-.1)/.16)**2)),T0,-37)      # lamps hum again
         for j in range(9): u=U(.06); put(np.sin(2*np.pi*R_(2600,4800)*u)*np.exp(-u*90),T0+X.BACK+.5+abs(Rn.randn())*1.6,-33,R_(-.4,.4),.001,.01)      # hot metal ticking where the car stood
         kp=C['keke_1p']['p']; _,D,dop,p=geo(kp); fr=(24+3*np.sin(2*np.pi*.5*t))*dop; q=np.cumsum(fr)/SR; ky=np.exp(-(q%1)*8)*np.sin(2*np.pi*(q%1)*4.2)+F(Rn.randn(n),250,3200)*np.exp(-(q%1)*12)*.5; put(F(ky,75,3600)*np.clip(6.5/D,0,1.1)*np.clip((t-X.K0)*2.2,0,1),T0,-5,p)
-        x=sum(np.sin(2*np.pi*f*U(.5)) for f in(100,200,300))*np.exp(-U(.5)*7); put(x,T0+X.LAST-.05,-20,.2)      # the last dip
+        x=sum(np.sin(2*np.pi*f*U(.5)) for f in(100,200,300))*np.exp(-U(.5)*7); put(x,T0+X.LAST-.24,-19,.2)      # the last dip
 b=subprocess.run([sys.executable,'open_sound.py','/tmp/_open.wav'],env={**os.environ,'SHOTS':'open_shot'},check=True,capture_output=True); op=np.frombuffer(subprocess.run(['ffmpeg','-v','error','-i','/tmp/_open.wav','-ac','2','-ar',str(SR),'-f','f32le','-'],capture_output=True,check=True).stdout,np.float32).reshape(-1,2).astype(float); n0=int(X.S[1]['f0']/24*SR); m=min(n0,len(op))
 o=o[:N]; bd=[(s['f0']/24,(s['f0']+s['n'])/24,s['name']) for s in X.S[1:]]; pk=np.percentile(abs(o[n0:]),99.9); o*=.95/pk; o=np.tanh(o*1.25)*.86; gn=np.ones(N)
 for a_,b_,c_ in bd: gn[int(a_*SR):int(b_*SR)]=10**({'ramps':9,'lagoon':4,'found':5,'hunt':2}.get(c_,0)/20)

@@ -21,6 +21,11 @@ def whip(sh,f):
 def clean(z,p,k=0.):
     """depth is only noisy where spray or smoke drifts in front (pass 'puff'): smooth it there, keep everything else sharp"""
     m=cv2.medianBlur(z.astype(np.float32),5); m=cv2.GaussianBlur(cv2.medianBlur(m,5),(0,0),5*z.shape[0]/1920+1); w=np.clip(cv2.GaussianBlur(cv2.dilate(p,np.ones((3,3))),(0,0),2.)*45,0,1); w=np.maximum(w,k); return z*(1-w)+m*w
+def haze(z,k,s):
+    """fog per pixel. At an outline the depth is an average of the thing and the far sky behind it: work out how much of each, and fog them separately, or thin things turn jagged and vanish"""
+    f=lambda q:1-np.exp(-q*k); K=lambda r:np.ones((r,r),np.uint8); lo=cv2.erode(z,K(5)); hi=cv2.dilate(z,K(5)); W=max(9,int(96*s))|1; wd=cv2.erode(z,K(W)); wh=cv2.dilate(z,K(W))
+    hi=np.where((wh>.97)&(hi-lo>.004)&(lo<.97),np.maximum(hi,wh),hi); lo=np.where((lo>.10)&(wd<.16)&(hi-lo>.004),wd,lo); u=np.clip((hi-z)/np.maximum(hi-lo,1e-5),0,1); m=u*f(lo)+(1-u)*f(hi); w=np.clip((hi-lo-.004)/.01,0,1)
+    return f(z)*(1-w)+m*w
 GRADE=dict(exp=1.0)
 def drops(c,t,t0,t1):
     """road water that lands on the glass: each drop is a tiny out-of-focus lens showing the scene upside down; they creep down and dry off"""
@@ -39,7 +44,7 @@ def finish(c,z,f):
     h,w=c.shape[:2]; s=h/1920; sh=next(q for q in X.S if q['f0']<=f<q['f0']+q['n']); br=sh.get('world')=='bridge'
     if sh.get('lensdrops'): c=drops(c,(f-sh['f0'])/24,*sh['lensdrops'])
     c=np.clip(c,0,400)
-    d=np.clip(z,0,1)*4000; k=sh.get('fog',{'hunt':.0016,'found':.00055,'gone':.0007,'ramps':.0011,'lagoon':.0011}.get(sh['name'],.0022 if br else .0052)); fog=1-np.exp(-d*k)
+    z=np.clip(z,0,1); k=sh.get('fog',{'hunt':.0016,'found':.00055,'gone':.0007,'ramps':.0011,'lagoon':.0011}.get(sh['name'],.0022 if br else .0052)); fog=haze(z,k*4000,s); gd=(np.log1p(150*np.minimum(c,12))/7.5).astype(np.float32); fog=np.clip(cv2.ximgproc.guidedFilter(gd,fog.astype(np.float32),max(1,round(2*s)),3e-5),0,1)      # fog follows the clean outlines of the picture, not the grain of the depth
     lp=cv2.GaussianBlur(cv2.resize(np.minimum(c,6),(w//8,h//8),interpolation=cv2.INTER_AREA),(0,0),26*s); lp=cv2.resize(lp,(w,h),interpolation=cv2.INTER_CUBIC)
     fc=lp*.62+np.array([.020,.022,.030],np.float32); c=c*(1-fog[...,None]*.78)+fc*fog[...,None]*.78
     hot=np.maximum(c-1.0,0); hot=hot/(1+hot*.012); bl=0

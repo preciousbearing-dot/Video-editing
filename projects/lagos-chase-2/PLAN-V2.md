@@ -21,6 +21,7 @@ PROGRESS 31 Dec, 21:40. Precious confirmed the new opening and LOVES the water s
   5. 'found': supercar still small after the zoom; the beam starts on empty water.
   6. 'weave': framing hardly changes, sideways movement does not read. Let the car move in the frame.
 - FULL RENDER started 2 Jan about 00:30: true 1080x1920 (--scale 100 --samples 32), 60 jobs, 20 at a time, estimate 4 to 6 h. Then finish.json {run, branch render/lagos2-full-film, mbit 14, patch = a later repair run or leave out}. lagos2-finish now works on 8 machines and then joins.
+- Main run = 53215750792. REPAIR run (driver shot, frames 623-700, orange squares in the windscreen) pushed about 01:50: use its id as "patch" in finish.json. post.py now has haze(): clean outlines of cables and bridges in the fog, no new render needed.
 - Water seller checked: about 27 to 60 px tall for the first 2 s of 'hunt', right beside the road.
 - finish.json also takes "mbit" (default 14): keeps the film under GitHub's 100 MB file limit.
 - Render big jobs, then finish with finish.json {run, branch, shots, sound}: raw frames of more than about 200 are too big to push, and cannot be downloaded into Claude's workspace.
